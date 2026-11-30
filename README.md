@@ -1,6 +1,6 @@
 # rfcomp
 
-FCC pre-compliance analysis for the RF team: upload an analyzer trace, pick a technology, get pass/fail with margins and CFR cites. Phase 2 covers **Wi-Fi HaLow (902–928 MHz, §15.247)**; Wi-Fi, LTE, CBRS, GNSS and colocation follow (see `docs/MIGRATION_PLAN.md`).
+FCC pre-compliance analysis for the RF team: upload an analyzer trace, pick a technology, get pass/fail with margins and CFR cites. It covers **Wi-Fi HaLow (902–928 MHz, §15.247)** and **CBRS (3550–3700 MHz, Part 96)**; Wi-Fi, LTE, GNSS and colocation follow (see `docs/MIGRATION_PLAN.md`).
 
 > **Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.**
 
@@ -134,6 +134,7 @@ Failing edge channel (902.5 MHz). The 20 dB M1 is below 902 MHz, and the skirt b
 - **Header:** trace name, number of points and span, RBW and where it came from (`from file` or `from --rbw`), reference offset, antenna gain, band-edge method, and the measured 6 dB centre (with its offset from `--center` if given).
 - **Results:** the last line gives the run folder (see [Run outputs](#run-outputs)).
 - **Columns:** *Value* is the measurement, *Limit* the regulatory limit from `halow.yaml`, *Margin* the headroom (positive = inside the limit, negative = over it; in dB for dBm/dBc checks; `<0.01 over` when a value is past its limit by less than 0.005 dB, so a FAIL never shows as `-0.00`), *Result* the verdict, *Cite* the CFR paragraph. Values are compared at full precision; the table rounds dB values to 0.01 dB and bandwidths to 1 Hz.
+- **Overall:** FAIL if any evaluated check fails; checks that could not be evaluated are named, e.g. `Overall: PASS (not evaluated: Band edge (peak))`.
 - **Result:** `PASS` / `FAIL`; `INFO` for a reported measurement with no limit (99% OBW, extra n-dB width); `N/A` for a check that could not be evaluated (band edge when the trace doesn't reach 902/928 MHz; §15.215(c) when the 20 dB points aren't in the span). INFO and N/A don't count towards the overall verdict.
 - **20 dB BW in band:** *Value* shows the 20 dB markers (`M1 … / M2 … MHz`), *Limit* the band (902.000–928.000 MHz), and *Margin* the clearance in kHz to the nearer band edge.
 - **`[RF review]`:** the check's limit is flagged `review: true` in `src/rfcomp/limits/halow.yaml` and still needs RF engineer sign-off.
@@ -179,6 +180,102 @@ Details and the tests for each are in `docs/MIGRATION_PLAN.md` ("Intentional dif
 - The conducted-power and §15.215(c) checks have no legacy equivalent and are pending RF review.
 - Channel power is an integrated estimate, not a certification measurement.
 - Like the legacy tool, the trace parser takes the first two numbers on any line as a data row. A header line with two numbers (e.g. `Start,914000000,Stop,916000000`) would be read as a data point, so check `points` and the span in the output header.
+
+## CBRS analysis
+
+CBRS devices under 47 CFR Part 96, 3550–3700 MHz: end user devices (EUD) and CBSD Category A / B. Ported from the legacy `tools/cbrs-mask` page (status `review`); all 91 golden cases match the page's values.
+
+### Usage
+
+```console
+uv run rfcomp analyze <trace.csv> --tech cbrs --class eud|catA|catB --bw 5|10|15|20 \
+    (--channel-low MHz | --center MHz) --antenna-gain <dBi> --rbw <kHz> [--papr dB] [--offset dB | --offset-from vna.csv]
+```
+
+| Option | Meaning |
+|---|---|
+| `--class` | Device class: `eud` (23 dBm/10 MHz), `catA` (30 dBm/10 MHz, 20 dBm/MHz), `catB` (47 dBm/10 MHz, 37 dBm/MHz). Required. |
+| `--bw` | Channel bandwidth, MHz. Required. |
+| `--channel-low` / `--center` | The SAS-assigned channel: its lower edge, or its centre. Exactly one. |
+| `--antenna-gain` | Antenna gain, dBi; EIRP = conducted + gain. Cable loss goes in `--offset` or `--offset-from` (read at the channel centre). |
+| `--rbw` | Trace RBW, kHz (or from the file header). |
+| `--papr` | Measured PAPR at 0.1 % CCDF, dB. Judged for CBSDs (N/A without it); reported for EUDs. |
+
+The other options (`--offset`, `--offset-from`, `--units`, `--json`, `--out`, `--operator`, `--dut`, `--notes`, `--no-plot`) work as for HaLow; `--ndb` and `--method` are HaLow-only. The runs log adds `device_class`, `bw_mhz`, `channel_low_MHz`, `channel_high_MHz` and `papr_db`.
+
+### Trace span
+
+The emission mask has fixed steps at 3530/3540 MHz and 3710/3720 MHz, so **the trace must span 3529–3721 MHz** (one 1 MHz window past the outermost step) for the mask to PASS. Until it does, the mask is N/A with "Widen the span to …" (a failure in the part that is covered is still FAIL). EUD ACLR also needs both adjacent channels in the trace.
+
+### Sample output
+
+```console
+$ uv run rfcomp analyze examples/cbrs/cbrs_catA_gateway_psd_fail.csv --tech cbrs --class catA --bw 10 --center 3605 --antenna-gain 6 --papr 8.5 --dut "CBRS gateway (example)"
+rfcomp 0.3.0 · cbrs · cbrs_catA_gateway_psd_fail.csv
+8001 points, 3525.0000–3725.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 6 dBi
+CBSD Category A, 10 MHz channel 3600.000–3610.000 MHz, PAPR 8.5 dB
+
+Check                                     Value           Limit     Margin  Result  Cite
+------------------------  ---------------------  --------------  ---------  ------  --------------------
+Channel in 3550–3700 MHz  3600.000–3610.000 MHz   3550–3700 MHz  50.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                29.69 dBm       30.00 dBm    0.31 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz             20.29 dBm/MHz   20.00 dBm/MHz   -0.29 dB  FAIL    47 CFR §96.41(b)
+Total EIRP                            29.70 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask                -24.34 dBm/100 kHz  -13.00 dBm/MHz   11.34 dB  PASS    47 CFR §96.41(e)
+ACLR                                   44.25 dB               —          —  INFO    Reported only (CBSD)
+PAPR                                    8.50 dB        13.00 dB    4.50 dB  PASS    47 CFR §96.41(g)
+99% OBW                            9065.011 kHz               —          —  INFO    Reported only
+26 dB EBW                         10014.456 kHz               —          —  INFO    Reported only
+
+Notes:
+  Total EIRP: Not judged; reference 30 + 10·log10(10/10) = 30.00 dBm (the limit is a density, judged per 10 MHz)
+  Emission mask: Worst at 3610.075 MHz: -13 dBm/MHz within 10 MHz above the channel
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-122045_cbrs_catA_gateway_psd_fail_7d9bd8
+$ echo $?
+1
+```
+
+![CBRS fail plot](docs/img/cbrs_plot_fail.png)
+
+The plot shows the trace converted to EIRP, the assigned channel, the stepped Part 96 mask converted to the same units (EIRP per RBW, red), the 10 MHz and 1 MHz EIRP limits as flat-spectrum equivalents over the channel, the worst mask point, and greyed regions the mask could not judge. A passing EUD sensor, and a span too short for the mask, are in [`examples/README.md`](examples/README.md#cbrs-examplescbrs).
+
+### What each check means
+
+All limits come from `src/rfcomp/limits/cbrs.yaml`.
+
+| Check | Rule | Limit | Cite |
+|---|---|---|---|
+| Channel in 3550–3700 MHz | Assigned channel edges inside the band; margin is the clearance to the nearer band edge. | lower ≥ 3550, upper ≤ 3700 MHz | 47 CFR Part 96 |
+| Max EIRP in any 10 MHz | Highest power in a 10 MHz window sliding across the trace, plus antenna gain (the legacy page's method). | EUD 23, Cat A 30, Cat B 47 dBm | 47 CFR §96.41(b) |
+| Max EIRP in any 1 MHz | Same, in a 1 MHz window. CBSDs only; INFO for EUDs. | Cat A 20, Cat B 37 dBm/MHz | 47 CFR §96.41(b) |
+| Total EIRP | Channel power + gain. INFO; the bandwidth-scaled value (limit + 10·log10(B/10), e.g. 26.01 dBm for a 20 MHz EUD) is shown as a reference. | — | 47 CFR §96.41(b) |
+| Emission mask | Worst margin outside the channel, conducted, per MHz: −13 dBm/MHz within 10 MHz of the edge (CBSD) or within B MHz (EUD), −25 beyond; −25 below 3540 / above 3710 and −40 below 3530 / above 3720 MHz. Measured in 1 % of the 26 dB EBW within 1 MHz of the edge, 1 MHz beyond. Reports where and which segment. | per segment | 47 CFR §96.41(e) |
+| ACLR (EUD) | Channel power minus the higher adjacent same-width channel. INFO for CBSDs. | ≥ 30 dB | 47 CFR §96.41(e) |
+| PAPR (CBSD) | From `--papr`. | ≤ 13 dB | 47 CFR §96.41(g) |
+| 99% OBW, 26 dB EBW | Reported. | — | — |
+
+### Intentional differences from the legacy tool
+
+| Difference | Legacy page |
+|---|---|
+| **Channel containment** check added. | Channels are always inside the band; no check. |
+| **EIRP split**: the 10 MHz and 1 MHz checks are separate. | One card that fails if either fails. |
+| **Mask coverage guard**: only fully covered windows are judged; N/A until the trace spans every mask segment. | Judges every point, scaling partial windows at the trace ends; PASS on whatever is covered. |
+| **EUD ACLR** N/A without both adjacent channels in the trace. | Missing adjacent channel reads as no power. |
+| **PAPR** from `--papr` (N/A for a CBSD without it). | A PAPR field defaulting to 8 dB. |
+
+The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
+
+### Known limits
+
+- Golden cases are the legacy page's simulations and synthetic injected traces; no bench traces yet.
+- The tool is in RF review (`cbrs.yaml` `review: true`); the 1 kHz minimum near-edge window is the legacy tool's floor, not a CFR value.
+- SAS registration and grants (§96.39, §96.45, §96.53–96.66) are outside the scope of trace analysis.
 
 ## Development
 
