@@ -47,7 +47,7 @@ def margin_unit(unit: str) -> str:
 
 def status(c: Check) -> str:
     if c.passed is None:
-        return "INFO" if c.value is not None else "N/A"
+        return "N/A" if c.na or c.value is None else "INFO"
     return "PASS" if c.passed else "FAIL"
 
 
@@ -65,7 +65,25 @@ def cells(c: Check) -> tuple[str, str, str]:
             return "—", band, "—"
         markers = f"M1 {float(d['m1MHz']):.3f} / M2 {float(d['m2MHz']):.3f} MHz"  # type: ignore[arg-type]
         return markers, band, fmt_margin(c.margin, c.unit)
+    if d.get("key") == "channel":  # CBRS: assigned edges vs the band, margin = clearance
+        edges = f"{float(d['loMHz']):.3f}–{float(d['hiMHz']):.3f} MHz"
+        band = f"{float(d['bandLoMHz']):g}–{float(d['bandHiMHz']):g} MHz"
+        return edges, band, fmt_margin(c.margin, c.unit)
+    if d.get("key") == "mask" and c.value is not None:  # level in the window vs a per-MHz limit
+        w = float(d["windowHz"])
+        win = f"{w / 1e6:g} MHz" if w >= 1e6 else f"{w / 1e3:.0f} kHz"
+        return (
+            f"{c.value:.2f} dBm/{win}",
+            f"{c.limit:.2f} dBm/MHz",
+            fmt_margin(c.margin, margin_unit(c.unit)),
+        )
     return fmt(c.value, c.unit), fmt(c.limit, c.unit), fmt_margin(c.margin, margin_unit(c.unit))
+
+
+def overall(result: Result) -> str:
+    """'Overall: PASS', naming any check that could not be evaluated (N/A)."""
+    na = [c.label for c in result.checks if status(c) == "N/A"]
+    return f"Overall: {result.verdict}" + (f" (not evaluated: {', '.join(na)})" if na else "")
 
 
 def table(result: Result, header: list[str] | None = None) -> str:
@@ -85,7 +103,7 @@ def table(result: Result, header: list[str] | None = None) -> str:
     notes = [f"  {c.label}: {c.note}" for c in result.checks if c.note]
     if notes:
         out += ["", "Notes:", *notes]
-    out += ["", f"Overall: {result.verdict}", "", DISCLAIMER]
+    out += ["", overall(result), "", DISCLAIMER]
     return "\n".join(out)
 
 
