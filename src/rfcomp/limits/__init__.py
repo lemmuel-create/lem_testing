@@ -202,6 +202,13 @@ class Limits(_Model):
         """Total EIRP allowed for a bw_mhz channel given a per-10 MHz EIRP limit."""
         return eirp_dbm_per_10mhz + 10 * math.log10(bw_mhz / self.cbrs_total_eirp.perMHz)
 
+    def function(self, name: str) -> dict[str, Any]:
+        """Raw `functions.<name>` block from whichever limits file defines it."""
+        for f in self.files.values():
+            if name in f.functions:
+                return f.functions[name]
+        raise KeyError(name)
+
     def bw_containment_band(self) -> tuple[float, float]:
         """(loMHz, hiMHz) of the band the bw-containment rule references."""
         section, key = self.bw_containment.bandRef.split(".")

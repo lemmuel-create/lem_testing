@@ -122,3 +122,37 @@ functions:
     note: 'RF.limits.fcc.unii.channelCenterMHz: center = base + step·channel.'
     baseMHz: 5000
     stepMHz: 5
+  uniiChecks:
+    cite: 47 CFR §15.407; §15.205(a); §15.209(a)
+    note: >-
+      Formula constants, cites and measurement constants used by techs/unii.py. The legacy page kept them
+      inline (11 + 10·log10(B), 26 dB EBW, 1 MHz out-of-band reference, gain reduction).
+    ebwNDb: 26
+    citeEbw: §15.407(a)(2)
+    powerFormula:
+      baseDbm: 11
+      perDecadeDb: 10
+      cite: §15.407(a)(2)
+    gainReductionDbPerDb: 1
+    citeGain: §15.407(a)(1), (a)(2), (a)(3)(i)
+    oobRefHz: 1000000
+    citeOobRbw: §15.407(b)(8)
+    citeRestricted: §15.205(a), §15.209(a); §15.407(b)(10)
+    elevationEirpDbm: 21
+    elevationAboveDeg: 30
+    citeElevation: §15.407(a)(1)(i)
+    elevationReview: true
+    elevationReviewNote: >-
+      New check with no legacy equivalent (the page only shows the 125 mW note). The EIRP above 30° is a
+      measured input (antenna pattern), not a trace value; needs RF engineer sign-off.
+    channelPlan:
+      cite: 802.11 5 GHz channel plan (legacy wifi-unii page, channels per sub-band and width)
+      note: >-
+        Channels the legacy page offers. Channels that straddle two sub-bands (e.g. 144, 160 MHz ch 50)
+        and U-NII-4 / 6 GHz are out of scope.
+      widthsMHz: [20, 40, 80, 160]
+      channels:
+        U-NII-1: {'20': [36, 40, 44, 48], '40': [38, 46], '80': [42]}
+        U-NII-2A: {'20': [52, 56, 60, 64], '40': [54, 62], '80': [58]}
+        U-NII-2C: {'20': [100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 140], '40': [102, 110, 118, 126, 134], '80': [106, 122], '160': [114]}
+        U-NII-3: {'20': [149, 153, 157, 161, 165], '40': [151, 159], '80': [155]}
