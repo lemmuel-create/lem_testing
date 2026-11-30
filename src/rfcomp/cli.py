@@ -47,6 +47,8 @@ class DeviceClass(StrEnum):
 
 CBRS_CLASSES = (DeviceClass.eud, DeviceClass.catA, DeviceClass.catB)
 UNII_CLASSES = (DeviceClass.client, DeviceClass.apIndoor, DeviceClass.apOutdoor)
+# limits section whose file's meta.review flag drives the "In RF review" banner
+TECH_SECTION = {Tech.halow: "ism900", Tech.cbrs: "cbrs", Tech.wifi24: "wifi24", Tech.unii: "unii"}
 # technology-specific options: anything else given with a tech is an error
 TECH_OPTIONS = {
     Tech.halow: ("--ndb", "--method"),
@@ -483,6 +485,12 @@ def analyze(
             f"antenna {antenna_gain:g} dBi"
         )
         header = [f"rfcomp {__version__} · {tech.value} · {trace.name}"]
+        meta_l = load_limits().section_meta(TECH_SECTION[tech])
+        if meta_l.review:
+            header.append(
+                f"In RF review: {meta_l.title} limits await RF engineer sign-off "
+                "(pre-compliance use only)."
+            )
         if tech in (Tech.halow, Tech.wifi24):
             header.append(f"{span}, band edge {method.value} method")
             c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
