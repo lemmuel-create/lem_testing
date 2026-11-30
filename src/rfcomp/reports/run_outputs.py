@@ -73,6 +73,9 @@ LOG_COLUMNS = [
     "channel_low_MHz",
     "channel_high_MHz",
     "papr_db",
+    "channel",
+    "sub_band",
+    "eirp_above_30deg_dBm",
     "verdict",
     "n_fail",
     "rfcomp_version",
@@ -113,6 +116,9 @@ class RunMeta:
     channel_low_MHz: float | None
     channel_high_MHz: float | None
     papr_db: float | None
+    channel: int | None  # Wi-Fi channel number
+    sub_band: str  # U-NII sub-band
+    eirp_above_30deg_dBm: float | None  # U-NII-1 outdoor AP input
     verdict: str
     n_fail: int
     rfcomp_version: str
@@ -216,7 +222,15 @@ def write_trace_csv(path: Path, f: np.ndarray, a: np.ndarray) -> None:
 
 def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
     row = {k: run.get(k, "") for k in LOG_COLUMNS}
-    for k in ("center_MHz", "bw_mhz", "channel_low_MHz", "channel_high_MHz", "papr_db"):
+    for k in (
+        "center_MHz",
+        "bw_mhz",
+        "channel_low_MHz",
+        "channel_high_MHz",
+        "papr_db",
+        "channel",
+        "eirp_above_30deg_dBm",
+    ):
         row[k] = "" if run.get(k) is None else run[k]
     row["results_folder"] = str(run_dir.resolve())
     return row

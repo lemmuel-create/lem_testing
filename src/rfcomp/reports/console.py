@@ -65,7 +65,7 @@ def cells(c: Check) -> tuple[str, str, str]:
             return "—", band, "—"
         markers = f"M1 {float(d['m1MHz']):.3f} / M2 {float(d['m2MHz']):.3f} MHz"  # type: ignore[arg-type]
         return markers, band, fmt_margin(c.margin, c.unit)
-    if d.get("key") == "channel":  # CBRS: assigned edges vs the band, margin = clearance
+    if d.get("key") in ("channel", "channel_containment"):  # edges vs band, margin = clearance
         edges = f"{float(d['loMHz']):.3f}–{float(d['hiMHz']):.3f} MHz"
         band = f"{float(d['bandLoMHz']):g}–{float(d['bandHiMHz']):g} MHz"
         return edges, band, fmt_margin(c.margin, c.unit)

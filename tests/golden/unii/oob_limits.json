@@ -1,0 +1,724 @@
+{
+  "meta": {
+    "generator": "scripts/capture_unii.js",
+    "page": "legacy/rf-lab/tools/wifi-unii/index.html",
+    "status": "review",
+    "limitsVersion": "2026.11.5",
+    "sources": {
+      "legacy/rf-lab/tools/wifi-unii/index.html": "7ce69cca1cc37276e7ffb762de923668a181597416c29baa788f789b0d07ba34",
+      "legacy/rf-lab/shared/rfmath.js": "267a50e241ca764fb5e1d2623aeb55a431e0f915991594603f514fd1ccbb8f59",
+      "legacy/rf-lab/shared/limits.js": "d9d4ddb8049aa6b04bc4ddd70184fe9c3b1dba1d1b4c0dbc1e58860719ba4724"
+    },
+    "captured": "Playwright, headless Chromium, file://; full-precision values read from the page closure via CDP",
+    "defaults": {
+      "sb": "U-NII-1",
+      "bw": 20,
+      "pwr": 18,
+      "lin": -35,
+      "rbw": 1000000,
+      "gain": 3
+    },
+    "injectedTrace": "integer-kHz grid f[i] = (startK + stepK·i)/1000 MHz; piecewise: a = floor, overridden by each segment whose [fromK, toK] contains k (later wins); trapezoid: a = max(top − max(|k − centerK| − halfFlatK, 0)·slopeDbPerK, floor); rbw Hz",
+    "functions": "oobLimit(f, sb) (null = inside the out-of-band region) and powerLimit(sbKey, cls, B) from the page script"
+  },
+  "oobLimit": [
+    {
+      "subband": "U-NII-1",
+      "fMHz": 4499.999,
+      "what": "restricted 4500–5150 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 4500,
+      "what": "restricted 4500–5150 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 4500.001,
+      "what": "restricted 4500–5150 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5149.999,
+      "what": "sub-band low edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5150,
+      "what": "sub-band low edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5150.001,
+      "what": "sub-band low edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5249.999,
+      "what": "sub-band high edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5250,
+      "what": "sub-band high edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5250.001,
+      "what": "sub-band high edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5349.999,
+      "what": "out-of-band region high edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5350,
+      "what": "out-of-band region high edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5350.001,
+      "what": "out-of-band region high edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5459.999,
+      "what": "restricted 5350–5460 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5460,
+      "what": "restricted 5350–5460 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-1",
+      "fMHz": 5460.001,
+      "what": "restricted 5350–5460 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 4499.999,
+      "what": "restricted 4500–5150 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 4500,
+      "what": "restricted 4500–5150 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 4500.001,
+      "what": "restricted 4500–5150 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5149.999,
+      "what": "out-of-band region low edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5150,
+      "what": "out-of-band region low edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5150.001,
+      "what": "out-of-band region low edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5249.999,
+      "what": "sub-band low edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5250,
+      "what": "sub-band low edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5250.001,
+      "what": "sub-band low edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5349.999,
+      "what": "sub-band high edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5350,
+      "what": "sub-band high edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5350.001,
+      "what": "sub-band high edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5459.999,
+      "what": "restricted 5350–5460 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5460,
+      "what": "restricted 5350–5460 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2A",
+      "fMHz": 5460.001,
+      "what": "restricted 5350–5460 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 4499.999,
+      "what": "restricted 4500–5150 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 4500,
+      "what": "restricted 4500–5150 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 4500.001,
+      "what": "restricted 4500–5150 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5149.999,
+      "what": "restricted 4500–5150 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5150,
+      "what": "restricted 4500–5150 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5150.001,
+      "what": "restricted 4500–5150 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5349.999,
+      "what": "restricted 5350–5460 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5350,
+      "what": "restricted 5350–5460 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5350.001,
+      "what": "restricted 5350–5460 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5459.999,
+      "what": "restricted 5350–5460 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5460,
+      "what": "restricted 5350–5460 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5460.001,
+      "what": "restricted 5350–5460 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5469.999,
+      "what": "sub-band low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5470,
+      "what": "sub-band low edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5470.001,
+      "what": "sub-band low edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5724.999,
+      "what": "sub-band high edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5725,
+      "what": "sub-band high edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-2C",
+      "fMHz": 5725.001,
+      "what": "sub-band high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 4499.999,
+      "what": "restricted 4500–5150 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 4500,
+      "what": "restricted 4500–5150 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 4500.001,
+      "what": "restricted 4500–5150 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5149.999,
+      "what": "restricted 4500–5150 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5150,
+      "what": "restricted 4500–5150 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5150.001,
+      "what": "restricted 4500–5150 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5349.999,
+      "what": "restricted 5350–5460 low edge − 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5350,
+      "what": "restricted 5350–5460 low edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5350.001,
+      "what": "restricted 5350–5460 low edge + 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5459.999,
+      "what": "restricted 5350–5460 high edge − 1 kHz",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5460,
+      "what": "restricted 5350–5460 high edge",
+      "limitDbmPerMHz": -41.227574905606744
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5460.001,
+      "what": "restricted 5350–5460 high edge + 1 kHz",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5625,
+      "what": "mask 100 MHz below 5725",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5650,
+      "what": "mask 75 MHz below 5725",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5675,
+      "what": "mask 50 MHz below 5725",
+      "limitDbmPerMHz": -8.5
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5700,
+      "what": "mask 25 MHz below 5725",
+      "limitDbmPerMHz": 10
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5710,
+      "what": "mask 15 MHz below 5725",
+      "limitDbmPerMHz": 12.8
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5720,
+      "what": "mask 5 MHz below 5725",
+      "limitDbmPerMHz": 15.6
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5722.5,
+      "what": "mask 2.5 MHz below 5725",
+      "limitDbmPerMHz": 21.3
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5724.999,
+      "what": "sub-band low edge − 1 kHz",
+      "limitDbmPerMHz": 26.997719999999536
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5725,
+      "what": "sub-band low edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5725.001,
+      "what": "sub-band low edge + 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5849.999,
+      "what": "sub-band high edge − 1 kHz",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5850,
+      "what": "sub-band high edge",
+      "limitDbmPerMHz": null
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5850.001,
+      "what": "sub-band high edge + 1 kHz",
+      "limitDbmPerMHz": 26.997719999999536
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5852.5,
+      "what": "mask 2.5 MHz above 5850",
+      "limitDbmPerMHz": 21.3
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5855,
+      "what": "mask 5 MHz above 5850",
+      "limitDbmPerMHz": 15.6
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5865,
+      "what": "mask 15 MHz above 5850",
+      "limitDbmPerMHz": 12.8
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5875,
+      "what": "mask 25 MHz above 5850",
+      "limitDbmPerMHz": 10
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5900,
+      "what": "mask 50 MHz above 5850",
+      "limitDbmPerMHz": -8.5
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5925,
+      "what": "mask 75 MHz above 5850",
+      "limitDbmPerMHz": -27
+    },
+    {
+      "subband": "U-NII-3",
+      "fMHz": 5950,
+      "what": "mask 100 MHz above 5850",
+      "limitDbmPerMHz": -27
+    }
+  ],
+  "powerLimit": [
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 5,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 10,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 19.9526,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 20,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 22,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "client",
+      "B": 40,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 5,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 10,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 19.9526,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 20,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 22,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apIndoor",
+      "B": 40,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 5,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 10,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 19.9526,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 20,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 22,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-1",
+      "cls": "apOutdoor",
+      "B": 40,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 5,
+      "limitDbm": 17.989700043360187
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 10,
+      "limitDbm": 21
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 19.9526,
+      "limitDbm": 23.99999496116984
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 20,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 22,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-2A",
+      "cls": "any",
+      "B": 40,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 5,
+      "limitDbm": 17.989700043360187
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 10,
+      "limitDbm": 21
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 19.9526,
+      "limitDbm": 23.99999496116984
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 20,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 22,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-2C",
+      "cls": "any",
+      "B": 40,
+      "limitDbm": 24
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 5,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 10,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 19.9526,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 20,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 22,
+      "limitDbm": 30
+    },
+    {
+      "subband": "U-NII-3",
+      "cls": "any",
+      "B": 40,
+      "limitDbm": 30
+    }
+  ]
+}

@@ -62,6 +62,8 @@ def plot_run(
     box.axis("off")
     if result.tech == "cbrs":
         _draw_cbrs(ax, f, a, result)
+    elif result.tech in ("wifi24", "unii"):
+        _draw_wifi(ax, f, a, result)
     else:
         _draw_halow(ax, f, a, result)
     _finish(fig, box, result, path, title=title, footer=footer)
@@ -200,7 +202,7 @@ def _finish(
     step = 0.07 if len(rows) <= 7 else 0.5 / len(rows)
     for i, (label, margin, st) in enumerate(rows):
         y = 0.93 - i * step
-        box.text(0, y, label, fontsize=7.5, va="top")
+        box.text(0, y, label, fontsize=7.5 if len(label) <= 30 else 6.5, va="top")
         box.text(0.80, y, margin, fontsize=7.5, va="top", ha="right")
         box.text(0.84, y, st, fontsize=7.5, va="top", weight="bold", color=COLORS[st])
     y = 0.93 - len(rows) * step - 0.03
@@ -348,5 +350,202 @@ def _draw_cbrs(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
     ax.set_xlim(x0, x1)
     ax.set_xlabel("Frequency (MHz)")
     ax.set_ylabel(f"EIRP (dBm in {rbw / 1e3:g} kHz RBW)")
+    ax.grid(True, color="#e3e2dc", lw=0.6)
+    ax.legend(loc="upper right", fontsize=6.3, framealpha=0.9)
+
+
+# region checks drawn on the Wi-Fi plot, in drawing order
+WIFI_REGION_KEYS = ("band_edge_low", "band_edge_high", "oob_low", "oob_high")
+
+
+def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> None:
+    """Wi-Fi 2.4 GHz / U-NII: the trace as EIRP per MHz with every limit on the same axis.
+
+    EIRP/MHz = trace + 10·log10(1 MHz / RBW) + antenna gain, the conversion the restricted-band and
+    U-NII out-of-band checks use, so those limits are drawn at their regulatory values. Conducted
+    limits (dBc band edge, PSD) are converted the same way (flat-spectrum equivalent). Regions a
+    check could not evaluate are greyed; the worst point of every evaluated region check is marked.
+    """
+    power, psd = result.check("power"), result.check("psd")
+    rbw = float(psd.detail["rbwHz"])
+    gain = float(power.detail["antennaGainDbi"])
+    lo, hi = float(power.detail["loMHz"]), float(power.detail["hiMHz"])
+    conv = 10 * math.log10(1e6 / rbw) + gain  # trace (dBm/RBW, conducted) → EIRP dBm/MHz
+    eirp = a + conv
+    f0, f1 = float(f[0]), float(f[-1])
+    regions = [c for c in result.checks if str(c.detail.get("key", "")).startswith("restricted")]
+    edges = [c for c in result.checks if c.detail.get("key") in WIFI_REGION_KEYS]
+
+    ax.axvspan(max(lo, f0), min(hi, f1), color=COLORS["band"], alpha=0.06, lw=0, zorder=0)
+    for edge in (lo, hi):
+        if f0 <= edge <= f1:
+            near_right = edge > f0 + 0.85 * (f1 - f0)
+            ax.axvline(edge, color=COLORS["band"], ls="--", lw=1)
+            ax.annotate(
+                f"{edge:g} MHz",
+                (edge, 0),
+                xycoords=("data", "axes fraction"),
+                xytext=(-3 if near_right else 3, 4),
+                textcoords="offset points",
+                ha="right" if near_right else "left",
+                fontsize=7,
+                color=COLORS["band"],
+            )
+    ch_lo, ch_hi = power.detail.get("channelLoMHz"), power.detail.get("channelHiMHz")
+    if ch_lo is not None and ch_hi is not None:
+        ax.axvspan(
+            float(ch_lo),
+            float(ch_hi),
+            color=COLORS["band"],
+            alpha=0.10,
+            lw=0,
+            zorder=0.1,
+            label=f"Channel {float(ch_lo):g}–{float(ch_hi):g} MHz",
+        )
+
+    # not evaluated: grey the part of each N/A region inside the view
+    drew_na = False
+    for c in [*regions, *edges]:
+        if status(c) != "N/A":
+            continue
+        n0, n1 = float(c.detail["needLoMHz"]), float(c.detail["needHiMHz"])
+        g0, g1 = max(n0, f0), min(n1, f1)
+        if g1 > g0:
+            ax.axvspan(
+                g0,
+                g1,
+                color="#8a8984",
+                alpha=0.18,
+                lw=0,
+                zorder=0.4,
+                label=None if drew_na else "Not evaluated (widen the span)",
+            )
+            drew_na = True
+
+    ax.plot(
+        f, eirp, color=COLORS["trace"], lw=0.9, zorder=2, label=f"Trace as EIRP (+{gain:g} dBi)"
+    )
+
+    # restricted bands: §15.209 EIRP level over each band
+    for i, c in enumerate(regions):
+        r0, r1 = max(float(c.detail["needLoMHz"]), f0), min(float(c.detail["needHiMHz"]), f1)
+        level = c.limit if c.limit is not None else c.detail.get("limitDbmPerMHz")
+        if r1 <= r0 or level is None:
+            continue
+        ax.axvspan(r0, r1, color=COLORS["limit"], alpha=0.05, lw=0, zorder=0.2)
+        ax.hlines(
+            float(level),
+            r0,
+            r1,
+            color=COLORS["limit"],
+            lw=1.4,
+            zorder=3,
+            label=f"Restricted band (§15.209): {float(level):.2f} dBm/MHz" if i == 0 else None,
+        )
+
+    # U-NII out-of-band limit (−27 dBm/MHz, or the U-NII-3 mask) outside the sub-band region
+    oob = [c for c in edges if c.detail.get("key", "").startswith("oob")]
+    if oob:
+        from rfcomp.techs.unii import oob_band_limit_dbm_per_mhz  # avoid an import cycle
+
+        sb = str(power.detail["subBand"])
+        grid = np.linspace(f0, f1, 4001)
+        line = np.array([oob_band_limit_dbm_per_mhz(float(x), sb) for x in grid], dtype=float)
+        ax.plot(
+            grid,
+            line,
+            color=COLORS["limit"],
+            lw=1.2,
+            ls="-.",
+            zorder=3,
+            label="§15.407(b) out-of-band limit (EIRP)",
+        )
+
+    # §15.247(d) dBc requirement, converted to the EIRP axis
+    for i, c in enumerate(e for e in edges if e.detail.get("key", "").startswith("band_edge")):
+        ref, req = c.detail.get("refDbm"), c.detail.get("effectiveRequiredDbc")
+        if ref is None or req is None:
+            continue
+        x0, x1 = (
+            (f0, float(c.detail["edgeMHz"]))
+            if c.detail["key"] == "band_edge_low"
+            else (float(c.detail["edgeMHz"]), f1)
+        )
+        if x1 > x0:
+            ax.hlines(
+                float(ref) - float(req) + conv,
+                x0,
+                x1,
+                color=COLORS["marker6"],
+                ls="--",
+                lw=1.2,
+                zorder=3,
+                label=f"§15.247(d): peak − {float(c.detail['requiredDbc']):g} dBc"
+                if i == 0
+                else None,
+            )
+
+    # PSD limit as a flat-spectrum level on the EIRP axis
+    if psd.limit is not None:
+        ref_hz = float(psd.detail["refHz"])
+        psd_level = float(psd.limit) + 10 * math.log10(rbw / ref_hz) + conv
+        ax.hlines(
+            psd_level,
+            max(lo, f0),
+            min(hi, f1),
+            color=COLORS["psd"],
+            ls=":",
+            lw=1.2,
+            zorder=3,
+            label=f"PSD limit {psd.limit:.2f} {psd.unit} (at RBW, as EIRP)",
+        )
+
+    # worst point of every evaluated region check; annotate the lowest margin
+    marks = []
+    for c in [*edges, *regions]:
+        at, lv = c.detail.get("worstMHz"), c.detail.get("worstLevel")
+        if at is None or lv is None or status(c) == "N/A":
+            continue
+        y = float(lv) + (conv if c.unit == "dBc" else 0.0)  # dBc checks keep the trace level
+        marks.append((c.margin if c.margin is not None else math.inf, float(at), y, c))
+    for _m, at, y, c in marks:
+        ax.plot(
+            [at],
+            [y],
+            "o",
+            ms=6,
+            mfc="none",
+            zorder=4,
+            mec=COLORS["FAIL" if c.passed is False else "PASS"],
+        )
+    if marks:
+        m, at, y, c = min(marks, key=lambda t: t[0])
+        right = at > (f0 + f1) / 2  # keep the label inside the axes
+        ax.annotate(
+            f"Worst point {at:.3f} MHz\n{c.label}\nmargin {_margin_text(c)} ({status(c)})",
+            (at, y),
+            xytext=(-12 if right else 12, 18),
+            ha="right" if right else "left",
+            textcoords="offset points",
+            fontsize=7,
+            color=COLORS["FAIL" if c.passed is False else "INFO"],
+            arrowprops={"arrowstyle": "-", "color": "#8a8984", "lw": 0.8},
+            bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "none", "alpha": 0.85},
+            zorder=5,
+        )
+
+    levels = [
+        float(np.max(eirp)),
+        *(
+            ln.get_segments()[0][0][1]
+            for ln in ax.collections
+            if hasattr(ln, "get_segments") and ln.get_segments()
+        ),
+    ]
+    top = math.ceil((max(levels) + 8) / 10) * 10
+    ax.set_ylim(max(math.floor((float(np.min(eirp)) - 5) / 10) * 10, top - 140), top)
+    ax.set_xlim(f0, f1)
+    ax.set_xlabel("Frequency (MHz)")
+    ax.set_ylabel(f"EIRP (dBm/MHz) = trace in {rbw / 1e3:g} kHz RBW + {conv - gain:.2f} dB + G")
     ax.grid(True, color="#e3e2dc", lw=0.6)
     ax.legend(loc="upper right", fontsize=6.3, framealpha=0.9)

@@ -41,3 +41,28 @@ sections:
       f1MHz: 2412
       stepMHz: 5
       note: Channels 12–13 are allowed only if the 2483.5 MHz restricted-band limit is met, usually with heavy power back-off.
+functions:
+  wifi24Checks:
+    cite: 47 CFR §15.247; §15.205(a); §15.209(a); §15.215(c)
+    note: >-
+      Paragraph cites and measurement constants used by techs/wifi24.py. The legacy page kept them inline
+      (gain reduction, 3 kHz PSD reference, 1 MHz restricted-band reference bandwidth).
+    cite6dB: §15.247(a)(2)
+    citePower: §15.247(b)(3)
+    citeGain: §15.247(b)(4)
+    gainReductionDbPerDb: 1
+    citePsd: §15.247(e)
+    psdRefHz: 3000
+    citeBandEdge: §15.247(d)
+    bandEdgeRefHz: 100000
+    bandEdgeRefNote: >-
+      §15.247(d) compares "any 100 kHz bandwidth outside the band". A side is evaluated only when the trace
+      reaches at least this far past the band edge.
+    citeRestricted: §15.205(a), §15.209(a)
+    restrictedRefHz: 1000000
+    restrictedRefNote: Restricted-band levels are compared per 1 MHz (§15.35(b), ANSI C63.10 above 1 GHz).
+    bwContainment:
+      cite: §15.215(c)
+      nDb: 20
+      review: true
+      reviewNote: New check with no legacy equivalent (the wifi-24 page has none); needs RF engineer sign-off.
