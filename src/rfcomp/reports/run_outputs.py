@@ -80,6 +80,12 @@ LOG_COLUMNS = [
     "channel",
     "sub_band",
     "eirp_above_30deg_dBm",
+    "detector",
+    "second_trace_file",
+    "second_trace_sha256",
+    "gnss_trace_file",
+    "gnss_trace_sha256",
+    "gnss_antenna_gain_dBi",
     "radios",
     "use_condition",
     "separation_cm",
@@ -135,6 +141,12 @@ class RunMeta:
     limits_version: str
     failed_checks: str  # "; "-separated labels of failing checks
     results_folder: str
+    detector: str = ""  # Wi-Fi main-trace detector: peak | average
+    second_trace_file: str = ""  # Wi-Fi other-detector trace (--average-trace / --peak-trace)
+    second_trace_sha256: str = ""
+    gnss_trace_file: str = ""  # LTE Band 13 second trace for §27.53(f)
+    gnss_trace_sha256: str = ""
+    gnss_antenna_gain_dBi: float | None = None
     radios: int | None = None  # coloc: radios in the list
     use_condition: str = ""  # coloc mpe / plan: mobile | portable
     separation_cm: float | None = None  # coloc mpe / plan: distance to people

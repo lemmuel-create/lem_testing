@@ -57,6 +57,8 @@ def test_eud_sensor_passes(tmp_path: Path) -> None:
     assert "Overall: PASS" in r.output
     assert "End user device (EUD), 10 MHz channel 3620.000–3630.000 MHz" in r.output
     assert "RBW 30 kHz (from file)" in r.output
+    # near-edge worst point: the value names its 1 % EBW window next to the per-MHz limit
+    assert "-30.01 dBm in 100.2 kHz (1% EBW window)  -13.00 dBm/MHz" in r.output
 
 
 def test_cat_a_gateway_fails_on_psd_only(tmp_path: Path) -> None:

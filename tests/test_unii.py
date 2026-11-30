@@ -167,6 +167,44 @@ def test_restricted_excludes_the_oob_region_edge() -> None:
     assert c.detail["worstMHz"] != 5350
 
 
+# --- restricted bands: both §15.35(b) detectors ---------------------------------------------------
+R_PEAK = restricted_eirp_dbm_per_mhz(detector="peak")
+
+
+def ch64(spur_eirp: float) -> Trace:
+    """Channel 64 with one spur in 5350–5460 at `spur_eirp` dBm/MHz EIRP (1 MHz RBW, 3 dBi)."""
+    return flat(5300, 5470, 5311, 5329, -10, spurs=[(5400, 5400, spur_eirp - 3)])
+
+
+def test_unii_average_detector_peak_check_needs_a_trace() -> None:
+    r = evaluate(ch64(R_LIM - 1), cfg(64))
+    assert r.check("restricted_5350_5460").passed is True
+    pk = r.check("restricted_5350_5460_peak")
+    assert pk.passed is None and pk.na and "--peak-trace FILE" in (pk.note or "")
+
+
+@pytest.mark.parametrize(("delta", "passed"), [(-1e-9, True), (0.01, False)])
+def test_unii_peak_boundary(delta: float, passed: bool) -> None:
+    c = evaluate(ch64(R_PEAK + delta), cfg(64, detector="peak")).check("restricted_5350_5460_peak")
+    assert c.passed is passed and c.limit == pytest.approx(R_PEAK)
+    assert c.margin == pytest.approx(-delta, abs=1e-8)
+
+
+def test_unii_peak_trace_bounds_the_average() -> None:
+    at = evaluate(ch64(R_LIM - 1e-9), cfg(64, detector="peak")).check("restricted_5350_5460")
+    assert at.passed is True and at.detail["source"] == "peak-bound"
+    over = evaluate(ch64(R_LIM + 0.01), cfg(64, detector="peak")).check("restricted_5350_5460")
+    assert over.passed is None and over.na and "--average-trace FILE" in (over.note or "")
+
+
+@pytest.mark.parametrize(("delta", "passed"), [(-1e-9, True), (0.01, False)])
+def test_unii_average_trace_boundary(delta: float, passed: bool) -> None:
+    r = evaluate(ch64(R_LIM + 10), cfg(64, detector="peak"), average_trace=ch64(R_LIM + delta))
+    c = r.check("restricted_5350_5460")
+    assert c.passed is passed and c.detail["source"] == "average-trace"
+    assert c.margin == pytest.approx(-delta, abs=1e-8)
+
+
 # --- elevation EIRP (outdoor AP) ---------------------------------------------------------------
 def test_elevation_eirp() -> None:
     t = flat(5120, 5240, 5171, 5189, 0)

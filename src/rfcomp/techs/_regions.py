@@ -152,3 +152,118 @@ def dbc_check(
         note=" ".join(notes) or None,
         detail=d,
     )
+
+
+# --- restricted bands: both §15.35(b) detectors -------------------------------------------------
+DETECTORS = ("average", "peak")
+NEEDS_TRACE = {
+    "average": "needs an average-detector trace (--average-trace FILE or rerun with --detector "
+    "average)",
+    "peak": "needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak)",
+}
+
+
+class RestrictedSource:
+    """One trace of a restricted-band measurement: frequency, level, and its EIRP conversion."""
+
+    def __init__(
+        self,
+        f: np.ndarray,
+        a: np.ndarray,
+        convert: Callable[[float, float], float],
+        rbw_hz: float,
+        source: str,
+    ) -> None:
+        self.f, self.a, self.convert, self.rbw_hz, self.source = f, a, convert, rbw_hz, source
+
+
+def restricted_checks(
+    *,
+    key: str,
+    lo: float,
+    hi: float,
+    traces: dict[str, RestrictedSource],
+    in_region: Callable[[float], bool],
+    limits: dict[str, float],
+    cites: dict[str, str],
+    unit: str = "dBm/MHz",
+    detail: Detail | None = None,
+) -> list[Check]:
+    """§15.205 restricted band judged for both detectors (§15.35(b): above 1 GHz the average and
+    the peak limit both apply). Returns [average check, peak check].
+
+    `traces` maps "average"/"peak" to the trace taken with that detector (at least one). Each
+    check is judged on its own detector's trace. Without an average trace, the peak trace bounds
+    the average from above: it PASSES the average check when it is within the average limit;
+    otherwise the average check is N/A (needs an average trace), never PASS. Without a peak trace
+    the peak check is N/A (needs a peak trace).
+    """
+    out: list[Check] = []
+    for det in DETECTORS:
+        k = key if det == "average" else f"{key}_peak"
+        label = f"Restricted {lo:g}–{hi:g} (EIRP, {det})"
+        base: Detail = {
+            **(detail or {}),
+            "detector": det,
+            "limitDbmPerMHz": limits[det],
+            "loMHz": lo,
+            "hiMHz": hi,
+        }
+        src = traces.get(det)
+        bound = det == "average" and src is None and "peak" in traces
+        if bound:
+            src = traces["peak"]
+        if src is None:
+            out.append(
+                Check.info(
+                    label,
+                    None,
+                    cites[det],
+                    unit,
+                    na=True,
+                    note=f"Not evaluated: {NEEDS_TRACE[det]}.",
+                    detail={
+                        "key": k,
+                        "needLoMHz": lo,
+                        "needHiMHz": hi,
+                        "needsTrace": det,
+                        "source": None,
+                        **base,
+                    },
+                )
+            )
+            continue
+        c = limit_check(
+            key=k,
+            label=label,
+            f=src.f,
+            a=src.a,
+            in_region=in_region,
+            limit_fn=lambda _x, lv=limits[det]: lv,
+            convert=src.convert,
+            need_lo=lo,
+            need_hi=hi,
+            cite=cites[det],
+            unit=unit,
+            detail={**base, "rbwHz": src.rbw_hz, "source": "peak-bound" if bound else src.source},
+        )
+        if bound and c.passed is True:
+            c = c.model_copy(
+                update={
+                    "note": "Judged on the peak-detector trace: it is within the average limit, "
+                    "and the average cannot exceed the peak."
+                }
+            )
+        elif bound and c.passed is False:
+            c = Check.info(
+                label,
+                None,
+                cites[det],
+                unit,
+                na=True,
+                note=f"Not evaluated: the peak-detector trace reaches {c.value:.2f} {unit}, above "
+                f"the average limit {limits[det]:.2f} {unit}; {NEEDS_TRACE[det]}.",
+                detail={**c.detail, "needsTrace": det},
+            )
+        out.append(c)
+    return out

@@ -224,3 +224,20 @@ functions:
           note: §27.50(d)(4) limits fixed stations to 1 W EIRP in 1710–1755 MHz only; it sets no fixed-station limit in 1755–1780 MHz. Confirm the authorization.
     review: true
     reviewNote: Mobile limits (B12/B13), the fixed-station public-safety limit (B13) and the fixed-station N/A cases are not in the legacy tool; need RF sign-off.
+  lteGnss:
+    cite: §27.53(f)
+    note: >-
+      Upper 700 MHz (746–758, 775–788 and 805–806 MHz; Band 13): emissions in 1559–1610 MHz are limited
+      to −70 dBW/MHz EIRP for wideband signals and −80 dBW EIRP for discrete emissions of less than
+      700 Hz bandwidth. Wideband is judged as the power in a widebandWindowHz window centred on each
+      point in the range; discrete as the highest trace point (one RBW), which overstates a discrete
+      emission when the RBW is wider than discreteMaxBwHz.
+    bands: [B13]
+    loMHz: 1559
+    hiMHz: 1610
+    widebandDbwPerMHz: -70
+    widebandWindowHz: 1000000
+    discreteDbw: -80
+    discreteMaxBwHz: 700
+    review: true
+    reviewNote: New check with no legacy equivalent (the lte-mask page mentions §27.53(f) only in the Band 13 note); needs RF sign-off.

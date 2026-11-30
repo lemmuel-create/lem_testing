@@ -86,8 +86,17 @@ def cells(c: Check) -> tuple[str, str, str]:
         w, in_win = float(d["windowHz"]), bool(d.get("limitInWindow"))
         khz = f"{w / 1e3:.4g}" if in_win else f"{w / 1e3:.0f}"
         win = f"{w / 1e6:g} MHz" if w >= 1e6 else f"{khz} kHz"
+        value = f"{c.value:.2f} dBm/{win}"
+        frac = d.get("nearEbwFrac")
+        if frac and d.get("key") == "mask" and w == d.get("nearWindowHz"):
+            # the near-edge window is a fraction of the EBW: say so, so a narrow window doesn't
+            # read as mismatched with a per-MHz limit
+            kind = f"{float(frac) * 100:g}% EBW window"
+            if w == d.get("nearMinRbwHz"):
+                kind += f", {w / 1e3:g} kHz floor"
+            value = f"{c.value:.2f} dBm in {w / 1e3:.4g} kHz ({kind})"
         return (
-            f"{c.value:.2f} dBm/{win}",
+            value,
             f"{c.limit:.2f} dBm/{win if in_win else 'MHz'}",
             fmt_margin(c.margin, margin_unit(c.unit)),
         )

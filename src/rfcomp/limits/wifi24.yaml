@@ -59,6 +59,11 @@ functions:
       §15.247(d) compares "any 100 kHz bandwidth outside the band". A side is evaluated only when the trace
       reaches at least this far past the band edge.
     citeRestricted: §15.205(a), §15.209(a)
+    citeRestrictedPeak: §15.205(a), §15.209(a), §15.35(b)
+    restrictedDetectorNote: >-
+      --detector average (default) judges restricted bands against the §15.209(a) average limit
+      (generalLimits15209.above960MHz.avgDbuvPerM); --detector peak against the §15.35(b) peak limit
+      (peakDbuvPerM, 20 dB higher). The §15.247(d) floor always uses the average limit.
     restrictedRefHz: 1000000
     restrictedRefNote: Restricted-band levels are compared per 1 MHz (§15.35(b), ANSI C63.10 above 1 GHz).
     bwContainment:

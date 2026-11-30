@@ -286,20 +286,21 @@ Both were generated with the legacy simulator (`rfmath.js` `simulateSignal`, the
 
 ```console
 $ uv run rfcomp analyze examples/cbrs/cbrs_eud_sensor_pass.csv --tech cbrs --class eud --bw 10 --channel-low 3620 --antenna-gain 2 --dut "CBRS sensor (example)"
-rfcomp 0.3.0 · cbrs · cbrs_eud_sensor_pass.csv
+rfcomp 0.5.1 · cbrs · cbrs_eud_sensor_pass.csv
+In RF review: CBRS 3550–3700 MHz (Part 96) limits await RF engineer sign-off (pre-compliance use only).
 8001 points, 3525.0000–3725.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 2 dBi
 End user device (EUD), 10 MHz channel 3620.000–3630.000 MHz
 
-Check                                     Value           Limit     Margin  Result  Cite
-------------------------  ---------------------  --------------  ---------  ------  ---------------------
-Channel in 3550–3700 MHz  3620.000–3630.000 MHz   3550–3700 MHz  70.00 MHz  PASS    47 CFR Part 96
-Max EIRP in any 10 MHz                19.99 dBm       23.00 dBm    3.01 dB  PASS    47 CFR §96.41(b)
-Max EIRP in any 1 MHz             10.59 dBm/MHz               —          —  INFO    No PSD limit for EUDs
-Total EIRP                            20.00 dBm               —          —  INFO    47 CFR §96.41(b)
-Emission mask                -30.01 dBm/100 kHz  -13.00 dBm/MHz   17.01 dB  PASS    47 CFR §96.41(e)
-ACLR                                   44.22 dB        30.00 dB   14.22 dB  PASS    47 CFR §96.41(e)
-99% OBW                            9064.489 kHz               —          —  INFO    Reported only
-26 dB EBW                         10015.887 kHz               —          —  INFO    Reported only
+Check                                                       Value           Limit     Margin  Result  Cite
+------------------------  ---------------------------------------  --------------  ---------  ------  ---------------------
+Channel in 3550–3700 MHz                    3620.000–3630.000 MHz   3550–3700 MHz  70.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                                  19.99 dBm       23.00 dBm    3.01 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz                               10.59 dBm/MHz               —          —  INFO    No PSD limit for EUDs
+Total EIRP                                              20.00 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask             -30.01 dBm in 100.2 kHz (1% EBW window)  -13.00 dBm/MHz   17.01 dB  PASS    47 CFR §96.41(e)
+ACLR                                                     44.22 dB        30.00 dB   14.22 dB  PASS    47 CFR §96.41(e)
+99% OBW                                              9064.489 kHz               —          —  INFO    Reported only
+26 dB EBW                                           10015.887 kHz               —          —  INFO    Reported only
 
 Notes:
   Total EIRP: Not judged; reference 23 + 10·log10(10/10) = 23.00 dBm (the limit is a density, judged per 10 MHz)
@@ -309,7 +310,7 @@ Overall: PASS
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-122246_cbrs_eud_sensor_pass_0acf2f
+Results: ~/rfcomp-results/20261130-134904_cbrs_eud_sensor_pass_862516
 $ echo $?
 0
 ```
@@ -320,21 +321,22 @@ $ echo $?
 
 ```console
 $ uv run rfcomp analyze examples/cbrs/cbrs_catA_gateway_psd_fail.csv --tech cbrs --class catA --bw 10 --center 3605 --antenna-gain 6 --papr 8.5 --dut "CBRS gateway (example)"
-rfcomp 0.3.0 · cbrs · cbrs_catA_gateway_psd_fail.csv
+rfcomp 0.5.1 · cbrs · cbrs_catA_gateway_psd_fail.csv
+In RF review: CBRS 3550–3700 MHz (Part 96) limits await RF engineer sign-off (pre-compliance use only).
 8001 points, 3525.0000–3725.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 6 dBi
 CBSD Category A, 10 MHz channel 3600.000–3610.000 MHz, PAPR 8.5 dB
 
-Check                                     Value           Limit     Margin  Result  Cite
-------------------------  ---------------------  --------------  ---------  ------  --------------------
-Channel in 3550–3700 MHz  3600.000–3610.000 MHz   3550–3700 MHz  50.00 MHz  PASS    47 CFR Part 96
-Max EIRP in any 10 MHz                29.69 dBm       30.00 dBm    0.31 dB  PASS    47 CFR §96.41(b)
-Max EIRP in any 1 MHz             20.29 dBm/MHz   20.00 dBm/MHz   -0.29 dB  FAIL    47 CFR §96.41(b)
-Total EIRP                            29.70 dBm               —          —  INFO    47 CFR §96.41(b)
-Emission mask                -24.34 dBm/100 kHz  -13.00 dBm/MHz   11.34 dB  PASS    47 CFR §96.41(e)
-ACLR                                   44.25 dB               —          —  INFO    Reported only (CBSD)
-PAPR                                    8.50 dB        13.00 dB    4.50 dB  PASS    47 CFR §96.41(g)
-99% OBW                            9065.011 kHz               —          —  INFO    Reported only
-26 dB EBW                         10014.456 kHz               —          —  INFO    Reported only
+Check                                                       Value           Limit     Margin  Result  Cite
+------------------------  ---------------------------------------  --------------  ---------  ------  --------------------
+Channel in 3550–3700 MHz                    3600.000–3610.000 MHz   3550–3700 MHz  50.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                                  29.69 dBm       30.00 dBm    0.31 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz                               20.29 dBm/MHz   20.00 dBm/MHz   -0.29 dB  FAIL    47 CFR §96.41(b)
+Total EIRP                                              29.70 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask             -24.34 dBm in 100.1 kHz (1% EBW window)  -13.00 dBm/MHz   11.34 dB  PASS    47 CFR §96.41(e)
+ACLR                                                     44.25 dB               —          —  INFO    Reported only (CBSD)
+PAPR                                                      8.50 dB        13.00 dB    4.50 dB  PASS    47 CFR §96.41(g)
+99% OBW                                              9065.011 kHz               —          —  INFO    Reported only
+26 dB EBW                                           10014.456 kHz               —          —  INFO    Reported only
 
 Notes:
   Total EIRP: Not judged; reference 30 + 10·log10(10/10) = 30.00 dBm (the limit is a density, judged per 10 MHz)
@@ -344,7 +346,7 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f
+Results: ~/rfcomp-results/20261130-134905_cbrs_catA_gateway_psd_fail_8709ee
 $ echo $?
 1
 ```
@@ -398,28 +400,34 @@ Both were generated with the legacy simulator (`scripts/make_wifi_examples.py`, 
 
 ```console
 $ uv run rfcomp analyze examples/wifi24/wifi24_ch6_ofdm20_17dbm_pass.csv --tech wifi24 --antenna-gain 2 --channel 6 --dut "Wi-Fi module (example)"
-rfcomp 0.4.0 · wifi24 · wifi24_ch6_ofdm20_17dbm_pass.csv
+rfcomp 0.5.2 · wifi24 · wifi24_ch6_ofdm20_17dbm_pass.csv
 In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
-4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method
+4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method, average detector
 Measured 6 dB centre 2436.9788 MHz (-21.2 kHz from channel 6, 2437 MHz)
 
-Check                                                  Value                  Limit         Margin  Result  Cite
------------------------------  -----------------------------  ---------------------  -------------  ------  -----------------------------
-6 dB bandwidth                                 17801.368 kHz            500.000 kHz  17301.368 kHz  PASS    47 CFR §15.247(a)(2)
-99% OBW                                        18520.662 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
-Channel power (est.)                               17.00 dBm              30.00 dBm       13.00 dB  PASS    47 CFR §15.247(b)(3)
-Peak PSD                                     -19.98 dBm/3kHz          8.00 dBm/3kHz       27.98 dB  PASS    47 CFR §15.247(e)
-Band edge < 2400 MHz (peak)                        67.19 dBc              20.00 dBc       47.19 dB  PASS    47 CFR §15.247(d)
-Band edge > 2483.5 MHz (peak)                      73.05 dBc              20.00 dBc       53.05 dB  PASS    47 CFR §15.247(d)
-Restricted 2483.5–2500 (EIRP)                 -65.81 dBm/MHz         -41.23 dBm/MHz       24.58 dB  PASS    47 CFR §15.205(a), §15.209(a)
-Restricted 2310–2390 (EIRP)                   -66.05 dBm/MHz         -41.23 dBm/MHz       24.82 dB  PASS    47 CFR §15.205(a), §15.209(a)
-20 dB BW in band [RF review]   M1 2426.389 / M2 2447.669 MHz  2400.000–2483.500 MHz  26389.124 kHz  PASS    47 CFR §15.215(c)
+Check                                                           Value                  Limit         Margin  Result  Cite
+--------------------------------------  -----------------------------  ---------------------  -------------  ------  ----------------------------------------
+6 dB bandwidth                                          17801.368 kHz            500.000 kHz  17301.368 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                                 18520.662 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                                        17.00 dBm              30.00 dBm       13.00 dB  PASS    47 CFR §15.247(b)(3)
+Peak PSD                                              -19.98 dBm/3kHz          8.00 dBm/3kHz       27.98 dB  PASS    47 CFR §15.247(e)
+Band edge < 2400 MHz (peak)                                 67.19 dBc              20.00 dBc       47.19 dB  PASS    47 CFR §15.247(d)
+Band edge > 2483.5 MHz (peak)                               73.05 dBc              20.00 dBc       53.05 dB  PASS    47 CFR §15.247(d)
+Restricted 2483.5–2500 (EIRP, average)                 -65.81 dBm/MHz         -41.23 dBm/MHz       24.58 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2483.5–2500 (EIRP, peak)                                 —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
+Restricted 2310–2390 (EIRP, average)                   -66.05 dBm/MHz         -41.23 dBm/MHz       24.82 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP, peak)                                   —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
+20 dB BW in band [RF review]            M1 2426.389 / M2 2447.669 MHz  2400.000–2483.500 MHz  26389.124 kHz  PASS    47 CFR §15.215(c)
 
-Overall: PASS
+Notes:
+  Restricted 2483.5–2500 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+  Restricted 2310–2390 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+
+Overall: PASS (not evaluated: Restricted 2483.5–2500 (EIRP, peak), Restricted 2310–2390 (EIRP, peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-130513_wifi24_ch6_ofdm20_17dbm_pass_53d97f
+Results: ~/rfcomp-results/20261130-140501_wifi24_ch6_ofdm20_17dbm_pass_34611b
 $ echo $?
 0
 ```
@@ -430,28 +438,34 @@ $ echo $?
 
 ```console
 $ uv run rfcomp analyze examples/wifi24/wifi24_ch11_ofdm20_22dbm_fail.csv --tech wifi24 --antenna-gain 2 --channel 11 --dut "Wi-Fi module (example)"
-rfcomp 0.4.0 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
+rfcomp 0.5.2 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
 In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
-4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method
+4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method, average detector
 Measured 6 dB centre 2461.9833 MHz (-16.7 kHz from channel 11, 2462 MHz)
 
-Check                                                  Value                  Limit         Margin  Result  Cite
------------------------------  -----------------------------  ---------------------  -------------  ------  -----------------------------
-6 dB bandwidth                                 17908.404 kHz            500.000 kHz  17408.404 kHz  PASS    47 CFR §15.247(a)(2)
-99% OBW                                        18494.276 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
-Channel power (est.)                               22.00 dBm              30.00 dBm        8.00 dB  PASS    47 CFR §15.247(b)(3)
-Peak PSD                                     -15.05 dBm/3kHz          8.00 dBm/3kHz       23.05 dB  PASS    47 CFR §15.247(e)
-Band edge < 2400 MHz (peak)                        75.48 dBc              20.00 dBc       55.48 dB  PASS    47 CFR §15.247(d)
-Band edge > 2483.5 MHz (peak)                      48.16 dBc              20.00 dBc       28.16 dB  PASS    47 CFR §15.247(d)
-Restricted 2483.5–2500 (EIRP)                 -35.98 dBm/MHz         -41.23 dBm/MHz       -5.24 dB  FAIL    47 CFR §15.205(a), §15.209(a)
-Restricted 2310–2390 (EIRP)                   -67.09 dBm/MHz         -41.23 dBm/MHz       25.86 dB  PASS    47 CFR §15.205(a), §15.209(a)
-20 dB BW in band [RF review]   M1 2451.337 / M2 2472.633 MHz  2400.000–2483.500 MHz  10866.780 kHz  PASS    47 CFR §15.215(c)
+Check                                                           Value                  Limit         Margin  Result  Cite
+--------------------------------------  -----------------------------  ---------------------  -------------  ------  ----------------------------------------
+6 dB bandwidth                                          17908.404 kHz            500.000 kHz  17408.404 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                                 18494.276 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                                        22.00 dBm              30.00 dBm        8.00 dB  PASS    47 CFR §15.247(b)(3)
+Peak PSD                                              -15.05 dBm/3kHz          8.00 dBm/3kHz       23.05 dB  PASS    47 CFR §15.247(e)
+Band edge < 2400 MHz (peak)                                 75.48 dBc              20.00 dBc       55.48 dB  PASS    47 CFR §15.247(d)
+Band edge > 2483.5 MHz (peak)                               48.16 dBc              20.00 dBc       28.16 dB  PASS    47 CFR §15.247(d)
+Restricted 2483.5–2500 (EIRP, average)                 -35.98 dBm/MHz         -41.23 dBm/MHz       -5.24 dB  FAIL    47 CFR §15.205(a), §15.209(a)
+Restricted 2483.5–2500 (EIRP, peak)                                 —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
+Restricted 2310–2390 (EIRP, average)                   -67.09 dBm/MHz         -41.23 dBm/MHz       25.86 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP, peak)                                   —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
+20 dB BW in band [RF review]            M1 2451.337 / M2 2472.633 MHz  2400.000–2483.500 MHz  10866.780 kHz  PASS    47 CFR §15.215(c)
 
-Overall: FAIL
+Notes:
+  Restricted 2483.5–2500 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+  Restricted 2310–2390 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+
+Overall: FAIL (not evaluated: Restricted 2483.5–2500 (EIRP, peak), Restricted 2310–2390 (EIRP, peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-130513_wifi24_ch11_ofdm20_22dbm_fail_f9c2d5
+Results: ~/rfcomp-results/20261130-140501_wifi24_ch11_ofdm20_22dbm_fail_0a8c9e
 $ echo $?
 1
 ```
@@ -469,35 +483,39 @@ Generated with `scripts/make_wifi_examples.py` (the wifi-unii page's 20 MHz shap
 
 ```console
 $ uv run rfcomp analyze examples/unii/unii2c_ch100_18dbm_pass.csv --tech unii --class apIndoor --bw 20 --channel 100 --antenna-gain 3 --dut "Wi-Fi AP (example)"
-rfcomp 0.4.0 · unii · unii2c_ch100_18dbm_pass.csv
+rfcomp 0.5.2 · unii · unii2c_ch100_18dbm_pass.csv
 In RF review: Wi-Fi 5 GHz U-NII (§15.407) limits await RF engineer sign-off (pre-compliance use only).
-4001 points, 5340.0000–5740.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi
+4001 points, 5340.0000–5740.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi, average detector
 U-NII-2C channel 100 (20 MHz, 5490–5510 MHz), apIndoor (limits: any device)
 
-Check                                           Value           Limit         Margin  Result  Cite
-------------------------------  ---------------------  --------------  -------------  ------  ---------------------------------------------
-26 dB EBW (B)                           21028.089 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
-99% OBW                                 17809.462 kHz               —              —  INFO    ISED RSS-Gen (reported only)
-Channel in U-NII-2C             5490.000–5510.000 MHz   5470–5725 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
-Channel power (est.)                        18.01 dBm       24.00 dBm        5.99 dB  PASS    47 CFR §15.407(a)(2)
-Peak PSD                                 6.16 dBm/MHz   11.00 dBm/MHz        4.84 dB  PASS    47 CFR §15.407(a)(2)
-Unwanted below 5470 MHz (EIRP)         -52.69 dBm/MHz  -27.00 dBm/MHz       25.69 dB  PASS    47 CFR §15.407(b)(3)
-Unwanted above 5725 MHz (EIRP)         -78.81 dBm/MHz  -27.00 dBm/MHz       51.81 dB  PASS    47 CFR §15.407(b)(3)
-Restricted 4500–5150 (EIRP)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
-Restricted 5350–5460 (EIRP)            -59.97 dBm/MHz  -41.23 dBm/MHz       18.75 dB  PASS    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
-EIRP (TPC)                                  21.01 dBm               —              —  INFO    47 CFR §15.407(h)(1)
-DFS detection threshold                    -62.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
+Check                                                 Value           Limit         Margin  Result  Cite
+------------------------------------  ---------------------  --------------  -------------  ------  --------------------------------------------------------
+26 dB EBW (B)                                 21028.089 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
+99% OBW                                       17809.462 kHz               —              —  INFO    ISED RSS-Gen (reported only)
+Channel in U-NII-2C                   5490.000–5510.000 MHz   5470–5725 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
+Channel power (est.)                              18.01 dBm       24.00 dBm        5.99 dB  PASS    47 CFR §15.407(a)(2)
+Peak PSD                                       6.16 dBm/MHz   11.00 dBm/MHz        4.84 dB  PASS    47 CFR §15.407(a)(2)
+Unwanted below 5470 MHz (EIRP)               -52.69 dBm/MHz  -27.00 dBm/MHz       25.69 dB  PASS    47 CFR §15.407(b)(3)
+Unwanted above 5725 MHz (EIRP)               -78.81 dBm/MHz  -27.00 dBm/MHz       51.81 dB  PASS    47 CFR §15.407(b)(3)
+Restricted 4500–5150 (EIRP, average)                      —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 4500–5150 (EIRP, peak)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b); §15.407(b)(10)
+Restricted 5350–5460 (EIRP, average)         -59.97 dBm/MHz  -41.23 dBm/MHz       18.75 dB  PASS    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 5350–5460 (EIRP, peak)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b); §15.407(b)(10)
+EIRP (TPC)                                        21.01 dBm               —              —  INFO    47 CFR §15.407(h)(1)
+DFS detection threshold                          -62.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
 
 Notes:
-  Restricted 4500–5150 (EIRP): Widen the span to cover 4500–5150 MHz.
+  Restricted 4500–5150 (EIRP, average): Widen the span to cover 4500–5150 MHz.
+  Restricted 4500–5150 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+  Restricted 5350–5460 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
   EIRP (TPC): TPC not required (EIRP < 27 dBm)
   DFS detection threshold: DFS required: detect radar at -62 dBm; 60 s channel check; stop traffic in 200 ms, all Tx in 10 s
 
-Overall: PASS (not evaluated: Restricted 4500–5150 (EIRP))
+Overall: PASS (not evaluated: Restricted 4500–5150 (EIRP, average), Restricted 4500–5150 (EIRP, peak), Restricted 5350–5460 (EIRP, peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-130514_unii_unii2c_ch100_18dbm_pass_cb39f6
+Results: ~/rfcomp-results/20261130-140502_unii_unii2c_ch100_18dbm_pass_e56705
 $ echo $?
 0
 ```
@@ -508,36 +526,40 @@ $ echo $?
 
 ```console
 $ uv run rfcomp analyze examples/unii/unii2a_ch64_23dbm_fail.csv --tech unii --class client --bw 20 --channel 64 --antenna-gain 3 --dut "Wi-Fi client (example)"
-rfcomp 0.4.0 · unii · unii2a_ch64_23dbm_fail.csv
+rfcomp 0.5.2 · unii · unii2a_ch64_23dbm_fail.csv
 In RF review: Wi-Fi 5 GHz U-NII (§15.407) limits await RF engineer sign-off (pre-compliance use only).
-2301 points, 5240.0000–5470.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi
+2301 points, 5240.0000–5470.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi, average detector
 U-NII-2A channel 64 (20 MHz, 5310–5330 MHz), client (limits: any device)
 
-Check                                           Value           Limit         Margin  Result  Cite
-------------------------------  ---------------------  --------------  -------------  ------  ---------------------------------------------
-26 dB EBW (B)                           21233.272 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
-99% OBW                                 17820.443 kHz               —              —  INFO    ISED RSS-Gen (reported only)
-Channel in U-NII-2A             5310.000–5330.000 MHz   5250–5350 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
-Channel power (est.)                        23.00 dBm       24.00 dBm        1.00 dB  PASS    47 CFR §15.407(a)(2)
-Peak PSD                                11.19 dBm/MHz   11.00 dBm/MHz       -0.19 dB  FAIL    47 CFR §15.407(a)(2)
-Unwanted below 5150 MHz (EIRP)                      —               —              —  N/A     47 CFR §15.407(b)(2)
-Unwanted above 5350 MHz (EIRP)         -39.51 dBm/MHz  -27.00 dBm/MHz       12.51 dB  PASS    47 CFR §15.407(b)(2)
-Restricted 4500–5150 (EIRP)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
-Restricted 5350–5460 (EIRP)            -39.51 dBm/MHz  -41.23 dBm/MHz       -1.71 dB  FAIL    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
-EIRP (TPC)                                  26.00 dBm               —              —  INFO    47 CFR §15.407(h)(1)
-DFS detection threshold                    -64.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
+Check                                                 Value           Limit         Margin  Result  Cite
+------------------------------------  ---------------------  --------------  -------------  ------  --------------------------------------------------------
+26 dB EBW (B)                                 21233.272 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
+99% OBW                                       17820.443 kHz               —              —  INFO    ISED RSS-Gen (reported only)
+Channel in U-NII-2A                   5310.000–5330.000 MHz   5250–5350 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
+Channel power (est.)                              23.00 dBm       24.00 dBm        1.00 dB  PASS    47 CFR §15.407(a)(2)
+Peak PSD                                      11.19 dBm/MHz   11.00 dBm/MHz       -0.19 dB  FAIL    47 CFR §15.407(a)(2)
+Unwanted below 5150 MHz (EIRP)                            —               —              —  N/A     47 CFR §15.407(b)(2)
+Unwanted above 5350 MHz (EIRP)               -39.51 dBm/MHz  -27.00 dBm/MHz       12.51 dB  PASS    47 CFR §15.407(b)(2)
+Restricted 4500–5150 (EIRP, average)                      —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 4500–5150 (EIRP, peak)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b); §15.407(b)(10)
+Restricted 5350–5460 (EIRP, average)         -39.51 dBm/MHz  -41.23 dBm/MHz       -1.71 dB  FAIL    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 5350–5460 (EIRP, peak)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b); §15.407(b)(10)
+EIRP (TPC)                                        26.00 dBm               —              —  INFO    47 CFR §15.407(h)(1)
+DFS detection threshold                          -64.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
 
 Notes:
   Unwanted below 5150 MHz (EIRP): Widen the span to cover 5149–5150 MHz.
-  Restricted 4500–5150 (EIRP): Widen the span to cover 4500–5150 MHz.
+  Restricted 4500–5150 (EIRP, average): Widen the span to cover 4500–5150 MHz.
+  Restricted 4500–5150 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+  Restricted 5350–5460 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
   EIRP (TPC): TPC not required (EIRP < 27 dBm)
   DFS detection threshold: DFS required: detect radar at -64 dBm; 60 s channel check; stop traffic in 200 ms, all Tx in 10 s
 
-Overall: FAIL (not evaluated: Unwanted below 5150 MHz (EIRP), Restricted 4500–5150 (EIRP))
+Overall: FAIL (not evaluated: Unwanted below 5150 MHz (EIRP), Restricted 4500–5150 (EIRP, average), Restricted 4500–5150 (EIRP, peak), Restricted 5350–5460 (EIRP, peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-130515_unii_unii2a_ch64_23dbm_fail_b3a8fa
+Results: ~/rfcomp-results/20261130-140503_unii_unii2a_ch64_23dbm_fail_9af3b8
 $ echo $?
 1
 ```
@@ -557,20 +579,20 @@ Both were generated with the legacy simulator (`rfmath.js` `simulateSignal`, the
 
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b66_portable_pass.csv --tech lte --band B66 --device portable --bw 20 --channel-low 1720 --antenna-gain 2 --papr 7.5 --dut "LTE module (example)"
-rfcomp 0.5.0 · lte · lte_b66_portable_pass.csv
+rfcomp 0.5.1 · lte · lte_b66_portable_pass.csv
 In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 6001 points, 1700.0000–1760.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 2 dBi
 B66 AWS-1/3 (uplink 1710–1780 MHz), portable station, 20 MHz channel 1720.000–1740.000 MHz, PAPR 7.5 dB
 
-Check                                    Value                 Limit     Margin  Result  Cite
------------------------  ---------------------  --------------------  ---------  ------  -------------------
-Channel in B66 uplink    1720.000–1740.000 MHz         1710–1780 MHz  10.00 MHz  PASS    47 CFR Part 27
-EIRP                                 23.00 dBm             30.00 dBm    7.00 dB  PASS    47 CFR §27.50(d)(4)
-Emission mask (-13 dBm)   -26.33 dBm/200.1 kHz  -13.00 dBm/200.1 kHz   13.33 dB  PASS    47 CFR §27.53(h)
-PAPR                                   7.50 dB              13.00 dB    5.50 dB  PASS    47 CFR §27.50(d)(5)
-Conducted power                      21.00 dBm                     —          —  INFO    Reported only
-99% OBW                          18106.001 kHz                     —          —  INFO    Reported only
-26 dB EBW                        20012.838 kHz                     —          —  INFO    Reported only
+Check                                                      Value                 Limit     Margin  Result  Cite
+-----------------------  ---------------------------------------  --------------------  ---------  ------  -------------------
+Channel in B66 uplink                      1720.000–1740.000 MHz         1710–1780 MHz  10.00 MHz  PASS    47 CFR Part 27
+EIRP                                                   23.00 dBm             30.00 dBm    7.00 dB  PASS    47 CFR §27.50(d)(4)
+Emission mask (-13 dBm)  -26.33 dBm in 200.1 kHz (1% EBW window)  -13.00 dBm/200.1 kHz   13.33 dB  PASS    47 CFR §27.53(h)
+PAPR                                                     7.50 dB              13.00 dB    5.50 dB  PASS    47 CFR §27.50(d)(5)
+Conducted power                                        21.00 dBm                     —          —  INFO    Reported only
+99% OBW                                            18106.001 kHz                     —          —  INFO    Reported only
+26 dB EBW                                          20012.838 kHz                     —          —  INFO    Reported only
 
 Notes:
   Emission mask (-13 dBm): Worst at 1719.890 MHz: -13 dBm in 200.128 kHz within 1 MHz of the lower edge
@@ -579,7 +601,7 @@ Overall: PASS
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-132303_lte_b66_portable_pass_98f7e4
+Results: ~/rfcomp-results/20261130-134907_lte_b66_portable_pass_f13941
 $ echo $?
 0
 ```
@@ -590,30 +612,34 @@ $ echo $?
 
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device mobile --bw 10 --center 782 --antenna-gain 0 --dut "LTE telematics unit (example)"
-rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+rfcomp 0.5.1 · lte · lte_b13_mobile_ps_fail.csv
 In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
 B13 Upper 700 C (uplink 777–787 MHz), mobile station, 10 MHz channel 777.000–787.000 MHz
 
-Check                                  Value                Limit    Margin  Result  Cite
------------------------  -------------------  -------------------  --------  ------  ---------------------------
-Channel in B13 uplink    777.000–787.000 MHz          777–787 MHz  0.00 MHz  PASS    47 CFR Part 27
-ERP [RF review]                    20.83 dBm            44.77 dBm  23.94 dB  PASS    47 CFR §27.50(b)(9)
-Emission mask (-13 dBm)   -16.82 dBm/100 kHz   -13.00 dBm/100 kHz   3.82 dB  PASS    47 CFR §27.53(c)
-Public-safety mask       -32.09 dBm/6.25 kHz  -35.00 dBm/6.25 kHz  -2.91 dB  FAIL    47 CFR §27.53(c)(4), (c)(6)
-Conducted power                    22.98 dBm                    —         —  INFO    Reported only
-99% OBW                         9211.314 kHz                    —         —  INFO    Reported only
-26 dB EBW                      15917.379 kHz                    —         —  INFO    Reported only
+Check                                           Value                Limit    Margin  Result  Cite
+--------------------------------  -------------------  -------------------  --------  ------  ---------------------------
+Channel in B13 uplink             777.000–787.000 MHz          777–787 MHz  0.00 MHz  PASS    47 CFR Part 27
+ERP [RF review]                             20.83 dBm            44.77 dBm  23.94 dB  PASS    47 CFR §27.50(b)(9)
+Emission mask (-13 dBm)            -16.82 dBm/100 kHz   -13.00 dBm/100 kHz   3.82 dB  PASS    47 CFR §27.53(c)
+Public-safety mask                -32.09 dBm/6.25 kHz  -35.00 dBm/6.25 kHz  -2.91 dB  FAIL    47 CFR §27.53(c)(4), (c)(6)
+GNSS wideband (EIRP) [RF review]                    —                    —         —  N/A     47 CFR §27.53(f)
+GNSS discrete (EIRP) [RF review]                    —                    —         —  N/A     47 CFR §27.53(f)
+Conducted power                             22.98 dBm                    —         —  INFO    Reported only
+99% OBW                                  9211.314 kHz                    —         —  INFO    Reported only
+26 dB EBW                               15917.379 kHz                    —         —  INFO    Reported only
 
 Notes:
   Emission mask (-13 dBm): Worst at 787.100 MHz: -13 dBm in 100 kHz beyond 100 kHz of the upper edge
   Public-safety mask: Worst at 774.980 MHz: -35 dBm in 6.25 kHz, 763–775 MHz
+  GNSS wideband (EIRP): Not evaluated: the trace (755.000–810.000 MHz) does not cover 1559–1610 MHz and no antenna gain there is given; pass --gnss-trace and --gnss-antenna-gain.
+  GNSS discrete (EIRP): Not evaluated: the trace (755.000–810.000 MHz) does not cover 1559–1610 MHz and no antenna gain there is given; pass --gnss-trace and --gnss-antenna-gain.
 
-Overall: FAIL
+Overall: FAIL (not evaluated: GNSS wideband (EIRP), GNSS discrete (EIRP))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-132304_lte_b13_mobile_ps_fail_7636f3
+Results: ~/rfcomp-results/20261130-134907_lte_b13_mobile_ps_fail_250683
 $ echo $?
 1
 ```
@@ -626,31 +652,35 @@ A fixed station in Band 13 falls under the fixed and base station power limits, 
 
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device fixed --bw 10 --center 782 --antenna-gain 0 --no-plot
-rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+rfcomp 0.5.1 · lte · lte_b13_mobile_ps_fail.csv
 In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
 B13 Upper 700 C (uplink 777–787 MHz), fixed station, 10 MHz channel 777.000–787.000 MHz
 
-Check                                         Value                Limit     Margin  Result  Cite
-------------------------------  -------------------  -------------------  ---------  ------  ---------------------------
-Channel in B13 uplink           777.000–787.000 MHz          777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
-ERP [RF review]                           20.83 dBm                    —          —  N/A     47 CFR §27.50(b)(4)–(5)
-Emission mask (-13 dBm)          -16.82 dBm/100 kHz   -13.00 dBm/100 kHz    3.82 dB  PASS    47 CFR §27.53(c)
-Public-safety mask [RF review]  -32.09 dBm/6.25 kHz  -46.00 dBm/6.25 kHz  -13.91 dB  FAIL    47 CFR §27.53(c)(3), (c)(6)
-Conducted power                           22.98 dBm                    —          —  INFO    Reported only
-99% OBW                                9211.314 kHz                    —          —  INFO    Reported only
-26 dB EBW                             15917.379 kHz                    —          —  INFO    Reported only
+Check                                           Value                Limit     Margin  Result  Cite
+--------------------------------  -------------------  -------------------  ---------  ------  ---------------------------
+Channel in B13 uplink             777.000–787.000 MHz          777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+ERP [RF review]                             20.83 dBm                    —          —  N/A     47 CFR §27.50(b)(4)–(5)
+Emission mask (-13 dBm)            -16.82 dBm/100 kHz   -13.00 dBm/100 kHz    3.82 dB  PASS    47 CFR §27.53(c)
+Public-safety mask [RF review]    -32.09 dBm/6.25 kHz  -46.00 dBm/6.25 kHz  -13.91 dB  FAIL    47 CFR §27.53(c)(3), (c)(6)
+GNSS wideband (EIRP) [RF review]                    —                    —          —  N/A     47 CFR §27.53(f)
+GNSS discrete (EIRP) [RF review]                    —                    —          —  N/A     47 CFR §27.53(f)
+Conducted power                             22.98 dBm                    —          —  INFO    Reported only
+99% OBW                                  9211.314 kHz                    —          —  INFO    Reported only
+26 dB EBW                               15917.379 kHz                    —          —  INFO    Reported only
 
 Notes:
   ERP: Not evaluated (fixed): Fixed stations in 776–787 MHz fall under the fixed and base station limits (1000 W/MHz ERP at ≤ 305 m HAAT; 2000 W/MHz in counties of ≤ 100 persons per square mile), which need site data.
   Emission mask (-13 dBm): Worst at 787.100 MHz: -13 dBm in 100 kHz beyond 100 kHz of the upper edge
   Public-safety mask: Worst at 774.980 MHz: -46 dBm in 6.25 kHz, 763–775 MHz
+  GNSS wideband (EIRP): Not evaluated: the trace (755.000–810.000 MHz) does not cover 1559–1610 MHz and no antenna gain there is given; pass --gnss-trace and --gnss-antenna-gain.
+  GNSS discrete (EIRP): Not evaluated: the trace (755.000–810.000 MHz) does not cover 1559–1610 MHz and no antenna gain there is given; pass --gnss-trace and --gnss-antenna-gain.
 
-Overall: FAIL (not evaluated: ERP)
+Overall: FAIL (not evaluated: ERP, GNSS wideband (EIRP), GNSS discrete (EIRP))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-132305_lte_b13_mobile_ps_fail_f8150e
+Results: ~/rfcomp-results/20261130-134908_lte_b13_mobile_ps_fail_462e02
 $ echo $?
 1
 ```

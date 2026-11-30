@@ -258,6 +258,8 @@ def evaluate(trace: Trace, cfg: CbrsConfig, limits: Limits | None = None) -> Res
     mask_detail: dict = {
         "key": "mask",
         "nearWindowHz": near_bw,
+        "nearEbwFrac": m["nearEdgeRbwFracOfEbw"],
+        "nearMinRbwHz": meas.nearEdgeMinRbwHz,
         "ebwHz": ebw.bw_hz,
         "requiredLoMHz": need_lo,
         "requiredHiMHz": need_hi,
