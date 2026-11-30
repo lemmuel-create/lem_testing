@@ -36,10 +36,11 @@ uv run rfcomp analyze <trace.csv> --tech halow --antenna-gain <dBi> --rbw <kHz> 
 | `--offset` | Reference offset added to every point (cable / attenuator loss), dB. | 0 |
 | `--units` | Frequency units of the file: `auto` or a multiplier to Hz. | auto |
 | `--json` | Print the full result as JSON instead of the table. | off |
-| `--out` | Results directory: one folder per run plus `runs_log.csv`. | `results/` |
-| `--out-dir-name` | Name of this run's folder (and its `run_id`). | `<YYYY-MM-DD_HHMM>_<tech>_<file-stem>` |
-| `--operator`, `--dut`, `--notes` | Recorded in `runs_log.csv` (`--dut` also in the plot title). | empty |
-| `--no-plot` | Skip `plot.png`. | off |
+| `--out` | Results root: one folder per run plus `runs_log.csv`. Created if missing; existing contents are never overwritten or deleted. `~` is expanded. | `~/rfcomp-results` |
+| `--out-dir-name` | Use this folder name instead of the generated one; it must not exist yet. | `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>` |
+| `--operator` | Who ran the measurement (runs log). | `$RFCOMP_OPERATOR`, else your OS user name |
+| `--dut`, `--notes` | Recorded in the runs log (`--dut` also in the plot title). | empty |
+| `--no-plot` | Skip the plot PNG. | off |
 
 \* `--rbw` may be left out only when the file states the RBW; the header line then reads `RBW 30 kHz (from file)`.
 
@@ -49,7 +50,7 @@ Exit code: **0** = PASS, **1** = FAIL, **2** = bad input (unreadable trace, inva
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_sim_1mhz_902p5_24dbm_fail.csv --tech halow --antenna-gain 6 --center 902.5 --dut "HaLow module (example)"
-rfcomp 0.2.0 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
+rfcomp 0.2.1 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
 2401 points, 901.4920–903.5080 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 902.4990 MHz (-1.0 kHz from --center 902.5 MHz)
 
@@ -66,30 +67,31 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail
+Results: ~/rfcomp-results/20261130-110308_halow_sim_1mhz_902p5_24dbm_fail_c250b6
 $ echo $?
 1
 ```
 
-More examples are in [`examples/README.md`](examples/README.md): a passing channel, the 6 dB boundary pair, RBW from the file header, and JSON output.
+More examples are in [`examples/README.md`](examples/README.md): a passing channel, the 6 dB boundary pair, RBW from the file header, JSON output, and a results folder after several runs.
 
 ### Run outputs
 
-Each run writes a folder under `--out` (default `results/`, ignored by git) and appends one row to `results/runs_log.csv`:
+Each run writes a folder under the results root (`~/rfcomp-results`, or `--out`):
 
 ```text
-results/
-├── runs_log.csv                                          one row per run
-└── 2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/
-    ├── plot.png         trace, band, markers, limit lines, results box (1600×900)
-    ├── checks.csv       run_id, check, value, unit, limit, margin, result, cite, review, note
-    ├── run.json         full result + run metadata and settings
-    └── trace_used.csv   freq_MHz, amp_dBm (offset applied)
+~/rfcomp-results/
+├── runs_log.csv                                   one row per run, newest first
+└── 20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/
+    ├── 20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_plot.png         plot (1600×900)
+    ├── 20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_checks.csv       one row per check
+    ├── 20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_run.json         full result + metadata
+    └── 20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_trace_used.csv   freq_MHz, amp_dBm (offset applied)
 ```
 
-A run that reuses an existing folder name gets `_2`, `_3`… appended. `runs_log.csv` records who ran what and how:
-
-`run_id, timestamp_local, timestamp_utc, operator, dut, center_MHz, notes, tech, input_file, input_sha256, points, span_start_MHz, span_stop_MHz, rbw_kHz, rbw_source (flag/file), offset_dB, antenna_gain_dBi, method, verdict, n_fail, rfcomp_version, git_commit, limits_version`
+- **Run name:** `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>`, where `run_id` is 6 random hex characters. The tech isn't repeated when the file stem already starts with it. Every file in the folder starts with the run name, so files stay identifiable when copied out.
+- **Safe writes:** files go into a hidden temporary folder that is renamed into place when complete. If the name is taken, a new `run_id` is drawn. Existing folders and files in the root are never overwritten or deleted.
+- **`<run>_checks.csv`:** `run_id, check, value, unit, limit, margin, result, cite, review, note`, at full precision.
+- **`runs_log.csv`:** rebuilt from the `<run>_run.json` files after every run (via a temp file, then replace), newest first. Deleting a run folder and running `uv run rfcomp log rebuild [--out DIR]` removes it from the log. If a rebuild fails, the run still completes and prints a warning. Columns: `run_name, run_id, timestamp_local, timestamp_utc, operator, dut, center_MHz, notes, tech, input_file, input_sha256, points, span_start_MHz, span_stop_MHz, rbw_kHz, rbw_source (flag/file), offset_dB, antenna_gain_dBi, method, verdict, n_fail, rfcomp_version, git_commit, limits_version, failed_checks, results_folder`.
 
 The plot draws every limit from the result (none are hard-coded). It shows:
 - the 902–928 MHz band, shaded, with its edge lines;
@@ -97,7 +99,7 @@ The plot draws every limit from the result (none are hard-coded). It shows:
 - the 20 dB M1/M2 markers;
 - the band-edge limit outside the band, at peak − 20 dBc (− 30 dBc with `--method average`);
 - the PSD limit at the trace RBW: 8 + 10·log10(RBW / 3 kHz) dBm;
-- the 99% OBW, lightly shaded;
+- the 99% OBW, as an outlined, hatched span (distinct from the filled in-band shading);
 - a results box, the verdict in the title, and a footer with the run ID, time, rfcomp version and input file.
 
 Passing channel (915 MHz):
@@ -112,7 +114,7 @@ Failing edge channel (902.5 MHz). The 20 dB M1 is below 902 MHz, and the skirt b
 
 - **Header:** trace name, number of points and span, RBW and where it came from (`from file` or `from --rbw`), reference offset, antenna gain, band-edge method, and the measured 6 dB centre (with its offset from `--center` if given).
 - **Results:** the last line gives the run folder (see [Run outputs](#run-outputs)).
-- **Columns:** *Value* is the measurement, *Limit* the regulatory limit from `halow.yaml`, *Margin* the headroom (positive = inside the limit, negative = over it; in dB for dBm/dBc checks), *Result* the verdict, *Cite* the CFR paragraph. Values are compared at full precision; the table rounds dB values to 0.01 dB and bandwidths to 1 Hz.
+- **Columns:** *Value* is the measurement, *Limit* the regulatory limit from `halow.yaml`, *Margin* the headroom (positive = inside the limit, negative = over it; in dB for dBm/dBc checks; `<0.01 over` when a value is past its limit by less than 0.005 dB, so a FAIL never shows as `-0.00`), *Result* the verdict, *Cite* the CFR paragraph. Values are compared at full precision; the table rounds dB values to 0.01 dB and bandwidths to 1 Hz.
 - **Result:** `PASS` / `FAIL`; `INFO` for a reported measurement with no limit (99% OBW, extra n-dB width); `N/A` for a check that could not be evaluated (band edge when the trace doesn't reach 902/928 MHz; §15.215(c) when the 20 dB points aren't in the span). INFO and N/A don't count towards the overall verdict.
 - **20 dB BW in band:** *Value* shows the 20 dB markers (`M1 … / M2 … MHz`), *Limit* the band (902.000–928.000 MHz), and *Margin* the clearance in kHz to the nearer band edge.
 - **`[RF review]`:** the check's limit is flagged `review: true` in `src/rfcomp/limits/halow.yaml` and still needs RF engineer sign-off.
