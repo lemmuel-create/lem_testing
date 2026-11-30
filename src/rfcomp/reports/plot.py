@@ -361,6 +361,14 @@ def _draw_cbrs(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
 WIFI_REGION_KEYS = ("band_edge_low", "band_edge_high", "oob_low", "oob_high")
 
 
+def _restricted_rule(c: Check) -> str:
+    """'§15.209 average' or '§15.35(b) peak' for a restricted-band check (detector in detail)."""
+    det = c.detail.get("detector")
+    if det == "peak":
+        return "§15.35(b) peak"
+    return "§15.209 average" if det == "average" else "§15.209"
+
+
 def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> None:
     """Wi-Fi 2.4 GHz / U-NII: the trace as EIRP per MHz with every limit on the same axis.
 
@@ -429,7 +437,7 @@ def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
         f, eirp, color=COLORS["trace"], lw=0.9, zorder=2, label=f"Trace as EIRP (+{gain:g} dBi)"
     )
 
-    # restricted bands: §15.209 EIRP level over each band
+    # restricted bands: §15.209 EIRP level (average, or §15.35(b) peak) over each band
     for i, c in enumerate(regions):
         r0, r1 = max(float(c.detail["needLoMHz"]), f0), min(float(c.detail["needHiMHz"]), f1)
         level = c.limit if c.limit is not None else c.detail.get("limitDbmPerMHz")
@@ -443,7 +451,11 @@ def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
             color=COLORS["limit"],
             lw=1.4,
             zorder=3,
-            label=f"Restricted band (§15.209): {float(level):.2f} dBm/MHz" if i == 0 else None,
+            label=(
+                f"Restricted band ({_restricted_rule(c)}): {float(level):.2f} dBm/MHz"
+                if i == 0
+                else None
+            ),
         )
 
     # U-NII out-of-band limit (−27 dBm/MHz, or the U-NII-3 mask) outside the sub-band region

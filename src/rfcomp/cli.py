@@ -60,9 +60,18 @@ TECH_SECTION = {
 TECH_OPTIONS = {
     Tech.halow: ("--ndb", "--method"),
     Tech.cbrs: ("--class", "--bw", "--channel-low", "--papr"),
-    Tech.wifi24: ("--method", "--channel"),
+    Tech.wifi24: ("--method", "--channel", "--detector"),
     Tech.unii: ("--class", "--bw", "--channel", "--eirp-above-30deg"),
-    Tech.lte: ("--band", "--device", "--bw", "--channel-low", "--papr"),
+    Tech.lte: (
+        "--band",
+        "--device",
+        "--bw",
+        "--channel-low",
+        "--papr",
+        "--gnss-trace",
+        "--gnss-antenna-gain",
+        "--gnss-offset",
+    ),
 }
 _LIMITS = load_limits()
 LteBand = StrEnum("LteBand", {k: k for k in _LIMITS.fcc["lte"]["bands"]})
@@ -177,6 +186,38 @@ def analyze(
             "4, 66; N/A there when not given)."
         ),
     ] = None,
+    detector: Annotated[
+        Method | None,
+        typer.Option(
+            help="Wi-Fi 2.4 GHz trace detector: average (default; restricted bands vs the "
+            "§15.209 average limit, −41.23 dBm/MHz EIRP) or peak (vs the §15.35(b) peak limit, "
+            "−21.23 dBm/MHz EIRP)."
+        ),
+    ] = None,
+    gnss_trace: Annotated[
+        Path | None,
+        typer.Option(
+            help="LTE Band 13: second trace covering 1559–1610 MHz for the §27.53(f) GNSS checks "
+            "(else they use the main trace, and are N/A unless it covers the range). Its RBW "
+            "comes from its header, else --rbw.",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+        ),
+    ] = None,
+    gnss_antenna_gain: Annotated[
+        float | None,
+        typer.Option(
+            help="LTE Band 13: antenna gain in 1559–1610 MHz, dBi (GNSS checks are N/A without it)."
+        ),
+    ] = None,
+    gnss_offset: Annotated[
+        float | None,
+        typer.Option(
+            help="LTE Band 13: reference offset for the GNSS trace, dB (default: the VNA sweep "
+            "at 1584.5 MHz with --offset-from, else --offset)."
+        ),
+    ] = None,
     rbw: Annotated[
         float | None,
         typer.Option(
@@ -234,6 +275,10 @@ def analyze(
         "--eirp-above-30deg": eirp_above_30deg,
         "--band": band,
         "--device": device,
+        "--detector": detector,
+        "--gnss-trace": gnss_trace,
+        "--gnss-antenna-gain": gnss_antenna_gain,
+        "--gnss-offset": gnss_offset,
     }
     stray = [k for k, v in given.items() if v is not None and k not in TECH_OPTIONS[tech]]
     if stray:
@@ -250,6 +295,8 @@ def analyze(
     nominal_c: float | None = None  # Wi-Fi channel centre
     if tech in (Tech.halow, Tech.wifi24):
         method = method or Method.peak
+    if tech == Tech.wifi24:
+        detector = detector or Method.average
     if tech == Tech.halow:
         ndb = 6 if ndb is None else ndb
         if ndb not in (6, 20, 26):
@@ -290,6 +337,17 @@ def analyze(
         bws = _LIMITS.fcc["lte"]["bands"][band.value]["bwsMHz"]
         if bw not in bws:
             _fail(f"--bw must be one of {bws} MHz for {band.value}.")
+        gnss_given = [
+            k
+            for k in ("--gnss-trace", "--gnss-antenna-gain", "--gnss-offset")
+            if given[k] is not None
+        ]
+        if gnss_given and not lte.gnss_applies(band.value):
+            _fail(f"{', '.join(gnss_given)} only apply to Band 13 (§27.53(f)).")
+        if gnss_trace is not None and gnss_antenna_gain is None:
+            _fail("--gnss-trace needs --gnss-antenna-gain (antenna gain in 1559–1610 MHz).")
+        if gnss_offset is not None and gnss_trace is None:
+            _fail("--gnss-offset needs --gnss-trace.")
         lte_cfg0 = lte.LteConfig(
             band=band.value,
             bw_mhz=bw,
@@ -298,6 +356,7 @@ def analyze(
             low_mhz=channel_low,
             center_mhz=center if channel_low is None else None,
             papr_db=papr,
+            gnss_antenna_gain_dbi=gnss_antenna_gain,
         )
         channel_lo, channel_hi = lte_cfg0.edges()
     else:
@@ -333,6 +392,7 @@ def analyze(
         _fail(f"{trace}: {e}")
     offset_at_mhz: float | None = None
     offset_sha = ""
+    sweep: vna.VnaSweep | None = None
     if offset_from is not None:
         try:
             sweep = vna.load_sweep(offset_from, offset_col or vna.DEFAULT_COL)
@@ -370,6 +430,40 @@ def analyze(
     rbw_hz = file_rbw_hz if file_rbw_hz is not None else float(rbw or 0) * 1e3
     rbw_source = "file" if file_rbw_hz is not None else "flag"
     rbw_from = "file" if rbw_source == "file" else "--rbw"
+    gnss_t = None
+    gnss_info: dict = {}
+    if gnss_trace is not None:
+        g_text = gnss_trace.read_text(encoding="utf-8", errors="replace")
+        g_fn = load_limits().function("lteGnss")
+        g_at = (g_fn["loMHz"] + g_fn["hiMHz"]) / 2
+        if gnss_offset is not None:
+            g_off, g_src = gnss_offset, "flag"
+        elif sweep is not None:
+            try:
+                g_off, g_src = sweep.offset_db(g_at), "vna"
+            except vna.VnaError as e:
+                _fail(f"{e}; pass --gnss-offset for the GNSS trace.")
+        else:
+            g_off, g_src = offset_db, offset_source
+        try:
+            gnss_t = parse_trace(g_text, units, g_off)
+            g_rbw_file = parse_rbw_hz(g_text)
+        except ValueError as e:
+            _fail(f"{gnss_trace}: {e}")
+        if g_rbw_file is None and rbw is None:
+            _fail(f"{gnss_trace}: the file does not state an RBW; pass --rbw <kHz>.")
+        g_rbw = g_rbw_file if g_rbw_file is not None else float(rbw or 0) * 1e3
+        gnss_info = {
+            "gnssTrace": str(gnss_trace),
+            "gnssTraceSha256": sha256_file(gnss_trace),
+            "gnssPoints": int(len(gnss_t.f)),
+            "gnssSpanMHz": [float(gnss_t.f[0]), float(gnss_t.f[-1])],
+            "gnssRbwKHz": g_rbw / 1e3,
+            "gnssRbwSource": "file" if g_rbw_file is not None else "flag",
+            "gnssOffsetDb": g_off,
+            "gnssOffsetSource": g_src,
+            "gnssOffsetAtMHz": g_at if g_src == "vna" else None,
+        }
     measured_c: float | None = None
     if tech == Tech.halow:
         cfg = halow.HalowConfig(
@@ -385,7 +479,10 @@ def analyze(
         result = wifi24.evaluate(
             t,
             wifi24.Wifi24Config(
-                antenna_gain_dbi=antenna_gain, band_edge_method=method.value, rbw_hz=rbw_hz
+                antenna_gain_dbi=antenna_gain,
+                band_edge_method=method.value,
+                detector=detector.value,  # type: ignore[union-attr]
+                rbw_hz=rbw_hz,
             ),
         )
         bwd = result.check("bandwidth").detail
@@ -404,7 +501,10 @@ def analyze(
         )
     elif tech == Tech.lte:
         assert lte_cfg0 is not None
-        result = lte.evaluate(t, lte_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
+        upd: dict = {"rbw_hz": rbw_hz}
+        if gnss_t is not None:
+            upd["gnss_rbw_hz"] = gnss_info["gnssRbwKHz"] * 1e3
+        result = lte.evaluate(t, lte_cfg0.model_copy(update=upd), gnss_trace=gnss_t)
     else:
         result = cbrs.evaluate(t, cbrs_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
     settings = {
@@ -426,6 +526,7 @@ def analyze(
     elif tech == Tech.wifi24:
         settings.update(
             bandEdgeMethod=method.value,
+            detector=detector.value,  # type: ignore[union-attr]
             channel=channel,
             channelCenterMHz=nominal_c,
             measuredCenterMHz=measured_c,
@@ -449,6 +550,8 @@ def analyze(
             channelLowMHz=channel_lo,
             channelHighMHz=channel_hi,
             paprDb=papr,
+            gnssAntennaGainDbi=gnss_antenna_gain,
+            **gnss_info,
         )
     else:
         settings.update(
@@ -515,6 +618,10 @@ def analyze(
         limits_version=load_limits().version,
         failed_checks="; ".join(failed),
         results_folder="",
+        detector=detector.value if tech == Tech.wifi24 else "",  # type: ignore[union-attr]
+        gnss_trace_file=str(gnss_trace) if gnss_trace else "",
+        gnss_trace_sha256=gnss_info.get("gnssTraceSha256", ""),
+        gnss_antenna_gain_dBi=gnss_antenna_gain,
     )
     try:
         run_dir, meta = ro.write_run(
@@ -560,7 +667,10 @@ def analyze(
                 "(pre-compliance use only)."
             )
         if tech in (Tech.halow, Tech.wifi24):
-            header.append(f"{span}, band edge {method.value} method")
+            line = f"{span}, band edge {method.value} method"
+            if tech == Tech.wifi24:
+                line += f", {detector.value} detector"  # type: ignore[union-attr]
+            header.append(line)
             c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
             if center is not None:
                 c_line += f" ({(measured_c - center) * 1e3:+.1f} kHz from --center {center:g} MHz)"
@@ -587,6 +697,16 @@ def analyze(
                 f"{channel_lo:.3f}–{channel_hi:.3f} MHz"
                 + (f", PAPR {papr:g} dB" if papr is not None else ""),
             ]
+            if gnss_t is not None:
+                header.append(
+                    f"GNSS trace {gnss_trace.name}: {len(gnss_t.f)} points, "  # type: ignore[union-attr]
+                    f"{gnss_t.f[0]:.4f}–{gnss_t.f[-1]:.4f} MHz, "
+                    f"RBW {gnss_info['gnssRbwKHz']:g} kHz, "
+                    f"offset {gnss_info['gnssOffsetDb']:.2f} dB ({gnss_info['gnssOffsetSource']}), "
+                    f"antenna {gnss_antenna_gain:g} dBi"
+                )
+            elif gnss_antenna_gain is not None:
+                header.append(f"GNSS from the main trace, antenna {gnss_antenna_gain:g} dBi")
         else:
             label = load_limits().fcc["cbrs"]["classes"][device_class.value]["label"]
             header += [

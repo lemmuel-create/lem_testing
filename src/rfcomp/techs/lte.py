@@ -9,7 +9,9 @@ cases in tests/golden/lte/. Intentional differences from the page (docs/MIGRATIO
     for fixed stations); the −13 dBm mask is also judged in those ranges;
   - both masks judge only fully covered windows (the page scales partial windows at the trace
     ends) and are N/A, never PASS, until the trace covers every mask segment;
-  - PAPR is an input (`papr_db`); without one a PCS/AWS PAPR check is N/A.
+  - PAPR is an input (`papr_db`); without one a PCS/AWS PAPR check is N/A;
+  - Band 13's §27.53(f) GNSS limits (1559–1610 MHz, wideband and discrete) are two new checks,
+    judged on a second trace (`gnss_trace`) or the main one, N/A until a trace covers the range.
 Cable loss goes in the trace offset; `antenna_gain_dbi` is the antenna gain alone.
 """
 
@@ -23,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from rfcomp.core.measure import WindowPower, channel_power, n_db_bandwidth, obw
 from rfcomp.core.result import Check, Result
 from rfcomp.core.trace import Trace
+from rfcomp.core.units import DBW_TO_DBM_DB
 from rfcomp.limits import Limits, LteClassOverride, load
 
 SECTION = "lte"
@@ -42,6 +45,8 @@ class LteConfig(BaseModel):
     center_mhz: float | None = None  # or the channel centre
     papr_db: float | None = None  # measured PAPR at 0.1 % CCDF
     rbw_hz: float | None = None  # overrides trace.rbw
+    gnss_antenna_gain_dbi: float | None = None  # antenna gain in 1559–1610 MHz (Band 13 GNSS)
+    gnss_rbw_hz: float | None = None  # overrides gnss_trace.rbw
 
     @model_validator(mode="after")
     def _one_position(self) -> LteConfig:
@@ -134,8 +139,22 @@ def _fmt_hz(h: float) -> str:
     return f"{h / 1e6:g} MHz" if h >= 1e6 else f"{h / 1e3:g} kHz"
 
 
-def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Result:
-    """Run every LTE check on an analyzer trace (MHz, conducted dBm per RBW, offset applied)."""
+def gnss_applies(band: str, limits: Limits | None = None) -> bool:
+    """True when the band carries the §27.53(f) GNSS limits (functions.lteGnss.bands)."""
+    return band in (limits or load()).function("lteGnss")["bands"]
+
+
+def evaluate(
+    trace: Trace,
+    cfg: LteConfig,
+    limits: Limits | None = None,
+    gnss_trace: Trace | None = None,
+) -> Result:
+    """Run every LTE check on an analyzer trace (MHz, conducted dBm per RBW, offset applied).
+
+    `gnss_trace` is an optional second trace (offset applied) covering 1559–1610 MHz for Band 13's
+    §27.53(f) checks; without it those checks use the main trace.
+    """
     lim = limits or load()
     sec = lim.fcc[SECTION]
     dc, lm = lim.lte_device_class, lim.lte_measurement
@@ -287,6 +306,8 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
     mask_detail = {
         "key": "mask",
         "nearWindowHz": near_hz,
+        "nearEbwFrac": frac or None,
+        "nearMinRbwHz": lm.nearEdgeMinRbwHz if frac else None,
         "farWindowHz": far_hz,
         "limitDbm": abs_dbm,
         "limitInWindow": True,
@@ -373,6 +394,11 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
             )
         )
 
+    if gnss_applies(cfg.band, lim):
+        checks += _gnss_checks(lim, cfg, gnss_trace or trace, gnss_trace is not None, rbw)
+    elif gnss_trace is not None:
+        raise ValueError(f"{cfg.band}: no GNSS limit applies; a GNSS trace is only for Band 13")
+
     # PAPR (an input: never measured from the trace)
     papr_detail = {"key": "papr"}
     if b.get("paprDb") is not None:
@@ -435,6 +461,141 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
     return Result(tech="lte", checks=checks)
 
 
+def _gnss_checks(
+    lim: Limits, cfg: LteConfig, t: Trace, separate: bool, main_rbw: float
+) -> list[Check]:
+    """§27.53(f): wideband EIRP per MHz and discrete EIRP in 1559–1610 MHz (two checks)."""
+    g = lim.function("lteGnss")
+    lo, hi = float(g["loMHz"]), float(g["hiMHz"])
+    w_hz = float(g["widebandWindowHz"])
+    wb_lim = g["widebandDbwPerMHz"] + DBW_TO_DBM_DB
+    d_lim = g["discreteDbw"] + DBW_TO_DBM_DB
+    cite = _cfr(g["cite"])
+    if separate:
+        rbw = cfg.gnss_rbw_hz if cfg.gnss_rbw_hz is not None else t.rbw
+        if not rbw:
+            raise ValueError("GNSS trace RBW is required (set gnss_trace.rbw or cfg.gnss_rbw_hz)")
+    else:
+        rbw = main_rbw
+    f, a = np.asarray(t.f, dtype=float), np.asarray(t.a, dtype=float)
+    f0, f1 = float(f[0]), float(f[-1])
+    common = {
+        "band": cfg.band,
+        "loMHz": lo,
+        "hiMHz": hi,
+        "rbwHz": rbw,
+        "gnssTrace": "separate" if separate else "main",
+        "gainDbi": cfg.gnss_antenna_gain_dbi,
+    }
+    wb_label, d_label = "GNSS wideband (EIRP)", "GNSS discrete (EIRP)"
+    if cfg.gnss_antenna_gain_dbi is None:
+        if f0 <= lo and f1 >= hi:
+            note = (
+                "Not evaluated: antenna gain in 1559–1610 MHz not given; pass --gnss-antenna-gain."
+            )
+        else:
+            note = (
+                f"Not evaluated: the trace ({f0:.3f}–{f1:.3f} MHz) does not cover "
+                f"{lo:g}–{hi:g} MHz and no antenna gain there is given; "
+                "pass --gnss-trace and --gnss-antenna-gain."
+            )
+        return [
+            Check.info(
+                lbl,
+                None,
+                cite,
+                unit,
+                na=True,
+                review=g["review"],
+                note=note,
+                detail={"key": key, **common},
+            )
+            for lbl, unit, key in (
+                (wb_label, "dBm/MHz", "gnss_wideband"),
+                (d_label, "dBm", "gnss_discrete"),
+            )
+        ]
+    gain = cfg.gnss_antenna_gain_dbi
+    idx = np.flatnonzero((f >= lo) & (f <= hi))
+
+    # wideband: power in a 1 MHz window centred on each in-range point, full windows only
+    wb_judged = None
+    wb_full = np.zeros(0, dtype=bool)
+    if len(idx) and len(f) > 1:
+        lvl, wb_full = WindowPower(f, a, rbw).level(idx, w_hz)
+        eirp = lvl + gain
+        lims = np.full(len(idx), float(wb_lim))
+        segs = [f"{wb_lim:g} dBm/MHz EIRP ({g['widebandDbwPerMHz']:g} dBW/MHz)"] * len(idx)
+        wb_judged = _worst(lims - eirp, wb_full, f, idx, eirp, lims, np.full(len(idx), w_hz), segs)
+    need_lo, need_hi = lo - w_hz / 2e6, hi + w_hz / 2e6
+    wb_cov = f0 <= need_lo and f1 >= need_hi
+    wb = _mask_check(
+        wb_label,
+        wb_judged,
+        wb_cov,
+        {
+            "key": "gnss_wideband",
+            "windowHz": w_hz,
+            "limitDbm": wb_lim,
+            "requiredLoMHz": need_lo,
+            "requiredHiMHz": need_hi,
+            "covered": wb_cov,
+            "judgedPoints": int(wb_full.sum()),
+            **common,
+        },
+        cite,
+        f0,
+        f1,
+        need_lo,
+        need_hi,
+        review=g["review"],
+        unit="dBm/MHz",
+    )
+
+    # discrete: highest point (one RBW) as EIRP; an RBW wider than 700 Hz overstates it
+    d_judged = None
+    if len(idx):
+        k = int(idx[int(np.argmax(a[idx]))])
+        lvl_d = float(a[k]) + gain
+        d_judged = {
+            "margin": d_lim - lvl_d,
+            "atMHz": float(f[k]),
+            "levelDbm": lvl_d,
+            "limitDbm": float(d_lim),
+            "windowHz": rbw,
+            "segment": f"{d_lim:g} dBm EIRP ({g['discreteDbw']:g} dBW), highest point in "
+            f"{_fmt_hz(rbw)} RBW",
+        }
+    d_cov = f0 <= lo and f1 >= hi
+    d = _mask_check(
+        d_label,
+        d_judged,
+        d_cov,
+        {
+            "key": "gnss_discrete",
+            "limitDbm": d_lim,
+            "requiredLoMHz": lo,
+            "requiredHiMHz": hi,
+            "covered": d_cov,
+            "maxDiscreteBwHz": g["discreteMaxBwHz"],
+            **common,
+        },
+        cite,
+        f0,
+        f1,
+        lo,
+        hi,
+        review=g["review"],
+    )
+    if rbw > g["discreteMaxBwHz"] and d.value is not None:
+        extra = (
+            f"RBW {_fmt_hz(rbw)} is wider than {g['discreteMaxBwHz']:g} Hz: the reading includes "
+            "everything in one RBW, so it overstates a discrete emission (conservative)."
+        )
+        d = d.model_copy(update={"note": f"{d.note}. {extra}" if d.note else extra})
+    return [wb, d]
+
+
 def _mask_check(
     label: str,
     judged: dict | None,
@@ -446,6 +607,7 @@ def _mask_check(
     need_lo: float,
     need_hi: float,
     review: bool = False,
+    unit: str = "dBm",
 ) -> Check:
     """PASS/FAIL when the trace covers every segment or a judged window fails; else N/A."""
     if judged:
@@ -466,7 +628,7 @@ def _mask_check(
         "limit": judged["limitDbm"] if judged else None,
         "margin": judged["margin"] if judged else None,
         "cite": cite,
-        "unit": "dBm",
+        "unit": unit,
         "sense": "max",
         "review": review,
         "detail": detail,

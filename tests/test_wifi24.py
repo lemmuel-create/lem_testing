@@ -140,6 +140,55 @@ def test_restricted_conversion_rbw_and_gain() -> None:
     assert c.passed is False and c.unit == "dBm/MHz"
 
 
+# --- trace detector (v0.5.1) ----------------------------------------------------------------------
+R35 = restricted_eirp_dbm_per_mhz(detector="peak")  # ≈ −21.2276 dBm/MHz EIRP
+
+
+def test_detector_limits() -> None:
+    assert R209 == pytest.approx(-41.23, abs=0.005) and R35 == pytest.approx(-21.23, abs=0.005)
+    assert R35 - R209 == pytest.approx(20.0)  # §15.35(b): peak limit 20 dB above the average
+
+
+def test_detector_defaults_to_average() -> None:
+    f, a = ch6()
+    r = run(f, a)
+    for key in ("restricted_high", "restricted_low"):
+        c = r.check(key)
+        assert c.limit == pytest.approx(R209) and c.detail["detector"] == "average"
+        assert c.label.endswith("(EIRP, average)") and "§15.35(b)" not in c.cite
+    assert r == run(f, a, detector="average")
+
+
+@pytest.mark.parametrize("key", ["restricted_high", "restricted_low"])
+@pytest.mark.parametrize(("delta", "passed"), [(-1e-9, True), (0.01, False)])
+def test_peak_detector_boundary(key: str, delta: float, passed: bool) -> None:
+    """A spur at the peak limit passes with --detector peak; 0.01 dB over fails. Both fail the
+    average limit, 20 dB lower."""
+    f, a = ch6(level=-30.0)
+    at = 2490.0 if key == "restricted_high" else 2350.0
+    # EIRP/MHz = level + 10·log10(1 MHz / 100 kHz) + 2 dBi
+    a[np.isclose(f, at)] = R35 + delta - 10.0 - 2.0
+    c = run(f, a, detector="peak").check(key)
+    assert c.limit == pytest.approx(R35) and c.passed is passed
+    assert c.margin == pytest.approx(-delta, abs=1e-8)
+    assert c.label.endswith("(EIRP, peak)") and c.cite.endswith("§15.35(b)")
+    assert run(f, a).check(key).passed is False
+
+
+def test_peak_detector_keeps_average_band_edge_floor() -> None:
+    """The §15.247(d) floor stays at the §15.209 average level whatever the detector."""
+    f, a = ch6(level=-30.0)
+    assert (
+        run(f, a, detector="peak").check("band_edge_low").limit
+        == run(f, a).check("band_edge_low").limit
+    )
+
+
+def test_detector_value_is_validated() -> None:
+    with pytest.raises(pydantic.ValidationError):
+        Wifi24Config(antenna_gain_dbi=0, detector="quasi-peak")
+
+
 # --- conducted power and PSD ----------------------------------------------------------------------
 def test_power_clipped_signal_is_na_unless_already_over() -> None:
     f = grid(2430, 2440, 10)  # inside a 20 MHz signal: the 6 dB points are off the span

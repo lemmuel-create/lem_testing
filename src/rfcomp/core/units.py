@@ -9,10 +9,10 @@ import math
 from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
 
-import numpy as np
-
 #: Half-wave dipole gain (dBi): ERP = EIRP − 2.15 dB. Physical constant, not a regulatory limit.
 DIPOLE_GAIN_DBI = 2.15
+#: dBW → dBm.
+DBW_TO_DBM_DB = 30.0
 #: Free-space E-field constant: E (dBµV/m) = EIRP (dBm) + 104.77 − 20·log10(d m).
 FIELD_EIRP_CONST_DB = 104.77
 #: Free-space path loss constant for f in MHz and d in km.
@@ -20,14 +20,27 @@ FSPL_CONST_DB = 32.44
 
 
 def _log10(x: float) -> float:
-    """log10 with JS semantics: 0 → -inf, negative → nan (no exceptions)."""
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return float(np.log10(x))
+    """Scalar libm log10 with JS Math.log10 semantics: 0 → -inf, negative or NaN → nan.
+
+    Uses math (libm) rather than numpy so results don't depend on numpy's SIMD kernels.
+    """
+    x = float(x)
+    if x > 0:
+        return math.log10(x)  # +inf → +inf
+    if x == 0:
+        return -math.inf
+    return math.nan
 
 
 def _pow10(x: float) -> float:
-    with np.errstate(over="ignore"):
-        return float(np.power(10.0, x))
+    """Scalar libm 10**x with JS Math.pow semantics: overflow → +inf, NaN → nan."""
+    x = float(x)
+    if math.isnan(x):
+        return math.nan
+    try:
+        return math.pow(10.0, x)
+    except OverflowError:
+        return math.inf
 
 
 def dbm_to_mw(dbm: float) -> float:

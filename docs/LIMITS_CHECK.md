@@ -99,6 +99,7 @@ The restricted-band level the page uses comes from `common.yaml` `generalLimits1
 | B13 `maskBwHz: 100000`, `nearEdge` 100 kHz / ≥ 30 kHz | §27.53(c)(5) | ✓ |
 | B13 `extraMasks` 763–775 / 793–805 MHz, −35 dBm in 6.25 kHz | §27.53(c)(4), (c)(6): mobile and portable stations ≥ 65 + 10 log(P) dB in a 6.25 kHz segment (= −35 dBm) | ✓ |
 | B13 note: GNSS −70 dBW/MHz EIRP wideband, −80 dBW discrete, 1559–1610 MHz | §27.53(f) | ✓ |
+| `functions.lteGnss` (B13): 1559–1610 MHz, `widebandDbwPerMHz: -70`, `discreteDbw: -80`, `discreteMaxBwHz: 700` | §27.53(f): for 746–758, 775–788 and 805–806 MHz, emissions in 1559–1610 MHz limited to −70 dBW/MHz EIRP (wideband) and −80 dBW EIRP for discrete emissions of less than 700 Hz bandwidth | ✓ |
 | B71 663–698, `ERP`, `limitDbm: 34.77`, `citePower: §27.50(c)(10)` | §27.50(c)(10): portable, fixed and mobile stations in the 600 MHz uplink band limited to 3 W ERP | ✓ |
 
 **Values the rule sets that `lte.yaml` does not hold** (no mismatch; they depend on the device class, which the legacy page does not model):
