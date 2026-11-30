@@ -56,3 +56,6 @@ legacy/        original HTML tools (read-only reference; do not edit)
   - every open issue.
   He approves the merge to `main`, each `review → live` status change, and clearing each `review: true` flag. He needs collaborator access to `lemmuel-create/lem_testing` to be assigned.
 - Footer on every report: *Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.*
+
+## Technology phases
+For a technology phase, follow docs/PHASE_PLAYBOOK.md end to end. Stop only at its gates.
