@@ -161,7 +161,7 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
     clear = min(lo - ul_lo, ul_hi - hi)
     checks.append(
         Check(
-            label=f"Channel in {cfg.band} uplink ({ul_lo:g}–{ul_hi:g} MHz)",
+            label=f"Channel in {cfg.band} uplink",
             value=clear,
             limit=0.0,
             margin=clear,
@@ -173,8 +173,8 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
                 "key": "channel",
                 "loMHz": lo,
                 "hiMHz": hi,
-                "ulLoMHz": ul_lo,
-                "ulHiMHz": ul_hi,
+                "bandLoMHz": ul_lo,
+                "bandHiMHz": ul_hi,
                 **common,
             },
         )
@@ -194,6 +194,7 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
         "erpDbm": erp,
         "limitType": kind,
         "gainDbi": cfg.antenna_gain_dbi,
+        "rbwHz": rbw,
         **common,
     }
     ov = class_override(cfg.band, cfg.device_class, hi, lim)
@@ -287,6 +288,8 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
         "key": "mask",
         "nearWindowHz": near_hz,
         "farWindowHz": far_hz,
+        "limitDbm": abs_dbm,
+        "limitInWindow": True,
         "nearWidthMHz": near_w,
         "ebwHz": ebw.bw_hz,
         "requiredLoMHz": need_lo,
@@ -332,7 +335,6 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
         e_judged = _worst(e_lims - e_lvl, e_full, f, e_idx, e_lvl, e_lims, e_mbw, e_segs)
         x_lo, x_hi = extra_required_span(extra)
         x_cov = f0 <= x_lo and f1 >= x_hi
-        ranges = " / ".join(f"{e['loMHz']:g}–{e['hiMHz']:g}" for e in extra)
         x_cite = (
             _cfr(ov.extraMaskCite)
             if extra_dbm is not None and ov and ov.extraMaskCite
@@ -340,16 +342,26 @@ def evaluate(trace: Trace, cfg: LteConfig, limits: Limits | None = None) -> Resu
         )
         checks.append(
             _mask_check(
-                f"Public-safety {ranges} MHz",
+                "Public-safety mask",
                 e_judged,
                 x_cov,
                 {
                     "key": "mask_ps",
+                    "limitInWindow": True,
                     "requiredLoMHz": x_lo,
                     "requiredHiMHz": x_hi,
                     "covered": x_cov,
                     "judgedPoints": int(e_full.sum()),
                     "limitDbm": extra_dbm if extra_dbm is not None else extra[0]["dbm"],
+                    "ranges": [
+                        {
+                            "loMHz": e["loMHz"],
+                            "hiMHz": e["hiMHz"],
+                            "windowHz": e["bwHz"],
+                            "limitDbm": extra_dbm if extra_dbm is not None else e["dbm"],
+                        }
+                        for e in extra
+                    ],
                     **common,
                 },
                 x_cite,

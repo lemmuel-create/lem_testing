@@ -20,7 +20,7 @@ from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
 from rfcomp.reports.console import as_json, table
 from rfcomp.reports.run_outputs import RunMeta, git_commit, sha256_file
-from rfcomp.techs import cbrs, halow
+from rfcomp.techs import cbrs, halow, lte
 
 app = typer.Typer(help="RF compliance analysis toolkit.", no_args_is_help=True)
 log_app = typer.Typer(help="Runs log (runs_log.csv) in the results root.", no_args_is_help=True)
@@ -32,12 +32,30 @@ OUT_HELP = f"Results root: one folder per run plus runs_log.csv (default {ro.DEF
 class Tech(StrEnum):
     halow = "halow"
     cbrs = "cbrs"
+    lte = "lte"
 
 
 class DeviceClass(StrEnum):
     eud = "eud"
     catA = "catA"
     catB = "catB"
+
+
+_LIMITS = load_limits()
+LteBand = StrEnum("LteBand", {k: k for k in _LIMITS.fcc["lte"]["bands"]})
+LteDevice = StrEnum("LteDevice", {c: c for c in _LIMITS.lte_device_class.classes})
+
+# which --tech each tech-specific option belongs to
+OPTION_TECHS = {
+    "--ndb": {Tech.halow},
+    "--method": {Tech.halow},
+    "--class": {Tech.cbrs},
+    "--band": {Tech.lte},
+    "--device": {Tech.lte},
+    "--bw": {Tech.cbrs, Tech.lte},
+    "--channel-low": {Tech.cbrs, Tech.lte},
+    "--papr": {Tech.cbrs, Tech.lte},
+}
 
 
 class Method(StrEnum):
@@ -80,7 +98,7 @@ def analyze(
     center: Annotated[
         float | None,
         typer.Option(
-            help="Channel centre, MHz. HaLow: nominal, reported only. CBRS: sets the assigned "
+            help="Channel centre, MHz. HaLow: nominal, reported only. CBRS, LTE: sets the "
             "channel with --bw (or use --channel-low)."
         ),
     ] = None,
@@ -98,16 +116,31 @@ def analyze(
         DeviceClass | None,
         typer.Option("--class", help="CBRS device class: eud, catA or catB (required for cbrs)."),
     ] = None,
+    band: Annotated[
+        LteBand | None,
+        typer.Option(help="LTE band (uplink), required for lte: " + ", ".join(LteBand) + "."),
+    ] = None,
+    device: Annotated[
+        LteDevice | None,
+        typer.Option(
+            help="LTE device type, required for lte: " + ", ".join(LteDevice) + ". Sets the "
+            "power limit where the rule differs by station type."
+        ),
+    ] = None,
     bw: Annotated[
-        float | None, typer.Option(help="CBRS channel bandwidth, MHz: 5, 10, 15 or 20.")
+        float | None,
+        typer.Option(help="CBRS, LTE channel bandwidth, MHz (one the band lists)."),
     ] = None,
     channel_low: Annotated[
         float | None,
-        typer.Option(help="CBRS assigned lower channel edge, MHz (or give --center)."),
+        typer.Option(help="CBRS, LTE lower channel edge, MHz (or give --center)."),
     ] = None,
     papr: Annotated[
         float | None,
-        typer.Option(help="CBRS measured PAPR at 0.1 % CCDF, dB (judged for CBSDs)."),
+        typer.Option(
+            help="CBRS, LTE measured PAPR at 0.1 % CCDF, dB (judged for CBSDs and LTE Bands 2, "
+            "4, 66; N/A there when not given)."
+        ),
     ] = None,
     rbw: Annotated[
         float | None,
@@ -155,19 +188,30 @@ def analyze(
     no_plot: Annotated[bool, typer.Option("--no-plot", help="Skip the plot PNG.")] = False,
 ) -> None:
     """Analyze a trace. Exit code 0 = PASS, 1 = FAIL, 2 = bad input."""
-    cbrs_opts = {"--class": device_class, "--bw": bw, "--channel-low": channel_low, "--papr": papr}
+    given = {
+        "--ndb": ndb,
+        "--method": method,
+        "--class": device_class,
+        "--band": band,
+        "--device": device,
+        "--bw": bw,
+        "--channel-low": channel_low,
+        "--papr": papr,
+    }
+    wrong = [k for k, v in given.items() if v is not None and tech not in OPTION_TECHS[k]]
+    if wrong:
+        groups: dict[str, list[str]] = {}
+        for k in wrong:
+            groups.setdefault(" or ".join(sorted(OPTION_TECHS[k])), []).append(k)
+        _fail(" ".join(f"{', '.join(v)} only apply to --tech {t}." for t, v in groups.items()))
+    lte_cfg0: lte.LteConfig | None = None
     if tech == Tech.halow:
-        given = [k for k, v in cbrs_opts.items() if v is not None]
-        if given:
-            _fail(f"{', '.join(given)} only apply to --tech cbrs.")
         ndb = 6 if ndb is None else ndb
         method = method or Method.peak
         if ndb not in (6, 20, 26):
             raise typer.BadParameter("must be 6, 20 or 26", param_hint="--ndb")
         channel_lo = channel_hi = None
-    else:
-        if ndb is not None or method is not None:
-            _fail("--ndb and --method only apply to --tech halow.")
+    elif tech == Tech.cbrs:
         if device_class is None or bw is None:
             _fail("--tech cbrs needs --class and --bw.")
         if (channel_low is None) == (center is None):
@@ -183,9 +227,29 @@ def analyze(
             )
         except ValueError as e:
             _fail(str(e))
-        if bw not in load_limits().fcc["cbrs"]["bwsMHz"]:
-            _fail(f"--bw must be one of {load_limits().fcc['cbrs']['bwsMHz']} MHz.")
+        if bw not in _LIMITS.fcc["cbrs"]["bwsMHz"]:
+            _fail(f"--bw must be one of {_LIMITS.fcc['cbrs']['bwsMHz']} MHz.")
         channel_lo, channel_hi = cbrs_cfg0.edges()
+    else:
+        missing = [k for k in ("--band", "--device", "--bw") if given[k] is None]
+        if missing:
+            _fail(f"--tech lte needs {', '.join(missing)}.")
+        if (channel_low is None) == (center is None):
+            _fail("--tech lte needs exactly one of --channel-low or --center.")
+        assert band is not None and device is not None and bw is not None
+        bws = _LIMITS.fcc["lte"]["bands"][band.value]["bwsMHz"]
+        if bw not in bws:
+            _fail(f"--bw must be one of {bws} MHz for {band.value}.")
+        lte_cfg0 = lte.LteConfig(
+            band=band.value,
+            bw_mhz=bw,
+            device_class=device.value,
+            antenna_gain_dbi=antenna_gain,
+            low_mhz=channel_low,
+            center_mhz=center if channel_low is None else None,
+            papr_db=papr,
+        )
+        channel_lo, channel_hi = lte_cfg0.edges()
     if offset is not None and offset_from is not None:
         _fail("use either --offset or --offset-from, not both.")
     if offset_col is not None and offset_from is None:
@@ -201,7 +265,7 @@ def analyze(
     if offset_from is not None:
         try:
             sweep = vna.load_sweep(offset_from, offset_col or vna.DEFAULT_COL)
-            if tech == Tech.cbrs:
+            if tech in (Tech.cbrs, Tech.lte):
                 offset_at_mhz = (channel_lo + channel_hi) / 2  # type: ignore[operator]
             elif center is not None:
                 offset_at_mhz = center
@@ -244,8 +308,11 @@ def analyze(
         result = halow.evaluate(t, cfg)
         bwd = result.check("bandwidth").detail
         measured_c = (float(bwd["m1MHz"]) + float(bwd["m2MHz"])) / 2
-    else:
+    elif tech == Tech.cbrs:
         result = cbrs.evaluate(t, cbrs_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
+    else:
+        assert lte_cfg0 is not None
+        result = lte.evaluate(t, lte_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
     settings = {
         "trace": str(trace),
         "points": int(len(t.f)),
@@ -264,12 +331,14 @@ def analyze(
         settings.update(ndb=ndb, bandEdgeMethod=method.value, measuredCenterMHz=measured_c)
     else:
         settings.update(
-            deviceClass=device_class.value,
+            deviceClass=device_class.value if tech == Tech.cbrs else device.value,  # type: ignore[union-attr]
             bwMHz=bw,
             channelLowMHz=channel_lo,
             channelHighMHz=channel_hi,
             paprDb=papr,
         )
+        if tech == Tech.lte:
+            settings.update(band=band.value)  # type: ignore[union-attr]
     now = ro.now_local()
     if out_dir_name is not None and (
         not out_dir_name.strip()
@@ -305,8 +374,15 @@ def analyze(
         offset_file_sha256=offset_sha,
         antenna_gain_dBi=antenna_gain,
         method=method.value if tech == Tech.halow else "",
-        device_class=device_class.value if tech == Tech.cbrs else "",
-        bw_mhz=bw if tech == Tech.cbrs else None,
+        device_class=(
+            device_class.value  # type: ignore[union-attr]
+            if tech == Tech.cbrs
+            else device.value  # type: ignore[union-attr]
+            if tech == Tech.lte
+            else ""
+        ),
+        band=band.value if band is not None else "",
+        bw_mhz=bw if tech in (Tech.cbrs, Tech.lte) else None,
         channel_low_MHz=channel_lo,
         channel_high_MHz=channel_hi,
         papr_db=papr,
@@ -361,6 +437,15 @@ def analyze(
             if center is not None:
                 c_line += f" ({(measured_c - center) * 1e3:+.1f} kHz from --center {center:g} MHz)"
             header.append(c_line)
+        elif tech == Tech.lte:
+            b = _LIMITS.fcc["lte"]["bands"][band.value]  # type: ignore[union-attr]
+            header += [
+                span,
+                f"{band.value} {b['name']} (uplink {b['ulLoMHz']:g}–{b['ulHiMHz']:g} MHz), "  # type: ignore[union-attr]
+                f"{device.value} station, {bw:g} MHz channel "  # type: ignore[union-attr]
+                f"{channel_lo:.3f}–{channel_hi:.3f} MHz"
+                + (f", PAPR {papr:g} dB" if papr is not None else ""),
+            ]
         else:
             label = load_limits().fcc["cbrs"]["classes"][device_class.value]["label"]
             header += [

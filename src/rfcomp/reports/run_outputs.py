@@ -69,6 +69,7 @@ LOG_COLUMNS = [
     "antenna_gain_dBi",
     "method",
     "device_class",
+    "band",
     "bw_mhz",
     "channel_low_MHz",
     "channel_high_MHz",
@@ -108,7 +109,8 @@ class RunMeta:
     offset_file_sha256: str
     antenna_gain_dBi: float
     method: str
-    device_class: str  # CBRS: eud | catA | catB
+    device_class: str  # CBRS: eud | catA | catB; LTE: mobile | portable | fixed
+    band: str  # LTE band, e.g. B66
     bw_mhz: float | None
     channel_low_MHz: float | None
     channel_high_MHz: float | None
