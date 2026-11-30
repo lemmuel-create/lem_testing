@@ -65,6 +65,8 @@ def test_b66_portable_passes(tmp_path: Path) -> None:
         "1720.000–1740.000 MHz, PAPR 7.5 dB" in r.output
     )
     assert "-13.00 dBm/200.1 kHz" in r.output  # limit shown in the near-edge window
+    # the value names its window as the 1 % EBW near-edge window
+    assert "-26.33 dBm in 200.1 kHz (1% EBW window)" in r.output
 
 
 def test_b13_mobile_fails_public_safety_only(tmp_path: Path) -> None:
@@ -177,3 +179,91 @@ def test_antenna_gain_is_required(tmp_path: Path) -> None:
     r = analyze(tmp_path, B66, *B66_ARGS[:10], *B66_ARGS[12:])
     plain = re.sub(r"\x1b\[[0-9;]*m", "", r.output)  # Typer/rich may colour usage errors
     assert r.exit_code == 2 and "--antenna-gain" in plain
+
+
+# --- Band 13 GNSS, --gnss-trace (v0.5.1) ----------------------------------------------------------
+def gnss_csv(tmp_path: Path, spur_dbm: float, rbw_hz: int = 10000) -> Path:
+    """1555–1615 MHz at −150 dBm with one point at `spur_dbm` (1590 MHz)."""
+    p = tmp_path / "gnss.csv"
+    rows = [f"RBW,{rbw_hz},Hz", "Frequency (MHz),Amplitude (dBm)"]
+    for k in range(1_555_000, 1_615_001, 10):
+        rows.append(f"{k / 1000:.3f},{spur_dbm if k == 1_590_000 else -150}")
+    p.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return p
+
+
+def test_b13_gnss_na_without_gnss_trace(tmp_path: Path) -> None:
+    r = analyze(tmp_path, B13, *B13_ARGS, "--json", "--no-plot")
+    ch = checks(r)
+    assert ch["gnss_wideband"]["status"] == "N/A" and ch["gnss_discrete"]["status"] == "N/A"
+    assert ch["gnss_discrete"]["cite"] == "47 CFR §27.53(f)"
+
+
+def test_b13_gnss_trace_judged(tmp_path: Path) -> None:
+    g = gnss_csv(tmp_path, -52.0)
+    args = [*B13_ARGS, "--gnss-trace", str(g), "--gnss-antenna-gain", "1", "--no-plot"]
+    r = analyze(tmp_path, B13, *args, "--json")
+    doc = json.loads(r.output)
+    ch = checks(r)
+    assert ch["gnss_discrete"]["status"] == "PASS"
+    assert ch["gnss_discrete"]["value"] == pytest.approx(-51.0)
+    assert ch["gnss_wideband"]["status"] == "PASS"
+    s = doc["settings"]
+    assert s["gnssTrace"] == str(g) and s["gnssRbwKHz"] == 10 and s["gnssOffsetSource"] == "none"
+    assert doc["run"]["gnss_trace_file"] == str(g) and doc["run"]["gnss_antenna_gain_dBi"] == 1
+    r = analyze(tmp_path, B13, *args)
+    assert "GNSS trace gnss.csv: 6001 points, 1555.0000–1615.0000 MHz, RBW 10 kHz" in r.output
+    with open(tmp_path / "out" / "runs_log.csv", newline="", encoding="utf-8") as fh:
+        row = next(csv.DictReader(fh))
+    assert row["gnss_trace_file"] == str(g) and row["gnss_antenna_gain_dBi"] == "1.0"
+    assert len(row["gnss_trace_sha256"]) == 64
+
+
+def test_b13_gnss_discrete_fails_and_offset(tmp_path: Path) -> None:
+    g = gnss_csv(tmp_path, -52.0)
+    base = [*B13_ARGS, "--gnss-trace", str(g), "--gnss-antenna-gain", "0", "--json", "--no-plot"]
+    # a flat --offset carries over to the GNSS trace unless --gnss-offset is given
+    r = analyze(tmp_path, B13, *base, "--offset", "2.01")
+    assert checks(r)["gnss_discrete"]["status"] == "FAIL"
+    r = analyze(tmp_path, B13, *base, "--offset", "2.01", "--gnss-offset", "0")
+    assert checks(r)["gnss_discrete"]["status"] == "PASS"
+    # with --offset-from the GNSS offset is read from the sweep at 1584.5 MHz
+    vna = tmp_path / "vna.csv"
+    vna.write_text("freq_MHz,S21_dB\n700,-1\n1700,-3\n")
+    r = analyze(tmp_path, B13, *base, "--offset-from", str(vna))
+    s = json.loads(r.output)["settings"]
+    assert s["gnssOffsetSource"] == "vna" and s["gnssOffsetAtMHz"] == 1584.5
+    assert s["gnssOffsetDb"] == pytest.approx(1 + 2 * 884.5 / 1000)
+    assert checks(r)["gnss_discrete"]["status"] == "FAIL"
+
+
+@pytest.mark.parametrize(
+    ("args", "msg"),
+    [
+        (["--gnss-antenna-gain", "0"], "only apply to Band 13"),
+        (["--gnss-offset", "1"], "only apply to Band 13"),
+    ],
+)
+def test_gnss_options_only_band13(tmp_path: Path, args: list[str], msg: str) -> None:
+    r = analyze(tmp_path, B66, *B66_ARGS, *args)
+    assert r.exit_code == 2 and msg in r.output, r.output
+
+
+def test_gnss_trace_needs_gain_and_gnss_offset_needs_trace(tmp_path: Path) -> None:
+    g = gnss_csv(tmp_path, -60.0)
+    r = analyze(tmp_path, B13, *B13_ARGS, "--gnss-trace", str(g))
+    assert r.exit_code == 2 and "--gnss-trace needs --gnss-antenna-gain" in r.output
+    r = analyze(tmp_path, B13, *B13_ARGS, "--gnss-antenna-gain", "0", "--gnss-offset", "1")
+    assert r.exit_code == 2 and "--gnss-offset needs --gnss-trace" in r.output
+    r = analyze(
+        tmp_path,
+        B13,
+        *B66_ARGS[:0],
+        "--tech",
+        "wifi24",
+        "--antenna-gain",
+        "0",
+        "--gnss-trace",
+        str(g),
+    )
+    assert r.exit_code == 2 and "--gnss-trace only apply to --tech lte" in r.output

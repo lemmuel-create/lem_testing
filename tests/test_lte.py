@@ -280,3 +280,115 @@ def test_injected_trace_csv_round_trip(key: str, tmp_path: Path) -> None:
     r1 = evaluate(Trace(f=f, a=a, rbw=RBW), c)
     r2 = evaluate(back, c)
     assert r1.model_dump() == r2.model_dump()
+
+
+# --- Band 13 GNSS, §27.53(f) (v0.5.1) -----------------------------------------------------------
+GNSS_RBW = 10e3
+
+
+def gnss_trace(
+    start: float = 1555.0,
+    stop: float = 1615.0,
+    plateau: tuple[float, float, float] | None = None,
+    spur: tuple[float, float] | None = None,
+) -> Trace:
+    """10 kHz grid at −150 dBm/10 kHz, an optional (f0, f1, level) plateau and (f, level) spur."""
+    k = np.arange(round(start * 1000), round(stop * 1000) + 1, 10)
+    a = np.full(len(k), -150.0)
+    if plateau:
+        a[(k >= round(plateau[0] * 1000)) & (k <= round(plateau[1] * 1000))] = plateau[2]
+    if spur:
+        a[k == round(spur[0] * 1000)] = spur[1]
+    return Trace(f=k / 1000.0, a=a, rbw=GNSS_RBW)
+
+
+def b13(**kw) -> LteConfig:
+    kw.setdefault("gnss_antenna_gain_dbi", 0.0)
+    return cfg("B13", bw=10, cls="portable", center_mhz=782.0, **kw)
+
+
+def run_gnss(c: LteConfig, gt: Trace | None):
+    return evaluate(flat_trace(777, 787, 767, 797), c, gnss_trace=gt)
+
+
+def test_gnss_limits_from_yaml() -> None:
+    from rfcomp.limits import load
+
+    g = load().function("lteGnss")
+    assert g["cite"] == "§27.53(f)" and g["bands"] == ["B13"]
+    assert (g["loMHz"], g["hiMHz"]) == tuple(load().fcc["gnss"]["bands"]["L1"])
+    assert (g["widebandDbwPerMHz"], g["discreteDbw"], g["discreteMaxBwHz"]) == (-70, -80, 700)
+
+
+def test_gnss_only_band13() -> None:
+    r = run(cfg(low_mhz=1720))
+    assert not any(str(c.detail["key"]).startswith("gnss") for c in r.checks)
+    with pytest.raises(ValueError, match="only for Band 13"):
+        evaluate(flat_trace(1720, 1740, 1710, 1750), cfg(low_mhz=1720), gnss_trace=gnss_trace())
+
+
+def test_gnss_na_when_main_trace_does_not_cover() -> None:
+    r = run_gnss(b13(), None)
+    for key in ("gnss_wideband", "gnss_discrete"):
+        c = chk(r, key)
+        assert c.na and c.passed is None and c.value is None
+        assert "Widen the span" in (c.note or "") and c.cite == "47 CFR §27.53(f)"
+        assert c.review
+    assert r.verdict == "PASS"  # N/A never fails the run
+
+
+def test_gnss_na_without_gnss_gain() -> None:
+    r = run_gnss(b13(gnss_antenna_gain_dbi=None), gnss_trace())
+    assert all(chk(r, k).na for k in ("gnss_wideband", "gnss_discrete"))
+    assert "--gnss-antenna-gain" in (chk(r, "gnss_wideband").note or "")
+
+
+@pytest.mark.parametrize(
+    ("level", "passed", "margin"),
+    [(-60.0 - 1e-9, True, 0.0), (-59.99, False, -0.01)],
+)
+def test_gnss_wideband_boundary(level: float, passed: bool, margin: float) -> None:
+    # 101 points of 10 kHz in a 1 MHz window, scaled to 1 MHz: level + 20 dB per MHz; −60 → −40
+    r = run_gnss(b13(), gnss_trace(plateau=(1570, 1580, level)))
+    c = chk(r, "gnss_wideband")
+    assert c.limit == -40.0 and c.unit == "dBm/MHz" and c.detail["covered"] is True
+    assert c.value == pytest.approx(level + 20, abs=1e-9)
+    assert c.passed is passed and c.margin == pytest.approx(margin, abs=1e-8)
+
+
+@pytest.mark.parametrize(("spur", "passed"), [(-50.0, True), (-49.99, False)])
+def test_gnss_discrete_boundary(spur: float, passed: bool) -> None:
+    r = run_gnss(b13(), gnss_trace(spur=(1590.0, spur)))
+    c = chk(r, "gnss_discrete")
+    assert (c.value, c.limit, c.passed) == (spur, -50.0, passed)
+    assert c.detail["atMHz"] == pytest.approx(1590.0)
+    assert "wider than 700 Hz" in (c.note or "")  # 10 kHz RBW: conservative reading
+    assert chk(r, "gnss_wideband").passed is True
+
+
+def test_gnss_eirp_uses_gnss_gain() -> None:
+    r = run_gnss(b13(gnss_antenna_gain_dbi=3.0), gnss_trace(spur=(1590.0, -53.0)))
+    assert chk(r, "gnss_discrete").value == pytest.approx(-50.0)
+    assert chk(r, "gnss_discrete").passed is True
+
+
+def test_gnss_partial_coverage() -> None:
+    # 1559–1610 exactly: discrete judged; wideband needs half a window past each end
+    r = run_gnss(b13(), gnss_trace(1559, 1610))
+    assert chk(r, "gnss_discrete").passed is True
+    wb = chk(r, "gnss_wideband")
+    assert wb.na and "1558.500–1610.500" in (wb.note or "")
+    # a judged window over the limit fails even when coverage is partial
+    r = run_gnss(b13(), gnss_trace(1559, 1610, plateau=(1580, 1590, -50.0)))
+    assert chk(r, "gnss_wideband").passed is False
+
+
+def test_gnss_main_trace_used_when_it_covers() -> None:
+    c = b13()
+    k = np.arange(760_000, 1_620_000 + 1, 10)
+    a = np.full(len(k), -150.0)
+    a[(k >= 777_500) & (k <= 786_500)] = -20.0
+    a[k == 1_600_000] = -40.0
+    r = evaluate(Trace(f=k / 1000.0, a=a, rbw=RBW), c)
+    d = chk(r, "gnss_discrete")
+    assert d.passed is False and d.detail["gnssTrace"] == "main"

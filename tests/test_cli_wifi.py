@@ -39,7 +39,7 @@ def test_wifi24_pass(tmp_path: Path) -> None:
     assert r.exit_code == 0, r.output
     assert "In RF review: Wi-Fi 2.4 GHz (§15.247)" in r.output
     assert "from channel 6, 2437 MHz" in r.output
-    assert "Restricted 2310–2390 (EIRP)" in r.output and "-41.23 dBm/MHz" in r.output
+    assert "Restricted 2310–2390 (EIRP, average)" in r.output and "-41.23 dBm/MHz" in r.output
     assert "Overall: PASS" in r.output and "not evaluated" not in r.output
 
 
@@ -155,3 +155,30 @@ def test_run_folder_plot_and_log_columns(tmp_path: Path) -> None:
     assert u["verdict"] == "FAIL" and "Peak PSD" in u["failed_checks"]
     assert (w["channel"], w["method"], w["sub_band"], w["device_class"]) == ("6", "peak", "", "")
     assert w["verdict"] == "PASS"
+
+
+# --- --detector (v0.5.1) --------------------------------------------------------------------------
+def test_wifi24_detector_default_average_in_header_and_log(tmp_path: Path) -> None:
+    r = analyze(tmp_path, W24_PASS, *W24)
+    assert r.exit_code == 0, r.output
+    assert "band edge peak method, average detector" in r.output
+    (row,) = csv.DictReader((tmp_path / "out" / "runs_log.csv").open(encoding="utf-8"))
+    assert row["detector"] == "average"
+
+
+def test_wifi24_peak_detector(tmp_path: Path) -> None:
+    # the failing example is −5.24 dB under the average limit; 20 dB looser at peak, it passes
+    r = analyze(tmp_path, W24_FAIL, *W24, "--detector", "peak", "--json")
+    c = checks(r)["restricted_high"]
+    assert c["status"] == "PASS" and c["limit"] == pytest.approx(-21.23, abs=0.005)
+    assert c["margin"] == pytest.approx(14.76, abs=0.005)
+    assert c["cite"] == "47 CFR §15.205(a), §15.209(a), §15.35(b)"
+    doc = json.loads(r.output)
+    assert doc["settings"]["detector"] == "peak" and doc["run"]["detector"] == "peak"
+    r = analyze(tmp_path, W24_FAIL, *W24, "--detector", "peak")
+    assert "average detector" not in r.output and "peak detector" in r.output
+
+
+def test_detector_only_for_wifi24(tmp_path: Path) -> None:
+    r = analyze(tmp_path, U_FAIL, *U2A, "--antenna-gain", "3", "--detector", "peak")
+    assert r.exit_code == 2 and "--detector only apply to --tech wifi24" in r.output

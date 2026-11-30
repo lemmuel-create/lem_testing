@@ -77,6 +77,10 @@ LOG_COLUMNS = [
     "channel",
     "sub_band",
     "eirp_above_30deg_dBm",
+    "detector",
+    "gnss_trace_file",
+    "gnss_trace_sha256",
+    "gnss_antenna_gain_dBi",
     "verdict",
     "n_fail",
     "rfcomp_version",
@@ -128,6 +132,10 @@ class RunMeta:
     limits_version: str
     failed_checks: str  # "; "-separated labels of failing checks
     results_folder: str
+    detector: str = ""  # Wi-Fi 2.4 GHz trace detector: peak | average
+    gnss_trace_file: str = ""  # LTE Band 13 second trace for §27.53(f)
+    gnss_trace_sha256: str = ""
+    gnss_antenna_gain_dBi: float | None = None
 
 
 def resolve_root(out: str | Path | None) -> Path:
@@ -232,6 +240,7 @@ def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
         "papr_db",
         "channel",
         "eirp_above_30deg_dBm",
+        "gnss_antenna_gain_dBi",
     ):
         row[k] = "" if run.get(k) is None else run[k]
     row["results_folder"] = str(run_dir.resolve())
