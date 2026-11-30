@@ -1,17 +1,26 @@
-"""Per-run output folder and the shared runs log.
+"""Per-run output folders and the runs log.
 
-Each `rfcomp analyze` run writes `<out>/<run_id>/` with plot.png, checks.csv, run.json and
-trace_used.csv, and appends one row to `<out>/runs_log.csv`.
+Each `rfcomp analyze` run writes `<root>/<run>/` (root default `~/rfcomp-results`), where `<run>` is
+`<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>`, containing `<run>_plot.png`, `<run>_checks.csv`,
+`<run>_run.json` and `<run>_trace_used.csv`. Files are written into a hidden temp folder that is
+renamed into place when complete. Existing folders are never overwritten or deleted.
+
+`<root>/runs_log.csv` is derived data: it is rebuilt from the `<run>_run.json` files after every run
+(newest first) and by `rfcomp log rebuild`.
 """
 
 from __future__ import annotations
 
 import csv
 import datetime as dt
+import getpass
 import hashlib
 import json
+import os
+import secrets
+import shutil
 import subprocess
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +28,10 @@ import numpy as np
 
 from rfcomp.core.result import Result
 from rfcomp.reports.console import as_json, status
+
+DEFAULT_ROOT = "~/rfcomp-results"
+TMP_PREFIX = ".tmp-"
+MAX_NAME_ATTEMPTS = 20
 
 CHECKS_COLUMNS = [
     "run_id",
@@ -33,6 +46,7 @@ CHECKS_COLUMNS = [
     "note",
 ]
 LOG_COLUMNS = [
+    "run_name",
     "run_id",
     "timestamp_local",
     "timestamp_utc",
@@ -56,13 +70,16 @@ LOG_COLUMNS = [
     "rfcomp_version",
     "git_commit",
     "limits_version",
+    "failed_checks",
+    "results_folder",
 ]
 LOG_NAME = "runs_log.csv"
 
 
 @dataclass(frozen=True)
 class RunMeta:
-    run_id: str
+    run_name: str
+    run_id: str  # 6-character random id
     timestamp_local: str
     timestamp_utc: str
     operator: str
@@ -85,6 +102,44 @@ class RunMeta:
     rfcomp_version: str
     git_commit: str
     limits_version: str
+    failed_checks: str  # "; "-separated labels of failing checks
+    results_folder: str
+
+
+def resolve_root(out: str | Path | None) -> Path:
+    """Results root (`--out`, else ~/rfcomp-results), `~` expanded; created if missing."""
+    root = Path(out if out is not None else DEFAULT_ROOT).expanduser()
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def now_local() -> dt.datetime:
+    return dt.datetime.now().astimezone()
+
+
+def new_run_id() -> str:
+    """6 lowercase hex characters."""
+    return secrets.token_hex(3)
+
+
+def default_operator() -> str:
+    """$RFCOMP_OPERATOR, else the OS user name, else 'unknown'."""
+    env = os.environ.get("RFCOMP_OPERATOR", "").strip()
+    if env:
+        return env
+    try:
+        return getpass.getuser() or "unknown"
+    except Exception:  # noqa: BLE001 - no user database (containers)
+        return "unknown"
+
+
+def run_name(now: dt.datetime, tech: str, stem: str, run_id: str) -> str:
+    """<YYYYMMDD-HHMMSS>_<tech>_<stem>_<run_id>, without doubling a tech prefix already in stem."""
+    s = stem.lower()
+    t = tech.lower()
+    has_tech = s == t or s.startswith((f"{t}_", f"{t}-"))
+    middle = stem if has_tech else f"{tech}_{stem}"
+    return f"{now:%Y%m%d-%H%M%S}_{middle}_{run_id}"
 
 
 def sha256_file(path: Path) -> str:
@@ -108,18 +163,6 @@ def git_commit() -> str:
         return out.stdout.strip() or "unknown"
     except (OSError, subprocess.SubprocessError):
         return "unknown"
-
-
-def default_run_name(now: dt.datetime, tech: str, input_file: Path) -> str:
-    return f"{now:%Y-%m-%d_%H%M}_{tech}_{input_file.stem}"
-
-
-def unique_dir(out: Path, name: str) -> Path:
-    """`out/name`, or `out/name_2`, `_3`... if a run already used that folder."""
-    d, i = out / name, 2
-    while d.exists():
-        d, i = out / f"{name}_{i}", i + 1
-    return d
 
 
 def _num(v: float | None) -> str:
@@ -155,49 +198,121 @@ def write_trace_csv(path: Path, f: np.ndarray, a: np.ndarray) -> None:
             w.writerow([repr(x), repr(y)])
 
 
-def append_log(out: Path, meta: RunMeta) -> Path:
-    path = out / LOG_NAME
-    new = not path.exists() or path.stat().st_size == 0
-    row = asdict(meta)
-    row["center_MHz"] = "" if meta.center_MHz is None else meta.center_MHz
-    with open(path, "a", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=LOG_COLUMNS)
-        if new:
+def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
+    row = {k: run.get(k, "") for k in LOG_COLUMNS}
+    row["center_MHz"] = "" if run.get("center_MHz") is None else run["center_MHz"]
+    row["results_folder"] = str(run_dir.resolve())
+    return row
+
+
+def rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
+    """Rebuild `root/runs_log.csv` from every `<run>/<run>_run.json`, newest first.
+
+    Writes a temp file and replaces the log. Returns (log path, rows, skipped folder notes).
+    """
+    rows: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    for d in sorted(root.iterdir()):
+        if not d.is_dir() or d.name.startswith("."):
+            continue
+        rj = d / f"{d.name}_run.json"
+        if not rj.is_file():
+            skipped.append(f"{d.name}: no {rj.name}")
+            continue
+        try:
+            run = json.loads(rj.read_text(encoding="utf-8"))["run"]
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            skipped.append(f"{d.name}: unreadable {rj.name} ({e})")
+            continue
+        rows.append(_log_row(d, run))
+    rows.sort(key=lambda r: (str(r["timestamp_utc"]), str(r["run_name"])), reverse=True)
+    path = root / LOG_NAME
+    tmp = root / f".{LOG_NAME}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=LOG_COLUMNS)
             w.writeheader()
-        w.writerow(row)
-    return path
+            w.writerows(rows)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return path, len(rows), skipped
 
 
-def write_run(
-    run_dir: Path,
+def _write_files(
+    folder: Path,
     meta: RunMeta,
     result: Result,
     f: np.ndarray,
     a: np.ndarray,
     settings: dict[str, Any],
-    *,
-    plot: bool = True,
-) -> Path:
-    """Write the run folder and append to the runs log in its parent. Returns the folder."""
-    run_dir.mkdir(parents=True, exist_ok=False)
-    write_checks_csv(run_dir / "checks.csv", meta.run_id, result)
-    write_trace_csv(run_dir / "trace_used.csv", f, a)
+    plot: bool,
+) -> None:
+    n = meta.run_name
+    write_checks_csv(folder / f"{n}_checks.csv", meta.run_id, result)
+    write_trace_csv(folder / f"{n}_trace_used.csv", f, a)
     doc = as_json(result, {"run": asdict(meta), "settings": settings})
-    (run_dir / "run.json").write_text(
+    (folder / f"{n}_run.json").write_text(
         json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     if plot:
         from rfcomp.reports.plot import plot_run  # matplotlib only when plotting
 
         plot_run(
-            run_dir / "plot.png",
+            folder / f"{n}_plot.png",
             f,
             a,
             result,
             title=f"{meta.tech.upper()} · {Path(meta.input_file).name}"
             + (f" · {meta.dut}" if meta.dut else ""),
-            footer=f"run_id {meta.run_id} · {meta.timestamp_local} · rfcomp {meta.rfcomp_version}"
+            footer=f"{meta.run_name} · {meta.timestamp_local} · rfcomp {meta.rfcomp_version}"
             f" ({meta.git_commit}) · limits {meta.limits_version} · input {meta.input_file}",
         )
-    append_log(run_dir.parent, meta)
-    return run_dir
+
+
+def write_run(
+    root: Path,
+    meta: RunMeta,
+    result: Result,
+    f: np.ndarray,
+    a: np.ndarray,
+    settings: dict[str, Any],
+    *,
+    now: dt.datetime,
+    stem: str,
+    name: str | None = None,
+    plot: bool = True,
+) -> tuple[Path, RunMeta]:
+    """Write a new run folder under `root` and return (folder, final metadata).
+
+    `meta.run_name`, `run_id` and `results_folder` are filled in here. Files go into a hidden temp
+    folder that is renamed into place when complete; an existing folder is never replaced. On a
+    name clash a new run_id is drawn (a fixed `name` that already exists raises FileExistsError).
+    """
+    for _ in range(MAX_NAME_ATTEMPTS):
+        rid = new_run_id()
+        rname = name or run_name(now, meta.tech, stem, rid)
+        final = root / rname
+        if final.exists():
+            if name:
+                raise FileExistsError(f"{final} already exists")
+            continue
+        tmp = root / f"{TMP_PREFIX}{rname}"
+        try:
+            tmp.mkdir()
+        except FileExistsError:
+            continue
+        m = replace(meta, run_name=rname, run_id=rid, results_folder=str(final.resolve()))
+        try:
+            _write_files(tmp, m, result, f, a, settings, plot)
+            if final.exists():  # appeared while writing
+                shutil.rmtree(tmp)
+                if name:
+                    raise FileExistsError(f"{final} already exists")
+                continue
+            tmp.rename(final)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)  # only our own temp folder
+            raise
+        return final, m
+    raise RuntimeError(f"could not find a free run name in {root}")

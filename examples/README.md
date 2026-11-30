@@ -1,6 +1,6 @@
 # Examples
 
-Run these from the repository root after `uv sync`. Exit code: 0 = PASS, 1 = FAIL, 2 = bad input. Each run also writes a results folder (see [Run outputs](#run-outputs)).
+Run these from the repository root after `uv sync`. Exit code: 0 = PASS, 1 = FAIL, 2 = bad input. Each run also writes a results folder under `~/rfcomp-results` (see [Run outputs](#run-outputs)). These runs used `RFCOMP_OPERATOR=example`.
 
 ## HaLow (`examples/halow/`)
 
@@ -17,8 +17,8 @@ All traces are synthetic (legacy simulations or golden shapes) in MHz and dBm pe
 ### Passing channel (915 MHz)
 
 ```console
-$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --center 915 --dut HaLow module (example) --operator example
-rfcomp 0.2.0 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --center 915 --dut "HaLow module (example)"
+rfcomp 0.2.1 · halow · halow_sim_1mhz_915_24dbm_pass.csv
 2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 914.9990 MHz (-1.0 kHz from --center 915 MHz)
 
@@ -38,7 +38,7 @@ Overall: PASS
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass
+Results: ~/rfcomp-results/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394
 $ echo $?
 0
 ```
@@ -48,8 +48,8 @@ $ echo $?
 ### Failing edge channel (902.5 MHz)
 
 ```console
-$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_902p5_24dbm_fail.csv --tech halow --antenna-gain 6 --center 902.5 --dut HaLow module (example) --operator example
-rfcomp 0.2.0 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_902p5_24dbm_fail.csv --tech halow --antenna-gain 6 --center 902.5 --dut "HaLow module (example)"
+rfcomp 0.2.1 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
 2401 points, 901.4920–903.5080 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 902.4990 MHz (-1.0 kHz from --center 902.5 MHz)
 
@@ -66,20 +66,20 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail
+Results: ~/rfcomp-results/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89
 $ echo $?
 1
 ```
 
 ![HaLow fail plot](../docs/img/halow_plot_fail.png)
 
-The 20 dB markers sit at 901.938 MHz, below the 902 MHz edge (§15.215(c)). The skirt below 902 MHz rises above the band-edge limit line (peak − 20 dBc).
+The 20 dB markers sit at 901.938 MHz, below the 902 MHz edge (§15.215(c)). The skirt below 902 MHz rises above the band-edge limit line (peak − 20 dBc). The hatched span is the 99% OBW.
 
 ### 6 dB bandwidth boundary pair (`--rbw` required)
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_bw6_500p5khz_pass.csv --tech halow --antenna-gain 6 --rbw 100 --no-plot
-rfcomp 0.2.0 · halow · halow_bw6_500p5khz_pass.csv
+rfcomp 0.2.1 · halow · halow_bw6_500p5khz_pass.csv
 2001 points, 914.0000–916.0000 MHz, RBW 100 kHz (from --rbw), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 915.0000 MHz
 
@@ -99,14 +99,14 @@ Overall: PASS
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: results/2026-11-25_1621_halow_halow_bw6_500p5khz_pass
+Results: ~/rfcomp-results/20261130-110307_halow_bw6_500p5khz_pass_d1a51b
 $ echo $?
 0
 ```
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow --antenna-gain 6 --rbw 100 --no-plot
-rfcomp 0.2.0 · halow · halow_bw6_499p5khz_fail.csv
+rfcomp 0.2.1 · halow · halow_bw6_499p5khz_fail.csv
 2001 points, 914.0000–916.0000 MHz, RBW 100 kHz (from --rbw), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 915.0000 MHz
 
@@ -126,7 +126,7 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail
+Results: ~/rfcomp-results/20261130-110307_halow_bw6_499p5khz_fail_af32f5
 $ echo $?
 1
 ```
@@ -159,10 +159,11 @@ With a 12.5 dBi antenna the conducted-power limit drops to 30 − (12.5 − 6) =
 $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow --antenna-gain 12.5 --rbw 100 --no-plot --json
 {
   "run": {
-    "run_id": "2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2",
-    "timestamp_local": "2026-11-25T16:21:53-08:00",
-    "timestamp_utc": "2026-11-26T00:21:53+00:00",
-    "operator": "",
+    "run_name": "20261130-110308_halow_bw6_499p5khz_fail_0baf45",
+    "run_id": "0baf45",
+    "timestamp_local": "2026-11-30T11:03:08-08:00",
+    "timestamp_utc": "2026-11-30T19:03:08+00:00",
+    "operator": "example",
     "dut": "",
     "center_MHz": null,
     "notes": "",
@@ -179,10 +180,12 @@ $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow 
     "method": "peak",
     "verdict": "FAIL",
     "n_fail": 1,
-    "rfcomp_version": "0.2.0",
-    "git_commit": "e52db1b",
+    "rfcomp_version": "0.2.1",
+    "git_commit": "558e29d",
     "limits_version": "2026.11.5",
-    "outputDir": "results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2"
+    "failed_checks": "6 dB bandwidth",
+    "results_folder": "~/rfcomp-results/20261130-110308_halow_bw6_499p5khz_fail_0baf45",
+    "outputDir": "~/rfcomp-results/20261130-110308_halow_bw6_499p5khz_fail_0baf45"
   },
   "settings": {
     "trace": "examples/halow/halow_bw6_499p5khz_fail.csv",
@@ -194,61 +197,63 @@ $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow 
     "rbwKHz": 100.0,
     "rbwSource": "flag",
     "offsetDb": 0.0,
-    "antennaGainDbi": 12.5,
-    "ndb": 6,
-    "bandEdgeMethod": "peak",
   ...
 ```
 
 ## Run outputs
 
-Each run writes a folder under `--out` (default `results/`, ignored by git) and appends one row to `results/runs_log.csv`. After the runs above:
+After the runs above, `~/rfcomp-results` holds one folder per successful run (the RBW errors wrote nothing) and the runs log:
 
 ```console
-$ find results | sort
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail/checks.csv
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail/run.json
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail/trace_used.csv
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2/checks.csv
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2/run.json
-results/2026-11-25_1621_halow_halow_bw6_499p5khz_fail_2/trace_used.csv
-results/2026-11-25_1621_halow_halow_bw6_500p5khz_pass
-results/2026-11-25_1621_halow_halow_bw6_500p5khz_pass/checks.csv
-results/2026-11-25_1621_halow_halow_bw6_500p5khz_pass/run.json
-results/2026-11-25_1621_halow_halow_bw6_500p5khz_pass/trace_used.csv
-results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail
-results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/checks.csv
-results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/plot.png
-results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/run.json
-results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/trace_used.csv
-results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass
-results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass/checks.csv
-results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass/plot.png
-results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass/run.json
-results/2026-11-25_1621_halow_halow_sim_1mhz_915_24dbm_pass/trace_used.csv
-results/runs_log.csv
+$ cd ~/rfcomp-results && find . -mindepth 1 | sort
+./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89
+./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_checks.csv
+./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_plot.png
+./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_run.json
+./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_trace_used.csv
+./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394
+./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_checks.csv
+./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_plot.png
+./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_run.json
+./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_trace_used.csv
+./20261130-110307_halow_bw6_499p5khz_fail_af32f5
+./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_checks.csv
+./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_run.json
+./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_trace_used.csv
+./20261130-110307_halow_bw6_500p5khz_pass_d1a51b
+./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_checks.csv
+./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_run.json
+./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_trace_used.csv
+./20261130-110308_halow_bw6_499p5khz_fail_0baf45
+./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_checks.csv
+./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_run.json
+./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_trace_used.csv
+./runs_log.csv
 ```
 
-| File | Contents |
-|---|---|
-| `plot.png` | 1600×900 analyzer-style plot. It shows the trace with the offset applied, the 902–928 MHz band and its edges, 6 dB and 20 dB markers, the band-edge limit line outside the band, the PSD limit at the trace RBW, the 99% OBW, a results box and the verdict. |
-| `checks.csv` | One row per check: `run_id, check, value, unit, limit, margin, result, cite, review, note` (full precision). |
-| `run.json` | The full result plus run metadata and settings. |
-| `trace_used.csv` | `freq_MHz, amp_dBm` as analyzed (offset applied). |
-
-`runs_log.csv` columns: `run_id`, `timestamp_local`, `timestamp_utc`, `operator`, `dut`, `center_MHz`, `notes`, `tech`, `input_file`, `input_sha256`, `points`, `span_start_MHz`, `span_stop_MHz`, `rbw_kHz`, `rbw_source`, `offset_dB`, `antenna_gain_dBi`, `method`, `verdict`, `n_fail`, `rfcomp_version`, `git_commit`, `limits_version`.
-
-The failing edge channel's `checks.csv`:
+Each folder is `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>` (here the stems already start with `halow`, so it isn't repeated), and every file in it carries that prefix. `runs_log.csv` is rebuilt from the folders after every run, newest first:
 
 ```console
-$ cat results/2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail/checks.csv
+$ uv run rfcomp log rebuild
+Rebuilt ~/rfcomp-results/runs_log.csv: 5 runs
+$ cut -d, -f1,5,20,21,25 ~/rfcomp-results/runs_log.csv
+run_name,operator,verdict,n_fail,failed_checks
+20261130-110308_halow_bw6_499p5khz_fail_0baf45,example,FAIL,1,6 dB bandwidth
+20261130-110307_halow_bw6_500p5khz_pass_d1a51b,example,PASS,0,
+20261130-110307_halow_bw6_499p5khz_fail_af32f5,example,FAIL,1,6 dB bandwidth
+20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394,example,PASS,0,
+20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89,example,FAIL,2,Band edge (peak); 20 dB BW in band
+```
+
+The failing edge channel's checks file:
+
+```console
+$ cat ~/rfcomp-results/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_checks.csv
 run_id,check,value,unit,limit,margin,result,cite,review,note
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,6 dB bandwidth,885398.1967051823,Hz,500000.0,385398.1967051823,PASS,47 CFR §15.247(a)(2),false,
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,99% OBW,968761.5881439343,Hz,,,INFO,ISED RSS-Gen (reported only),false,
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,Channel power (est.),24.000275270900925,dBm,30.0,5.999724729099075,PASS,47 CFR §15.247(b)(3),false,
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,Peak PSD,0.40351512416332724,dBm/3kHz,8.0,7.596484875836673,PASS,47 CFR §15.247(e),false,
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,Band edge (peak),12.109691619379289,dBc,20.0,-7.890308380620711,FAIL,47 CFR §15.247(d),false,
-2026-11-25_1621_halow_halow_sim_1mhz_902p5_24dbm_fail,20 dB BW in band,-62.4138495003308,kHz,0.0,-62.4138495003308,FAIL,47 CFR §15.215(c),true,
+e32a89,6 dB bandwidth,885398.1967051823,Hz,500000.0,385398.1967051823,PASS,47 CFR §15.247(a)(2),false,
+e32a89,99% OBW,968761.5881439343,Hz,,,INFO,ISED RSS-Gen (reported only),false,
+e32a89,Channel power (est.),24.000275270900925,dBm,30.0,5.999724729099075,PASS,47 CFR §15.247(b)(3),false,
+e32a89,Peak PSD,0.40351512416332724,dBm/3kHz,8.0,7.596484875836673,PASS,47 CFR §15.247(e),false,
+e32a89,Band edge (peak),12.109691619379289,dBc,20.0,-7.890308380620711,FAIL,47 CFR §15.247(d),false,
+e32a89,20 dB BW in band,-62.4138495003308,kHz,0.0,-62.4138495003308,FAIL,47 CFR §15.215(c),true,
 ```
