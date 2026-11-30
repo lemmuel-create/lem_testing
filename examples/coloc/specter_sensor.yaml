@@ -1,0 +1,47 @@
+# Specter sensor: HaLow + LTE Band 13 + GNSS L1 receiver + CBRS end-user device, all certified modules.
+# Mounted in place, at least 20 cm from people (mobile use); antennas 5 cm apart; battery powered.
+# Example values for pre-compliance planning, not a measured configuration.
+product: Specter sensor
+use: mobile
+separation_cm: 20
+antenna_spacing_cm: 5
+mains: no
+radios:
+  - tech: halow
+    freq_mhz: 915
+    bw_mhz: 1
+    pwr_dbm: 24
+    gain_dbi: 2
+    duty_pct: 100
+    impl: module
+    fcc_id: 2AB12-HLW01
+    grant_gain_dbi: 3
+    same_antenna_type: yes
+    grant_exposure: mobile
+  - tech: lte
+    band: B13
+    freq_mhz: 782
+    bw_mhz: 10
+    pwr_dbm: 23
+    gain_dbi: 2
+    duty_pct: 100
+    device_class: mobile
+    impl: module
+    fcc_id: 2AD56-LTE01
+    grant_gain_dbi: 3
+    same_antenna_type: yes
+    grant_exposure: mobile
+  - tech: gnss
+    band: L1
+  - tech: cbrs
+    freq_mhz: 3625
+    bw_mhz: 20
+    pwr_dbm: 23
+    gain_dbi: 3
+    duty_pct: 100
+    device_class: eud
+    impl: module
+    fcc_id: 2AE78-CBRS1
+    grant_gain_dbi: 4
+    same_antenna_type: yes
+    grant_exposure: mobile

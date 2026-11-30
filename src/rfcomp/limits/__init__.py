@@ -100,6 +100,16 @@ class SarExemption(_Model):
     refDistanceCm: float
 
 
+class Colocation(_Model):
+    """Co-location parameters for the simultaneous-transmission tools (coloc plan)."""
+
+    cite: str
+    note: str
+    colocatedSpacingCm: float
+    review: bool
+    reviewNote: str
+
+
 class ChannelPlan(_Model):
     cite: str
     note: str
@@ -219,6 +229,7 @@ class Limits(_Model):
     lte_device_class: LteDeviceClass
     bw_containment: BwContainment
     dts_bandwidth: NdbRule
+    colocation: Colocation
 
     @property
     def version(self) -> str:
@@ -310,6 +321,7 @@ def load() -> Limits:
         lte_device_class=LteDeviceClass.model_validate(fn["lteDeviceClass"]),
         bw_containment=BwContainment.model_validate(fn["bwContainment"]),
         dts_bandwidth=NdbRule.model_validate(fn["dtsBandwidth"]),
+        colocation=Colocation.model_validate(fn["colocation"]),
     )
 
 

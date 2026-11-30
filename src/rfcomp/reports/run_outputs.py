@@ -2,8 +2,10 @@
 
 Each `rfcomp analyze` run writes `<root>/<run>/` (root default `~/rfcomp-results`), where `<run>` is
 `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>`, containing `<run>_plot.png`, `<run>_checks.csv`,
-`<run>_run.json` and `<run>_trace_used.csv`. Files are written into a hidden temp folder that is
-renamed into place when complete. Existing folders are never overwritten or deleted.
+`<run>_run.json` and `<run>_trace_used.csv`. `rfcomp coloc` runs (tech `coloc-im`, `coloc-mpe`,
+`coloc-plan`) have no trace: they write `<run>_radios_used.csv` and their own tables instead.
+Files are written into a hidden temp folder that is renamed into place when complete.
+Existing folders are never overwritten or deleted.
 
 `<root>/runs_log.csv` is derived data: it is rebuilt from the `<run>_run.json` files after every run
 (newest first) and by `rfcomp log rebuild`.
@@ -20,6 +22,7 @@ import os
 import secrets
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -83,6 +86,10 @@ LOG_COLUMNS = [
     "gnss_trace_file",
     "gnss_trace_sha256",
     "gnss_antenna_gain_dBi",
+    "radios",
+    "use_condition",
+    "separation_cm",
+    "antenna_spacing_cm",
     "verdict",
     "n_fail",
     "rfcomp_version",
@@ -107,16 +114,16 @@ class RunMeta:
     tech: str
     input_file: str
     input_sha256: str
-    points: int
-    span_start_MHz: float
-    span_stop_MHz: float
-    rbw_kHz: float
-    rbw_source: str  # "flag" | "file"
-    offset_dB: float
-    offset_source: str  # "flag" | "vna" | "none"
+    points: int | None  # trace points (None for coloc runs, which take a radio list)
+    span_start_MHz: float | None
+    span_stop_MHz: float | None
+    rbw_kHz: float | None
+    rbw_source: str  # "flag" | "file" ("" for coloc)
+    offset_dB: float | None
+    offset_source: str  # "flag" | "vna" | "none" ("" for coloc)
     offset_file: str
     offset_file_sha256: str
-    antenna_gain_dBi: float
+    antenna_gain_dBi: float | None
     method: str
     device_class: str  # CBRS: eud | catA | catB; LTE: mobile | portable | fixed
     band: str  # LTE band, e.g. B66
@@ -140,6 +147,10 @@ class RunMeta:
     gnss_trace_file: str = ""  # LTE Band 13 second trace for §27.53(f)
     gnss_trace_sha256: str = ""
     gnss_antenna_gain_dBi: float | None = None
+    radios: int | None = None  # coloc: radios in the list
+    use_condition: str = ""  # coloc mpe / plan: mobile | portable
+    separation_cm: float | None = None  # coloc mpe / plan: distance to people
+    antenna_spacing_cm: float | None = None  # coloc plan
 
 
 def resolve_root(out: str | Path | None) -> Path:
@@ -235,18 +246,7 @@ def write_trace_csv(path: Path, f: np.ndarray, a: np.ndarray) -> None:
 
 
 def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
-    row = {k: run.get(k, "") for k in LOG_COLUMNS}
-    for k in (
-        "center_MHz",
-        "bw_mhz",
-        "channel_low_MHz",
-        "channel_high_MHz",
-        "papr_db",
-        "channel",
-        "eirp_above_30deg_dBm",
-        "gnss_antenna_gain_dBi",
-    ):
-        row[k] = "" if run.get(k) is None else run[k]
+    row = {k: "" if run.get(k) is None else run[k] for k in LOG_COLUMNS}
     row["results_folder"] = str(run_dir.resolve())
     return row
 
@@ -285,23 +285,55 @@ def rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
     return path, len(rows), skipped
 
 
+def write_table_csv(path: Path, rows: list[dict[str, Any]], columns: list[str]) -> None:
+    """A table of dict rows; floats at full precision, None as an empty cell."""
+
+    def cell(v: Any) -> Any:
+        if v is None:
+            return ""
+        if isinstance(v, bool):
+            return str(v).lower()
+        if isinstance(v, float):
+            return repr(v)
+        return v
+
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(columns)
+        for r in rows:
+            w.writerow([cell(r.get(k)) for k in columns])
+
+
+#: name suffix -> (columns, rows): extra CSV tables written into the run folder
+Tables = dict[str, tuple[list[str], list[dict[str, Any]]]]
+#: draws the run plot: (png path, final run metadata)
+Plotter = Callable[[Path, RunMeta], None]
+
+
 def _write_files(
     folder: Path,
     meta: RunMeta,
     result: Result,
-    f: np.ndarray,
-    a: np.ndarray,
+    f: np.ndarray | None,
+    a: np.ndarray | None,
     settings: dict[str, Any],
     plot: bool,
+    tables: Tables | None = None,
+    plotter: Plotter | None = None,
 ) -> None:
     n = meta.run_name
     write_checks_csv(folder / f"{n}_checks.csv", meta.run_id, result)
-    write_trace_csv(folder / f"{n}_trace_used.csv", f, a)
+    if f is not None and a is not None:
+        write_trace_csv(folder / f"{n}_trace_used.csv", f, a)
+    for suffix, (cols, rows) in (tables or {}).items():
+        write_table_csv(folder / f"{n}_{suffix}.csv", rows, cols)
     doc = as_json(result, {"run": asdict(meta), "settings": settings})
     (folder / f"{n}_run.json").write_text(
         json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    if plot:
+    if plot and plotter is not None:
+        plotter(folder / f"{n}_plot.png", meta)
+    elif plot and f is not None and a is not None:
         from rfcomp.reports.plot import plot_run  # matplotlib only when plotting
 
         plot_run(
@@ -320,14 +352,16 @@ def write_run(
     root: Path,
     meta: RunMeta,
     result: Result,
-    f: np.ndarray,
-    a: np.ndarray,
+    f: np.ndarray | None,
+    a: np.ndarray | None,
     settings: dict[str, Any],
     *,
     now: dt.datetime,
     stem: str,
     name: str | None = None,
     plot: bool = True,
+    tables: Tables | None = None,
+    plotter: Plotter | None = None,
 ) -> tuple[Path, RunMeta]:
     """Write a new run folder under `root` and return (folder, final metadata).
 
@@ -350,7 +384,7 @@ def write_run(
             continue
         m = replace(meta, run_name=rname, run_id=rid, results_folder=str(final.resolve()))
         try:
-            _write_files(tmp, m, result, f, a, settings, plot)
+            _write_files(tmp, m, result, f, a, settings, plot, tables, plotter)
             if final.exists():  # appeared while writing
                 shutil.rmtree(tmp)
                 if name:

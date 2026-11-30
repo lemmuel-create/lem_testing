@@ -13,8 +13,10 @@ from typing import Annotated, NoReturn
 import typer
 
 from rfcomp import __version__
+from rfcomp.coloc import radiolist
 from rfcomp.core import vna
 from rfcomp.core.measure import n_db_bandwidth
+from rfcomp.core.result import Result
 from rfcomp.core.trace import parse_rbw_hz, parse_trace
 from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
@@ -818,6 +820,493 @@ def log_rebuild(out: Annotated[Path | None, typer.Option(help=OUT_HELP)] = None)
     for note in skipped:
         typer.echo(f"Skipped {note}", err=True)
     typer.echo(f"Rebuilt {path}: {n} run{'s' if n != 1 else ''}")
+
+
+# ------------------------------------------------------------------------------------- coloc
+coloc_app = typer.Typer(
+    help="Co-location (several radios in one product): intermod, RF exposure, test plan. "
+    "Takes a radio list (YAML or CSV), not a trace.",
+    no_args_is_help=True,
+)
+app.add_typer(coloc_app, name="coloc")
+
+RadioFile = Annotated[
+    Path,
+    typer.Argument(
+        help="Radio list, YAML or CSV (columns: tech, band, freq_mhz, bw_mhz, pwr_dbm, gain_dbi, "
+        "duty_pct, separation_cm, ...; see examples/coloc/).",
+        exists=True,
+        dir_okay=False,
+        readable=True,
+    ),
+]
+OutOpt = Annotated[Path | None, typer.Option(help=OUT_HELP)]
+OutNameOpt = Annotated[
+    str | None,
+    typer.Option(
+        help="Run folder name instead of <YYYYMMDD-HHMMSS>_coloc-<cmd>_<file-stem>_<run_id>; "
+        "must not exist yet."
+    ),
+]
+OperatorOpt = Annotated[
+    str | None, typer.Option(help="Who ran the analysis (default $RFCOMP_OPERATOR, else OS user).")
+]
+DutOpt = Annotated[str, typer.Option(help="Product name (runs log, plot title).")]
+NotesOpt = Annotated[str, typer.Option(help="Free-text notes (runs log).")]
+JsonOpt = Annotated[bool, typer.Option("--json", help="Print the result as JSON.")]
+NoPlotOpt = Annotated[bool, typer.Option("--no-plot", help="Skip the plot PNG.")]
+
+
+class Use(StrEnum):
+    mobile = "mobile"
+    portable = "portable"
+
+
+UseOpt = Annotated[
+    Use | None,
+    typer.Option(
+        help="How people use the product (required here or as `use:` in a YAML file): mobile "
+        "(≥ 20 cm, MPE) or portable (< 20 cm, SAR exemption / measured SAR)."
+    ),
+]
+SepOpt = Annotated[
+    float | None,
+    typer.Option(
+        "--separation-cm",
+        help="Distance from the antennas to people, cm, ≥ 0.5 (required here or as "
+        "separation_cm in the file).",
+    ),
+]
+
+
+def _merge(name: str, cli: object, file: object) -> object:
+    """A product value from the command line or the file; both given must agree."""
+    if cli is not None and file is not None and cli != file:
+        _fail(f"{name} is {file} in the radio list but {cli} on the command line.")
+    return cli if cli is not None else file
+
+
+def _load_radios(path: Path, need: radiolist.Need) -> radiolist.RadioList:
+    try:
+        rl = radiolist.load_file(path)
+        radiolist.require(rl, need)
+    except radiolist.RadioListError as e:
+        _fail(str(e))
+    except OSError as e:
+        _fail(f"{path}: {e}")
+    return rl
+
+
+def _radio_rows(rl: radiolist.RadioList) -> tuple[list[str], list[dict[str, object]]]:
+    """The radio list as used, in the input CSV format (it loads back with `rfcomp coloc`)."""
+    cols = list(radiolist.ROW_KEYS)
+    rows: list[dict[str, object]] = []
+    for r in rl.rows:
+        d: dict[str, object] = {k: getattr(r, k) for k in cols if hasattr(r, k)}
+        d["separation_cm"], d["antenna_spacing_cm"] = rl.separation_cm, rl.antenna_spacing_cm
+        if r.receive_only:
+            d["tx"] = None
+            d["whole_band"] = None
+        rows.append(d)
+    return cols, rows
+
+
+def _coloc_run(
+    *,
+    cmd: str,
+    rl: radiolist.RadioList,
+    path: Path,
+    result: Result,
+    settings: dict[str, object],
+    tables: ro.Tables,
+    plotter: ro.Plotter,
+    header: list[str],
+    use: str = "",
+    separation: float | None = None,
+    spacing: float | None = None,
+    out: Path | None,
+    out_dir_name: str | None,
+    operator: str | None,
+    dut: str,
+    notes: str,
+    json_out: bool,
+    no_plot: bool,
+) -> NoReturn:
+    tech = f"coloc-{cmd}"
+    now = ro.now_local()
+    if out_dir_name is not None and (
+        not out_dir_name.strip()
+        or Path(out_dir_name).name != out_dir_name
+        or out_dir_name.startswith(".")
+    ):
+        _fail(f"--out-dir-name must be a plain folder name, got {out_dir_name!r}.")
+    try:
+        root = ro.resolve_root(out)
+    except OSError as e:
+        _fail(f"cannot create results root: {e}")
+    failed = [c.label for c in result.checks if c.passed is False]
+    meta = RunMeta(
+        run_name="",
+        run_id="",
+        timestamp_local=now.isoformat(timespec="seconds"),
+        timestamp_utc=now.astimezone(dt.UTC).isoformat(timespec="seconds"),
+        operator=operator if operator is not None else ro.default_operator(),
+        dut=dut,
+        center_MHz=None,
+        notes=notes,
+        tech=tech,
+        input_file=str(path),
+        input_sha256=sha256_file(path),
+        points=None,
+        span_start_MHz=None,
+        span_stop_MHz=None,
+        rbw_kHz=None,
+        rbw_source="",
+        offset_dB=None,
+        offset_source="",
+        offset_file="",
+        offset_file_sha256="",
+        antenna_gain_dBi=None,
+        method="",
+        device_class="",
+        band="",
+        bw_mhz=None,
+        channel_low_MHz=None,
+        channel_high_MHz=None,
+        papr_db=None,
+        channel=None,
+        sub_band="",
+        eirp_above_30deg_dBm=None,
+        verdict=result.verdict,
+        n_fail=len(failed),
+        rfcomp_version=__version__,
+        git_commit=git_commit(),
+        limits_version=load_limits().version,
+        failed_checks="; ".join(failed),
+        results_folder="",
+        radios=len(rl.rows),
+        use_condition=use,
+        separation_cm=separation,
+        antenna_spacing_cm=spacing,
+    )
+    tables = {"radios_used": _radio_rows(rl), **tables}
+    try:
+        run_dir, meta = ro.write_run(
+            root,
+            meta,
+            result,
+            None,
+            None,
+            settings,
+            now=now,
+            stem=path.stem,
+            name=out_dir_name,
+            plot=not no_plot,
+            tables=tables,
+            plotter=plotter,
+        )
+    except FileExistsError as e:
+        _fail(f"{e}; choose another --out-dir-name (existing runs are never overwritten).")
+    try:
+        ro.rebuild_log(root)
+    except Exception as e:  # noqa: BLE001 - the run itself is complete
+        typer.echo(f"Warning: runs log not rebuilt ({e}); run `rfcomp log rebuild`.", err=True)
+    if json_out:
+        doc = as_json(
+            result, {"run": {**asdict(meta), "outputDir": str(run_dir)}, "settings": settings}
+        )
+        typer.echo(json.dumps(doc, indent=2, ensure_ascii=False))
+    else:
+        top = [f"rfcomp {__version__} · {tech} · {path.name}"]
+        top.append(
+            "In RF review: the co-location tools and the RF exposure limits await RF engineer "
+            "sign-off (pre-compliance use only)."
+        )
+        typer.echo(table(result, [*top, *header, ""]))
+        typer.echo(f"\nResults: {run_dir}")
+    raise typer.Exit(0 if result.passed else 1)
+
+
+def _plot_title(meta: RunMeta, what: str) -> tuple[str, str]:
+    title = f"{what} · {Path(meta.input_file).name}" + (f" · {meta.dut}" if meta.dut else "")
+    footer = (
+        f"{meta.run_name} · {meta.timestamp_local} · rfcomp {meta.rfcomp_version} "
+        f"({meta.git_commit}) · limits {meta.limits_version} · input {meta.input_file}"
+    )
+    return title, footer
+
+
+@coloc_app.command("im")
+def coloc_im(
+    radios_file: RadioFile,
+    harmonics: Annotated[
+        int,
+        typer.Option(
+            min=2,
+            max=10,
+            help="Highest harmonic, 2–10 (default 10, the §15.33(a) / §2.1057(a) search range).",
+        ),
+    ] = 10,
+    im5: Annotated[bool, typer.Option("--im5", help="Include 5th-order IM products.")] = False,
+    out: OutOpt = None,
+    out_dir_name: OutNameOpt = None,
+    operator: OperatorOpt = None,
+    dut: DutOpt = "",
+    notes: NotesOpt = "",
+    json_out: JsonOpt = False,
+    no_plot: NoPlotOpt = False,
+) -> None:
+    """Harmonics and intermod products vs §15.205 restricted bands and the host's receivers.
+
+    Exit code 0 = PASS, 1 = FAIL (a product with a Part 15 source lands in a restricted band, or
+    a channel is outside its band), 2 = bad input.
+    """
+    from rfcomp.coloc import im as coloc_im_mod
+
+    rl = _load_radios(radios_file, "im")
+    run = coloc_im_mod.evaluate(rl.radios(), coloc_im_mod.ImConfig(harmonics, im5))
+    rows = run.rows()
+    cols = list(rows[0]) if rows else ["product"]
+
+    def plotter(png: Path, meta: RunMeta) -> None:
+        from rfcomp.reports.plot_coloc import plot_im
+
+        title, footer = _plot_title(meta, "Co-location intermod")
+        plot_im(png, run, title=title, footer=footer)
+
+    n_r = sum(
+        1 for c in run.result.checks if c.detail.get("key") == "im_restricted" and not c.passed
+    )
+    settings = {
+        "radioList": str(radios_file),
+        "harmonics": harmonics,
+        "im5": im5,
+        "products": len(run.products),
+    }
+    header = [
+        f"{len(rl.rows)} radios, {sum(1 for r in rl.rows if r.tx)} transmitting; harmonics to "
+        f"{harmonics}, IM to {'5th' if im5 else '3rd'} order: {len(run.products)} products, "
+        f"{n_r} with a Part 15 source in a restricted band",
+    ]
+    _coloc_run(
+        cmd="im",
+        rl=rl,
+        path=radios_file,
+        result=run.result,
+        settings=settings,
+        tables={"products": (cols, rows)},
+        plotter=plotter,
+        header=header,
+        out=out,
+        out_dir_name=out_dir_name,
+        operator=operator,
+        dut=dut,
+        notes=notes,
+        json_out=json_out,
+        no_plot=no_plot,
+    )
+
+
+@coloc_app.command("mpe")
+def coloc_mpe(
+    radios_file: RadioFile,
+    use: UseOpt = None,
+    separation_cm: SepOpt = None,
+    out: OutOpt = None,
+    out_dir_name: OutNameOpt = None,
+    operator: OperatorOpt = None,
+    dut: DutOpt = "",
+    notes: NotesOpt = "",
+    json_out: JsonOpt = False,
+    no_plot: NoPlotOpt = False,
+) -> None:
+    """Simultaneous-transmission RF exposure: per-radio ratios and their sum (≤ 1).
+
+    Exit code 0 = PASS, 1 = FAIL, 2 = bad input.
+    """
+    from rfcomp.coloc import mpe as coloc_mpe_mod
+
+    rl = _load_radios(radios_file, "mpe")
+    mode = _merge("use", use.value if use else None, rl.use)
+    d = _merge("separation_cm", separation_cm, rl.separation_cm)
+    if mode is None or d is None:
+        _fail("coloc mpe needs --use and --separation-cm (or use / separation_cm in the file).")
+    min_d = load_limits().sar_exemption.dMinCm
+    if float(d) < min_d:  # type: ignore[arg-type]
+        _fail(f"--separation-cm must be at least {min_d:g} cm.")
+    cfg = coloc_mpe_mod.MpeConfig(mode=mode, separation_cm=float(d))  # type: ignore[arg-type]
+    run = coloc_mpe_mod.evaluate(rl.radios(), cfg)
+    rows = run.rows()
+    cols = list(rows[0]) if rows else ["radio"]
+
+    def plotter(png: Path, meta: RunMeta) -> None:
+        from rfcomp.reports.plot_coloc import plot_mpe
+
+        title, footer = _plot_title(meta, "Co-location RF exposure")
+        plot_mpe(png, run, title=title, footer=footer)
+
+    settings = {
+        "radioList": str(radios_file),
+        "use": mode,
+        "separationCm": float(d),
+        "minDistanceCm": run.min_distance_cm,
+    }
+    s = next(c for c in run.result.checks if c.detail.get("key") == "exposure_sum")
+    header = [
+        f"{len(rl.rows)} radios, {mode} use at {float(d):g} cm"
+        + (f": {s.detail['result']}" if "result" in s.detail else "")
+        + (f"; minimum MPE separation {run.min_distance_cm:.2f} cm" if run.min_distance_cm else ""),
+    ]
+    _coloc_run(
+        cmd="mpe",
+        rl=rl,
+        path=radios_file,
+        result=run.result,
+        settings=settings,
+        tables={"exposure": (cols, rows)},
+        plotter=plotter,
+        header=header,
+        use=str(mode),
+        separation=float(d),
+        out=out,
+        out_dir_name=out_dir_name,
+        operator=operator,
+        dut=dut,
+        notes=notes,
+        json_out=json_out,
+        no_plot=no_plot,
+    )
+
+
+@coloc_app.command("plan")
+def coloc_plan(
+    radios_file: RadioFile,
+    use: UseOpt = None,
+    separation_cm: SepOpt = None,
+    antenna_spacing_cm: Annotated[
+        float | None,
+        typer.Option(
+            "--antenna-spacing-cm",
+            help="Distance between the radios' antennas, cm (required here or as "
+            "antenna_spacing_cm in the file). Closer than 20 cm = co-located (KDB 447498).",
+        ),
+    ] = None,
+    mains: Annotated[
+        bool | None,
+        typer.Option(
+            "--mains/--no-mains",
+            help="Powered from the AC mains (required here or as `mains:` in a YAML file).",
+        ),
+    ] = None,
+    out: OutOpt = None,
+    out_dir_name: OutNameOpt = None,
+    operator: OperatorOpt = None,
+    dut: DutOpt = "",
+    notes: NotesOpt = "",
+    json_out: JsonOpt = False,
+    no_plot: NoPlotOpt = False,
+) -> None:
+    """Certification path per radio and the lab test matrix (every channel of each band).
+
+    Exit code 0 = PASS (every module rides on its grant, exposure sum ≤ 1), 1 = FAIL, 2 = bad input.
+    """
+    from rfcomp.coloc import plan as coloc_plan_mod
+
+    rl = _load_radios(radios_file, "plan")
+    mode = _merge("use", use.value if use else None, rl.use)
+    d = _merge("separation_cm", separation_cm, rl.separation_cm)
+    sp = _merge("antenna_spacing_cm", antenna_spacing_cm, rl.antenna_spacing_cm)
+    m = _merge("mains", mains, rl.mains)
+    missing = [
+        k
+        for k, v in (
+            ("--use", mode),
+            ("--separation-cm", d),
+            ("--antenna-spacing-cm", sp),
+            ("--mains/--no-mains", m),
+        )
+        if v is None
+    ]
+    if missing:
+        _fail(f"coloc plan needs {', '.join(missing)} (or the same values in the file).")
+    min_d = load_limits().sar_exemption.dMinCm
+    if float(d) < min_d:  # type: ignore[arg-type]
+        _fail(f"--separation-cm must be at least {min_d:g} cm.")
+    if float(sp) < 0:  # type: ignore[arg-type]
+        _fail("--antenna-spacing-cm must be ≥ 0.")
+    cfg = coloc_plan_mod.PlanConfig(
+        use=mode,  # type: ignore[arg-type]
+        separation_cm=float(d),  # type: ignore[arg-type]
+        antenna_spacing_cm=float(sp),  # type: ignore[arg-type]
+        mains=bool(m),
+        product=dut or rl.product or "",
+    )
+    run = coloc_plan_mod.evaluate(rl.radios(), cfg)
+    p = run.plan
+    path_rows: list[dict[str, object]] = [
+        {"radio": x.n, "path": x.label, "why": " ".join(x.why)} for x in p.paths
+    ]
+    matrix: list[dict[str, object]] = [
+        {
+            "#": k + 1,
+            "test": r.test,
+            "applies_to": r.applies,
+            "configuration": r.config,
+            "rule": r.rule,
+            "why": r.why,
+            "who": r.who,
+        }
+        for k, r in enumerate(p.rows)
+    ]
+
+    def plotter(png: Path, meta: RunMeta) -> None:
+        from rfcomp.reports.plot_coloc import plot_plan
+
+        title, footer = _plot_title(meta, "Co-location test plan")
+        plot_plan(png, run, title=title, footer=footer)
+
+    settings = {
+        "radioList": str(radios_file),
+        "use": mode,
+        "separationCm": float(d),  # type: ignore[arg-type]
+        "antennaSpacingCm": float(sp),
+        "mains": bool(m),
+        "colocated": p.coloc,  # type: ignore[arg-type]
+        "product": cfg.product,
+    }
+    chg = [x.n for x in p.paths if x.kind != "ok"]
+    header = [
+        f"{cfg.product + ': ' if cfg.product else ''}{len(p.paths)} radios, {mode} use at "
+        f"{float(d):g} cm, antennas {float(sp):g} cm apart"  # type: ignore[arg-type]
+        f"{' (co-located)' if p.coloc else ''}, {'mains' if m else 'not mains'} powered",
+        f"Certification work: {len(chg)} of {len(p.paths)}"
+        + (f" ({', '.join(chg)})" if chg else " (all radios ride on their module grants)")
+        + f"; {len(p.rows)} test-matrix rows",
+        *(f"  {x.n}: {x.label}. {' '.join(x.why)}" for x in p.paths),
+    ]
+    _coloc_run(
+        cmd="plan",
+        rl=rl,
+        path=radios_file,
+        result=run.result,
+        settings=settings,
+        tables={
+            "paths": (["radio", "path", "why"], path_rows),
+            "plan": (["#", "test", "applies_to", "configuration", "rule", "why", "who"], matrix),
+        },
+        plotter=plotter,
+        header=header,
+        use=str(mode),
+        separation=float(d),  # type: ignore[arg-type]
+        spacing=float(sp),
+        out=out,
+        out_dir_name=out_dir_name,
+        operator=operator,
+        dut=dut,  # type: ignore[arg-type]
+        notes=notes,
+        json_out=json_out,
+        no_plot=no_plot,
+    )
 
 
 if __name__ == "__main__":

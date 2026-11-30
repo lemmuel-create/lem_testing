@@ -95,6 +95,13 @@ def fspl(f_mhz: float, d_km: float) -> float:
     return 20 * _log10(d_km) + 20 * _log10(f_mhz) + FSPL_CONST_DB
 
 
+def js_str(x: float) -> str:
+    """String(x) for a finite number: integers without '.0', otherwise the shortest repr."""
+    if math.isfinite(x) and float(x).is_integer() and abs(x) < 1e21:
+        return str(int(x))
+    return repr(float(x))
+
+
 def js_to_fixed(x: float, digits: int) -> str:
     """Number.prototype.toFixed: exact binary value, ties rounded away from zero, no '-0'."""
     if math.isnan(x):

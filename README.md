@@ -560,6 +560,74 @@ The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
 - Band 13's GNSS checks (`functions.lteGnss`, `review: true`) are new, with no legacy equivalent. The GNSS trace is not drawn on the plot; its results are in the check table.
 - Spurious emissions beyond the trace span (§2.1051, §2.1057) and frequency stability (§2.1055) need their own measurements.
 
+## Co-location analysis
+
+Several radios in one product: harmonics and intermodulation (`im`), simultaneous-transmission RF exposure (`mpe`), and a certification path and lab test matrix (`plan`). Ported from the legacy `tools/coloc-im`, `coloc-mpe` and `coloc-plan` pages (status `review`); all 139 golden cases match the pages' products, exposure values, paths and test-matrix text. The input is a radio list (YAML or CSV), not a trace. See [examples/README.md](examples/README.md#co-location-examplescoloc) for the format and the Specter sensor example.
+
+### Usage
+
+```console
+uv run rfcomp coloc im   <radios.yaml|csv> [--harmonics 2-10] [--im5]
+uv run rfcomp coloc mpe  <radios.yaml|csv> --use mobile|portable --separation-cm <cm>
+uv run rfcomp coloc plan <radios.yaml|csv> --use mobile|portable --separation-cm <cm> --antenna-spacing-cm <cm> --mains|--no-mains
+```
+
+| Option | Meaning |
+|---|---|
+| `--harmonics` | Highest harmonic, 2–10. Default 10, the §15.33(a) / §2.1057(a) search range. |
+| `--im5` | Also compute 5th-order IM (3f1 − 2f2, 3f2 − 2f1). |
+| `--use` | Mobile (≥ 20 cm from people: MPE) or portable (< 20 cm: SAR test exemption, or measured SAR from `sar_wkg`). Required, here or as `use:` in a YAML file. |
+| `--separation-cm` | Distance from the antennas to people, ≥ 0.5 cm. Required, here or as `separation_cm` in the file. |
+| `--antenna-spacing-cm` | Distance between the radios' antennas. Closer than 20 cm with two or more radios transmitting together = co-located (KDB 447498). Required for `plan`. |
+| `--mains/--no-mains` | Powered from the AC mains (adds the AC conducted rows). Required for `plan`. |
+
+Values given both in the file and on the command line must agree. `--out`, `--out-dir-name`, `--operator`, `--dut`, `--notes`, `--json` and `--no-plot` work as for `analyze`. Exit code: 0 = PASS, 1 = FAIL, 2 = bad input. The run folder holds `radios_used.csv` (loads back as a radio list) and `products.csv`, `exposure.csv` or `paths.csv` + `plan.csv` instead of a trace. The runs log adds `radios`, `use_condition`, `separation_cm` and `antenna_spacing_cm`.
+
+Required radio inputs are never defaulted: `freq_mhz` and `bw_mhz` (or `whole_band`) for transmitters; `pwr_dbm` and `gain_dbi` for `mpe` and `plan`; for `plan`, `impl`, `device_class` for LTE and CBRS, and the module grant (`grant_gain_dbi`, `same_antenna_type`, `grant_exposure`). A radio without `duty_pct` makes the exposure N/A.
+
+### What each check means
+
+All limits come from `src/rfcomp/limits/common.yaml`, `gnss.yaml`, `lte.yaml`, `cbrs.yaml` and `unii.yaml`.
+
+| Command | Check | Rule | Limit | Cite |
+|---|---|---|---|---|
+| all | Channel in band | Channel edges inside the authorized band (Wi-Fi 5 GHz: 5150–5350 or 5470–5850 MHz); margin = clearance. | band edges | 47 CFR §15.247, §15.407, Part 22/24/27, Part 96 |
+| im | Restricted band: `<product>` | Clearance (MHz) from the product's range to the nearest §15.205 band; ≤ 0 = in the band (band edges count). FAIL for products with a Part 15 source; INFO for LTE/CBRS-only products, which the −13 dBm masks cover. The note gives the page's test action. | > 0 MHz | §15.205(a) |
+| im | Receiver: `<product>` | The product lands on a host receive band (GNSS L1/L5, LTE downlink, another radio's band): a desense check, not an FCC limit. | — (INFO) | §27.53(f) for GNSS |
+| mpe | Exposure ratio: `<radio>` | Mobile: power density at the separation / MPE at the radio's lowest frequency. Portable: max(conducted, ERP) / P_th, or measured SAR / 1.6 W/kg. Time-averaged by `duty_pct`. | ≤ 1 | §1.1310 Table 1, §1.1307(b)(3)(i)(B) |
+| mpe, plan | Sum of exposure ratios | Σ ratios of the radios that transmit together. `plan` uses each band's lowest frequency (every channel). | ≤ 1 | §1.1307(b)(3)(ii)(B), §1.1310, §2.1091, §2.1093 |
+| mpe | Minimum separation (MPE) | Where the mobile sum reaches 1 (√ of the sum at 1 cm). | — (INFO) | §1.1310 |
+| plan | Antenna gain vs grant | Host antenna gain ≤ the grant's. | grant gain | §2.1043; KDB 996369 |
+| plan | Antenna type vs grant | The antenna type is listed on the grant. | yes | §2.1043 |
+| plan | Use condition vs grant | Portable use needs a portable grant. | — | §2.1043, §2.1091, §2.1093 |
+| plan | ERP / EIRP | LTE: conducted + gain (− 2.15 dB for ERP) vs the band's limit for the device class (fixed: N/A where it needs site data). CBRS: EIRP vs the class limit per 10 MHz + 10·log10(B/10). | e.g. B13 34.77 dBm ERP portable, 44.77 mobile; EUD 23 dBm/10 MHz | §27.50, §24.232, §22.913, §96.41(b) |
+
+The certification path per radio (module grant covers it / Class II permissive change or change in FCC ID / full certification) and the test matrix are reported with the legacy page's wording, in the console, `paths.csv`, `plan.csv` and the plot.
+
+![Co-location intermod plot](docs/img/coloc_im_plot.png)
+
+### Intentional differences from the legacy tools
+
+| Difference | Legacy pages |
+|---|---|
+| **Channel containment** check for every radio given a channel (Wi-Fi 5 GHz: the U-NII sub-bands, not 5350–5470 MHz). | Any channel centre accepted. |
+| **§15.205 only for products with a Part 15 source**; LTE/CBRS-only products are INFO (judged against the −13 dBm mask instead). | Every product in a restricted band counts as "FCC: restricted". |
+| **One check per product**, receiver hits as separate INFO checks. | Two count cards. |
+| **Per-radio exposure ratio** judged as well as the sum; outside the P_th range FAIL with no value. | Red ratio cell; ∞. |
+| **Required inputs**: power, gain, use, separation, antenna spacing, mains, device class, grant gain, antenna type, grant exposure. Missing duty cycle = N/A. Separation < 0.5 cm is rejected. | Preset values; 0.4 cm becomes 0.5 cm, 0 becomes 20 cm. |
+| **Plan verdicts split** into antenna gain, antenna type, use condition, radiated power and exposure checks; licensed power uses the device class and is checked for own designs too. | One merged path; portable LTE and EUD CBRS limits only. |
+| **GNSS band selection** (`band: L1`). | Always L1 and L5. |
+
+The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
+
+### Known limits
+
+- The tools and the RF exposure limits (`common.yaml`, `review: true`) are in RF review. The co-location spacing (20 cm, KDB 447498) is new in `common.yaml` and flagged `review: true`.
+- The planner predicts where products can fall, not how strong they are; only a radiated measurement settles levels.
+- Restricted bands below 30 MHz are not modelled (products under 30 MHz are dropped, as on the page).
+- MPE below 300 MHz keeps the legacy curve (GitHub issue #2); no preset transmits there.
+- The §1.1307(b)(3)(i)(A) 1 mW and (C) Table 1 ERP exemptions are not offered: outside the P_th formula's range a portable radio is "not exempt".
+
 ## Development
 
 ```console

@@ -89,3 +89,12 @@ functions:
     erp20HighMw: 3060
     xConst: 60
     refDistanceCm: 20
+  colocation:
+    cite: KDB 447498 D01; §2.1091(b); §2.1093(b)
+    note: >-
+      Co-location parameters for the simultaneous-transmission tools (legacy coloc-plan, inline
+      `spacing < 20`). Antennas closer together than colocatedSpacingCm are evaluated as co-located
+      transmitters. The mobile / portable use condition boundary is sections.rfExposure.mobileSeparationCm.
+    colocatedSpacingCm: 20
+    review: true
+    reviewNote: KDB 447498 practice, not a CFR number; it was inline in the legacy plan page. Needs RF sign-off.
