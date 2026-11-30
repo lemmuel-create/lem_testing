@@ -63,6 +63,9 @@ LOG_COLUMNS = [
     "rbw_kHz",
     "rbw_source",
     "offset_dB",
+    "offset_source",
+    "offset_file",
+    "offset_file_sha256",
     "antenna_gain_dBi",
     "method",
     "verdict",
@@ -95,6 +98,9 @@ class RunMeta:
     rbw_kHz: float
     rbw_source: str  # "flag" | "file"
     offset_dB: float
+    offset_source: str  # "flag" | "vna" | "none"
+    offset_file: str
+    offset_file_sha256: str
     antenna_gain_dBi: float
     method: str
     verdict: str
