@@ -879,7 +879,8 @@ def report(
         _fail(str(e))
     folder, name = dr.write_report(root, rep, sel, fmt_=fmt.value, now=now)
     c = rep.counts
-    typer.echo(f"rfcomp {__version__} · report · {dut}: {len(entries)} runs")
+    n = len(entries)
+    typer.echo(f"rfcomp {__version__} · report · {dut}: {n} run{'s' if n != 1 else ''}")
     typer.echo(
         f"Overall: {rep.verdict} ({c['FAIL']} FAIL, {c['N/A']} N/A, {c['MEASURE']} MEASURE, "
         f"{c['review']} RF review)"

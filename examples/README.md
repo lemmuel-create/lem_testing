@@ -920,6 +920,19 @@ $ echo $?
 
 Each run folder holds `<run>_checks.csv`, `<run>_run.json`, `<run>_plot.png`, `<run>_radios_used.csv` (the radio list as used, in the input CSV format, so it loads back with `rfcomp coloc`), plus `<run>_products.csv` (im; `to_measure` and `level_15209` per product), `<run>_exposure.csv` (mpe), or `<run>_paths.csv` and `<run>_plan.csv` (plan). There is no `trace_used.csv`. The runs log fills `n_measure` (products to measure), `radios`, `use_condition`, `separation_cm` and `antenna_spacing_cm`, and leaves the trace columns empty.
 
+## Device report (`examples/report/`)
+
+`build_example_report.py` runs every example above under one DUT, "Specter sensor (example)", into a temporary results root (not `~/rfcomp-results`), then runs `rfcomp report` on it. It writes [docs/img/example_report.html](../docs/img/example_report.html) and the first page as [docs/img/example_report.png](../docs/img/example_report.png).
+
+```console
+$ uv run --extra pdf --with pypdfium2 python examples/report/build_example_report.py
+...
+rfcomp 0.7.0 · report · Specter sensor (example): 13 runs
+Overall: FAIL (7 FAIL, 14 N/A, 14 MEASURE, 18 RF review)
+```
+
+See [Device reports](../README.md#device-reports) for the options and contents.
+
 ## Run outputs
 
 After the runs above, `~/rfcomp-results` holds one folder per successful run (the option errors wrote nothing) and the runs log:

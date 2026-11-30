@@ -236,6 +236,20 @@ def test_action_list_and_result_types(runs: dict[str, object]) -> None:
         assert f">{s}</td>" in html
 
 
+def test_measure_from_coloc_im(tmp_path: Path) -> None:
+    """coloc im (v0.6.1): Part 15 products in restricted bands are MEASURE, not FAIL."""
+    root = tmp_path / "results"
+    r = cli("coloc", "im", COLOC, "--dut", DUT, "--out", root)
+    assert r.exit_code == 0, r.output
+    r = report(root, "--dut", DUT)
+    assert r.exit_code == 0, r.output
+    _, html, _ = output(r)
+    assert f"Overall: {dr.VERDICT_OPEN}" in html
+    measure = html.split('id="actions-measure"')[1].split('id="actions-review"')[0]
+    assert measure.count('class="st st-measure">MEASURE') >= 1
+    assert "Verify ≤ §15.209 level" in measure
+
+
 def test_sections_and_settings(runs: dict[str, object]) -> None:
     root = runs["root"]
     r = report(root, "--dut", DUT, "--title", "Lab file 42")  # type: ignore[arg-type]
