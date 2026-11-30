@@ -151,7 +151,10 @@ class WindowPower:
         f, a = _arr(f), _arr(a)
         self.n = len(f)
         self.df = (float(f[-1]) - float(f[0])) / (self.n - 1) * 1e6
-        terms = np.power(10.0, a / 10) / rbw_hz * self.df
+        # Scalar libm per element, as the legacy Math.pow loop: numpy's vectorised power/log10
+        # pick CPU-specific SIMD kernels, which moved at-limit verdicts by 1 ulp between runners.
+        # Running prefix sums (cumsum, then differences) keep the legacy summation order.
+        terms = np.array([math.pow(10.0, v / 10) / rbw_hz * self.df for v in a.tolist()])
         self.pre = np.concatenate(([0.0], np.cumsum(terms)))
 
     def half(self, w_hz: float) -> int:
@@ -165,8 +168,8 @@ class WindowPower:
         h = self.half(w_hz)
         lo = np.maximum(0, idx - h)
         hi = np.minimum(self.n, idx + h + 1)
-        with np.errstate(divide="ignore"):
-            lvl = 10 * np.log10((self.pre[hi] - self.pre[lo]) * (w_hz / ((hi - lo) * self.df)))
+        p = (self.pre[hi] - self.pre[lo]) * (w_hz / ((hi - lo) * self.df))
+        lvl = np.array([10 * math.log10(x) if x > 0 else -math.inf for x in p.tolist()])
         return lvl, (idx - h >= 0) & (idx + h + 1 <= self.n)
 
 
