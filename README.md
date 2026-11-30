@@ -631,6 +631,70 @@ The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
 - MPE below 300 MHz keeps the legacy curve (GitHub issue #2); no preset transmits there.
 - The §1.1307(b)(3)(i)(A) 1 mW and (C) Table 1 ERP exemptions are not offered: outside the P_th formula's range a portable radio is "not exempt".
 
+## Device reports
+
+`rfcomp report` builds one self-contained document per device under test from runs already in the results root: for Adham, a test lab, or a certification file. Nothing is re-analysed; each run's `run.json`, plot and tables are read as they were written.
+
+### Usage
+
+```console
+uv run rfcomp report --dut "<name>" [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--run <run_name> ...] \
+    [--latest-only] [--format html|pdf|both] [--out DIR] [--title TEXT] [--prepared-by NAME]
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--dut` | The `--dut` name the runs were made with (exact match). | required |
+| `--since`, `--until` | First and last run date to include (local date, inclusive). | all dates |
+| `--run` | Include only this run folder; repeat for several. Each must be for `--dut` and inside the dates. | all matching runs |
+| `--latest-only` | Keep the newest run per tech, band/channel and class (co-location: radio list and use). | off |
+| `--format` | `html`, `pdf` or `both`. The PDF is rendered from the same HTML and needs the `pdf` extra. | `html` |
+| `--out` | Results root to read runs from and write the report into. | `~/rfcomp-results` |
+| `--title` | Report title. | `Pre-compliance report: <dut>` |
+| `--prepared-by` | Name on the cover. | `$RFCOMP_OPERATOR`, else the OS user |
+
+Runs are selected from `runs_log.csv` (rebuilt first if missing). Exit code: 0 = no check FAILs, 1 = at least one included check FAILs (the report is still written), 2 = bad input (unknown DUT or run, bad dates, no runs, or `--format pdf|both` without the extra).
+
+### What the report contains
+
+1. **Cover:** DUT, date range, prepared by, the rfcomp version and git commit that built the report and made the runs, limits version, and the overall verdict. The verdict is FAIL if any check fails. It is "PASS with items not evaluated or to measure" if any check is N/A, MEASURE or a result type this version doesn't know. Otherwise it is PASS.
+2. **Summary matrix:** one row per run with tech, band/channel, class, method/detector and verdict, and its FAIL, N/A, MEASURE and RF review counts.
+3. **Action list:** every FAIL with its margin, every N/A with its "widen span / needs input" note, every MEASURE item (co-location intermod products to measure), and every check whose limit is in RF review. Unknown result types get their own list, shown by name.
+4. **One section per run:** settings (RBW and its source, offset and its source, antenna gain, method/detector, band/channel, device class), the check table as the CLI prints it (value, limit, margin, result, cite, note), and the run's plot.
+5. **Co-location:** `coloc im`, `mpe` and `plan` runs, with the exposure table, the certification path per radio and the plan's test matrix.
+6. **Traceability:** for every run, the input file(s) with SHA-256, run name and ID, timestamps, operator, rfcomp version, git commit, limits version, results folder, and the SHA-256 of its `run.json`.
+7. **Sign-off:** reviewed by, date, signature and notes, left blank.
+
+Values are displayed as the CLI shows them (dB to 0.01 dB) from the runs' full-precision results.
+
+### Output
+
+```
+<out>/reports/<YYYYMMDD-HHMMSS>_<dut-slug>_<id>/
+  <name>.html             one file, plots base64-embedded, print-friendly, no network or external assets
+  <name>.pdf              with --format pdf|both
+  <name>_manifest.json    included run names with the SHA-256 of each run.json, selection, file hashes
+```
+
+Existing folders are never overwritten. The same runs and options give byte-identical HTML, except for the generation time, which appears once, in `<p class="generated" id="generated">`.
+
+PDF output uses [WeasyPrint](https://weasyprint.org/) (on Linux it also needs Pango):
+
+```console
+uv sync --extra pdf
+uv run rfcomp report --dut "Specter sensor" --format both
+```
+
+### Example
+
+`examples/report/build_example_report.py` runs the HaLow, CBRS, Wi-Fi (2.4 GHz and U-NII), LTE and co-location examples under DUT "Specter sensor (example)" into a temporary results root and builds the report. Its output is [docs/img/example_report.html](docs/img/example_report.html) (13 runs: overall FAIL, with 7 FAIL, 14 N/A, 14 MEASURE and 18 RF review items).
+
+```console
+uv run --extra pdf --with pypdfium2 python examples/report/build_example_report.py
+```
+
+![Example report, first page](docs/img/example_report.png)
+
 ## Development
 
 ```console

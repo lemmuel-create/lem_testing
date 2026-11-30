@@ -15,4 +15,13 @@ REGISTRY: dict[str, Callable[..., Result]] = {
     "unii": unii.evaluate,
 }
 
-__all__ = ["REGISTRY", "cbrs", "halow", "lte", "unii", "wifi24"]
+#: limits section whose file's `meta.review` flag drives the "In RF review" banner
+REVIEW_SECTION: dict[str, str] = {
+    "halow": "ism900",
+    "cbrs": "cbrs",
+    "wifi24": "wifi24",
+    "unii": "unii",
+    "lte": "lte",
+}
+
+__all__ = ["REGISTRY", "REVIEW_SECTION", "cbrs", "halow", "lte", "unii", "wifi24"]
