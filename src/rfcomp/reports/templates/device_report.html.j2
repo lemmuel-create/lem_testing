@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="rfcomp {{ version }}">
+<title>{{ title }}</title>
+<style>
+:root {
+  --ink: #26251f; --muted: #55544f; --rule: #d9d6ce; --bg: #ffffff; --panel: #f6f5f1;
+  --pass: #1b8a3a; --fail: #c93434; --info: #55544f; --na: #8a8984; --measure: #b06f00;
+  --other: #7b4bc4;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0 auto; max-width: 1100px; padding: 24px 16px 48px; color: var(--ink);
+  background: var(--bg); font: 10.5pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+h1 { font-size: 22pt; margin: 0 0 4px; }
+h2 { font-size: 15pt; margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+h3 { font-size: 12.5pt; margin: 22px 0 6px; }
+h4 { font-size: 10.5pt; margin: 14px 0 4px; }
+p { margin: 4px 0 8px; }
+code, .mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 8.5pt; word-break: break-all; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9pt; }
+th, td { border-bottom: 1px solid var(--rule); padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: var(--panel); font-weight: 600; }
+th.num, td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.kv th { width: 30%; background: none; font-weight: 600; }
+.wrap { overflow-x: auto; }
+.st, .nowrap { font-weight: 700; white-space: nowrap; }
+.nowrap { font-weight: inherit; }
+.st-pass { color: var(--pass); } .st-fail { color: var(--fail); } .st-info { color: var(--info); }
+.st-na { color: var(--na); } .st-measure { color: var(--measure); } .st-other { color: var(--other); }
+.st-open { color: var(--measure); }
+.cover { border: 2px solid var(--ink); padding: 20px 22px; margin-bottom: 18px; }
+.cover .verdict { font-size: 20pt; font-weight: 800; margin: 12px 0 4px; }
+.cover .subtitle { color: var(--muted); margin: 0 0 12px; }
+.disclaimer { font-weight: 700; border-left: 4px solid var(--fail); padding: 4px 10px; background: var(--panel); }
+.banner { border-left: 4px solid var(--measure); background: #fff6e5; padding: 4px 10px; margin: 6px 0; }
+.generated { color: var(--muted); font-size: 9pt; }
+.muted { color: var(--muted); }
+.run { margin-top: 18px; }
+.run-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.run-head h3 { margin-bottom: 2px; }
+.overall { font-weight: 700; margin: 4px 0 8px; }
+figure { margin: 8px 0 12px; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { color: var(--muted); font-size: 8.5pt; }
+.signoff td { height: 30px; }
+.signoff th { width: 18%; }
+.lines div { border-bottom: 1px solid var(--muted); height: 26px; }
+footer { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8.5pt; }
+nav ol { margin: 4px 0 0 18px; padding: 0; }
+a { color: inherit; }
+@page {
+  size: A4 landscape; margin: 14mm 12mm 16mm;
+  @bottom-left { content: "{{ disclaimer }}"; font: 7pt Helvetica, Arial, sans-serif; color: #55544f; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Helvetica, Arial, sans-serif; color: #55544f; }
+}
+@media print {
+  body { max-width: none; padding: 0; font-size: 9.5pt; }
+  .cover { page-break-after: always; break-after: page; }
+  .section-break, .run + .run { page-break-before: always; break-before: page; }
+  figure, tr { page-break-inside: avoid; break-inside: avoid; }
+  figure img { max-height: 160mm; width: auto; }
+  h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+  .wrap { overflow: visible; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<section class="cover" id="cover">
+  <h1>{{ title }}</h1>
+  <p class="subtitle">FCC pre-compliance device report</p>
+  <table class="kv">
+    <tr><th>Device under test</th><td>{{ dut }}</td></tr>
+    <tr><th>Date range</th><td>{{ date_range }}{% if latest_only %} (latest run per tech, band/channel and class){% endif %}</td></tr>
+    <tr><th>Runs included</th><td>{{ n_runs }}</td></tr>
+    <tr><th>Prepared by</th><td>{{ prepared_by or "—" }}</td></tr>
+    <tr><th>Report built with</th><td>rfcomp {{ version }} (commit {{ commit }})</td></tr>
+    <tr><th>Runs made with</th><td>rfcomp {{ run_versions }}</td></tr>
+    <tr><th>Limits version</th><td>{{ limits_versions }}</td></tr>
+  </table>
+  <p class="verdict st-{{ overall_cls }}">Overall: {{ overall }}</p>
+  <p>{{ totals["FAIL"] }} FAIL · {{ totals["N/A"] }} not evaluated (N/A) · {{ totals["MEASURE"] }} to measure · {{ totals["review"] }} RF review{% if totals["other"] %} · {{ totals["other"] }} other result type{{ "s" if totals["other"] != 1 }}{% endif %}</p>
+  <p class="disclaimer">Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.</p>
+  <p class="generated" id="generated">Generated {{ generated }}</p>
+  <nav>
+    <strong>Contents</strong>
+    <ol>
+      <li><a href="#summary">Summary matrix</a></li>
+      <li><a href="#actions">Action list</a></li>
+      {% if trace_runs %}<li><a href="#runs">Runs</a></li>{% endif %}
+      {% if coloc_runs %}<li><a href="#coloc">Co-location</a></li>{% endif %}
+      <li><a href="#traceability">Traceability</a></li>
+      <li><a href="#signoff">Sign-off</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section id="summary" class="section-break">
+  <h2>Summary matrix</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>#</th><th>Tech</th><th>Band / channel</th><th>Class</th><th>Method / detector</th><th>Verdict</th><th class="num">FAIL</th><th class="num">N/A</th><th class="num">MEASURE</th><th class="num">RF review</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr><td><a href="#{{ r.anchor }}">{{ r.n }}</a></td><td>{{ r.tech }}</td><td>{{ r.band }}</td><td>{{ r.cls }}</td><td>{{ r.method }}</td><td class="st st-{{ r.verdict_cls }}">{{ r.verdict }}</td><td class="num">{{ r.counts["FAIL"] }}</td><td class="num">{{ r.counts["N/A"] }}</td><td class="num">{{ r.counts["MEASURE"] }}</td><td class="num">{{ r.counts["review"] }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section id="actions">
+  <h2>Action list</h2>
+  {% macro action_table(rows, empty) %}
+    {% if rows %}
+    <div class="wrap"><table>
+      <thead><tr><th>Run</th><th>Check</th><th class="num">Value</th><th class="num">Limit</th><th class="num">Margin</th><th>Result</th><th>Cite</th><th>Note</th></tr></thead>
+      <tbody>
+      {% for c in rows %}
+        <tr><td class="nowrap"><a href="#{{ c.anchor }}">{{ c.n }}</a> {{ c.tech }}</td><td>{{ c.label }}</td><td class="num">{{ c.value }}</td><td class="num">{{ c.limit }}</td><td class="num">{{ c.margin }}</td><td class="st st-{{ c.cls }}">{{ c.status }}</td><td>{{ c.cite }}</td><td>{{ c.note }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="muted">{{ empty }}</p>{% endif %}
+  {% endmacro %}
+  <h3 id="actions-fail">Failures (FAIL): {{ actions["FAIL"]|length }}</h3>
+  {{ action_table(actions["FAIL"], "No check failed.") }}
+  <h3 id="actions-na">Not evaluated (N/A): {{ actions["N/A"]|length }}</h3>
+  <p class="muted">The trace did not cover what the check needs, or a required input was not given. Widen the span or supply the input as the note says, and re-run.</p>
+  {{ action_table(actions["N/A"], "Every check was evaluated.") }}
+  <h3 id="actions-measure">To measure (MEASURE): {{ actions["MEASURE"]|length }}</h3>
+  <p class="muted">Not judgeable from the inputs. A lab measurement must confirm the level.</p>
+  {{ action_table(actions["MEASURE"], "Nothing to measure.") }}
+  <h3 id="actions-review">RF review: {{ actions["review"]|length }}</h3>
+  <p class="muted">Checks whose limit is flagged <code>review: true</code> and awaits RF engineer sign-off.</p>
+  {{ action_table(actions["review"], "No check uses a limit in RF review.") }}
+  {% if actions["other"] %}
+  <h3 id="actions-other">Other result types: {{ actions["other"]|length }}</h3>
+  <p class="muted">Result types this rfcomp version does not know, shown by name. Check them by hand.</p>
+  {{ action_table(actions["other"], "") }}
+  {% endif %}
+</section>
+
+{% macro run_section(r) %}
+<section class="run" id="{{ r.anchor }}">
+  <div class="run-head"><h3>{{ r.n }}. {{ r.tech_title }}: {{ r.band }}</h3><span class="st st-{{ r.verdict_cls }}">{{ r.verdict }}</span></div>
+  <p class="mono">{{ r.name }}</p>
+  {% if r.banner %}<p class="banner">{{ r.banner }}</p>{% endif %}
+  <h4>Settings</h4>
+  <table class="kv">
+  {% for k, v in r.settings %}
+    <tr><th>{{ k }}</th><td>{{ v }}</td></tr>
+  {% endfor %}
+  </table>
+  <h4>Checks</h4>
+  <div class="wrap"><table>
+    <thead><tr><th>Check</th><th class="num">Value</th><th class="num">Limit</th><th class="num">Margin</th><th>Result</th><th>Cite</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for c in r.checks %}
+      <tr><td>{{ c.label }}</td><td class="num">{{ c.value }}</td><td class="num">{{ c.limit }}</td><td class="num">{{ c.margin }}</td><td class="st st-{{ c.cls }}">{{ c.status }}</td><td>{{ c.cite }}</td><td>{{ c.note }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="overall">{{ r.overall }}</p>
+  {% for t in r.tables %}
+  <h4>{{ t.heading }}</h4>
+  {% if t.missing %}<p class="muted">{{ t.missing }} is missing from the run folder.</p>{% else %}
+  <div class="wrap"><table>
+    <thead><tr>{% for c in t.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in t.rows %}<tr>{% for x in row %}<td>{{ x }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% endfor %}
+  <h4>Plot</h4>
+  {% if r.plot %}
+  <figure><img src="{{ r.plot }}" alt="Plot for run {{ r.name }}"><figcaption>{{ r.name }}_plot.png</figcaption></figure>
+  {% else %}<p class="muted">No plot in the run folder (run made with --no-plot).</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% if trace_runs %}
+<section id="runs" class="section-break">
+  <h2>Runs</h2>
+  {% for r in trace_runs %}{{ run_section(r) }}{% endfor %}
+</section>
+{% endif %}
+
+{% if coloc_runs %}
+<section id="coloc" class="section-break">
+  <h2>Co-location</h2>
+  {% for r in coloc_runs %}{{ run_section(r) }}{% endfor %}
+</section>
+{% endif %}
+
+<section id="traceability" class="section-break">
+  <h2>Traceability</h2>
+  {% for r in runs %}
+  <h4>{{ r.n }}. {{ r.tech }}: {{ r.band }}</h4>
+  <table class="kv">
+    <tr><th>Run name</th><td class="mono">{{ r.run["run_name"] }}</td></tr>
+    <tr><th>Run ID</th><td class="mono">{{ r.run["run_id"] }}</td></tr>
+    <tr><th>Timestamp (local)</th><td>{{ r.run["timestamp_local"] }}</td></tr>
+    <tr><th>Timestamp (UTC)</th><td>{{ r.run["timestamp_utc"] }}</td></tr>
+    <tr><th>Operator</th><td>{{ r.run["operator"] }}</td></tr>
+    {% for role, f, h in r.inputs %}
+    <tr><th>{{ role }}</th><td><span class="mono">{{ f }}</span><br>SHA-256 <span class="mono">{{ h }}</span></td></tr>
+    {% endfor %}
+    <tr><th>rfcomp version</th><td>{{ r.run["rfcomp_version"] }}</td></tr>
+    <tr><th>Git commit</th><td class="mono">{{ r.run["git_commit"] }}</td></tr>
+    <tr><th>Limits version</th><td>{{ r.run["limits_version"] }}</td></tr>
+    <tr><th>Results folder</th><td class="mono">{{ r.run["results_folder"] }}</td></tr>
+    <tr><th>{{ r.json_name }}</th><td>SHA-256 <span class="mono">{{ r.json_sha256 }}</span></td></tr>
+  </table>
+  {% endfor %}
+</section>
+
+<section id="signoff">
+  <h2>Sign-off</h2>
+  <table class="signoff">
+    <tr><th>Reviewed by</th><td></td></tr>
+    <tr><th>Date</th><td></td></tr>
+    <tr><th>Signature</th><td></td></tr>
+  </table>
+  <h4>Notes</h4>
+  <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
+</section>
+
+<footer>
+  <p>{{ disclaimer }}</p>
+  <p>{{ title }} · {{ dut }} · rfcomp {{ version }} ({{ commit }})</p>
+</footer>
+</body>
+</html>

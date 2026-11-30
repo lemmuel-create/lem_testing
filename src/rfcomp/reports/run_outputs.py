@@ -99,6 +99,7 @@ LOG_COLUMNS = [
     "results_folder",
 ]
 LOG_NAME = "runs_log.csv"
+REPORTS_DIR = "reports"  # `rfcomp report` output, next to the run folders
 
 
 @dataclass(frozen=True)
@@ -261,6 +262,8 @@ def rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
     for d in sorted(root.iterdir()):
         if not d.is_dir() or d.name.startswith("."):
             continue
+        if d.name == REPORTS_DIR and not (d / f"{d.name}_run.json").is_file():
+            continue  # device reports (`rfcomp report`), not a run
         rj = d / f"{d.name}_run.json"
         if not rj.is_file():
             skipped.append(f"{d.name}: no {rj.name}")

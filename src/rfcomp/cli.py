@@ -22,7 +22,7 @@ from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
 from rfcomp.reports.console import as_json, table
 from rfcomp.reports.run_outputs import RunMeta, git_commit, sha256_file
-from rfcomp.techs import cbrs, halow, lte, unii, wifi24
+from rfcomp.techs import REVIEW_SECTION, cbrs, halow, lte, unii, wifi24
 
 app = typer.Typer(help="RF compliance analysis toolkit.", no_args_is_help=True)
 log_app = typer.Typer(help="Runs log (runs_log.csv) in the results root.", no_args_is_help=True)
@@ -50,14 +50,6 @@ class DeviceClass(StrEnum):
 
 CBRS_CLASSES = (DeviceClass.eud, DeviceClass.catA, DeviceClass.catB)
 UNII_CLASSES = (DeviceClass.client, DeviceClass.apIndoor, DeviceClass.apOutdoor)
-# limits section whose file's meta.review flag drives the "In RF review" banner
-TECH_SECTION = {
-    Tech.halow: "ism900",
-    Tech.cbrs: "cbrs",
-    Tech.wifi24: "wifi24",
-    Tech.unii: "unii",
-    Tech.lte: "lte",
-}
 # technology-specific options: anything else given with a tech is an error
 TECH_OPTIONS = {
     Tech.halow: ("--ndb", "--method"),
@@ -739,7 +731,7 @@ def analyze(
             f"antenna {antenna_gain:g} dBi"
         )
         header = [f"rfcomp {__version__} · {tech.value} · {trace.name}"]
-        meta_l = load_limits().section_meta(TECH_SECTION[tech])
+        meta_l = load_limits().section_meta(REVIEW_SECTION[tech])
         if meta_l.review:
             header.append(
                 f"In RF review: {meta_l.title} limits await RF engineer sign-off "
@@ -804,6 +796,98 @@ def analyze(
         typer.echo(table(result, header))
         typer.echo(f"\nResults: {run_dir}")
     raise typer.Exit(0 if result.passed else 1)
+
+
+class ReportFormat(StrEnum):
+    html = "html"
+    pdf = "pdf"
+    both = "both"
+
+
+def _parse_date(name: str, value: str | None) -> dt.date | None:
+    if value is None:
+        return None
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        _fail(f"{name} must be YYYY-MM-DD, got {value!r}.")
+
+
+@app.command()
+def report(
+    dut: Annotated[
+        str, typer.Option(help="Device under test: the --dut name its runs were made with.")
+    ],
+    since: Annotated[
+        str | None, typer.Option(help="First run date to include, YYYY-MM-DD (local date).")
+    ] = None,
+    until: Annotated[
+        str | None, typer.Option(help="Last run date to include, YYYY-MM-DD (local date).")
+    ] = None,
+    run: Annotated[
+        list[str] | None,
+        typer.Option(help="Include only this run (folder name); repeat for several."),
+    ] = None,
+    latest_only: Annotated[
+        bool,
+        typer.Option(
+            "--latest-only", help="Keep only the newest run per tech, band/channel and class."
+        ),
+    ] = False,
+    fmt: Annotated[
+        ReportFormat,
+        typer.Option("--format", help="html, pdf (needs the 'pdf' extra) or both."),
+    ] = ReportFormat.html,
+    out: Annotated[Path | None, typer.Option(help=OUT_HELP)] = None,
+    title: Annotated[str | None, typer.Option(help="Report title.")] = None,
+    prepared_by: Annotated[
+        str | None,
+        typer.Option(help="Name on the cover (default $RFCOMP_OPERATOR, else the OS user)."),
+    ] = None,
+) -> None:
+    """One self-contained report for a device from runs already in the results root.
+
+    Writes <out>/reports/<YYYYMMDD-HHMMSS>_<dut>_<id>/ with the HTML (plots embedded), the PDF if
+    asked, and a manifest of the included runs. Exit code 0 = no FAIL, 1 = a check FAILs,
+    2 = bad input.
+    """
+    from rfcomp.reports import device_report as dr
+
+    sel = dr.Selection(
+        dut=dut,
+        since=_parse_date("--since", since),
+        until=_parse_date("--until", until),
+        runs=tuple(run or ()),
+        latest_only=latest_only,
+    )
+    if fmt != ReportFormat.html and not dr.pdf_available():
+        _fail(dr.PDF_MISSING)
+    root = Path(out if out is not None else ro.DEFAULT_ROOT).expanduser()
+    if not root.is_dir():
+        _fail(f"results root {root} does not exist.")
+    now = ro.now_local()
+    try:
+        entries = dr.select_runs(root, sel)
+        rep = dr.build(
+            entries,
+            sel,
+            title=title or f"Pre-compliance report: {dut}",
+            prepared_by=prepared_by if prepared_by is not None else ro.default_operator(),
+            generated=now,
+        )
+    except dr.ReportError as e:
+        _fail(str(e))
+    folder, name = dr.write_report(root, rep, sel, fmt_=fmt.value, now=now)
+    c = rep.counts
+    typer.echo(f"rfcomp {__version__} · report · {dut}: {len(entries)} runs")
+    typer.echo(
+        f"Overall: {rep.verdict} ({c['FAIL']} FAIL, {c['N/A']} N/A, {c['MEASURE']} MEASURE, "
+        f"{c['review']} RF review)"
+    )
+    for f in sorted(folder.iterdir()):
+        typer.echo(f"  {f.name}")
+    typer.echo(f"\nReport: {folder}")
+    raise typer.Exit(1 if rep.any_fail else 0)
 
 
 @log_app.command("rebuild")
