@@ -13,13 +13,12 @@ cases in tests/golden/cbrs/. Intentional differences from the page (docs/MIGRATI
 
 from __future__ import annotations
 
-import math
 from typing import Literal
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from rfcomp.core.measure import channel_power, n_db_bandwidth, obw
+from rfcomp.core.measure import WindowPower, channel_power, n_db_bandwidth, obw
 from rfcomp.core.result import Check, Result
 from rfcomp.core.trace import Trace
 from rfcomp.limits import Limits, load
@@ -52,31 +51,6 @@ class CbrsConfig(BaseModel):
         lo = self.low_mhz if self.low_mhz is not None else self.center_mhz - self.bw_mhz / 2  # type: ignore[operator]
         hi = lo + self.bw_mhz if self.low_mhz is not None else self.center_mhz + self.bw_mhz / 2  # type: ignore[operator]
         return lo, hi
-
-
-# --- window power (legacy windowPower, exact operation order) ------------------------------------
-class _Windows:
-    """Power in a window centred on each trace point, from running prefix sums (legacy page)."""
-
-    def __init__(self, f: np.ndarray, a: np.ndarray, rbw_hz: float) -> None:
-        self.n = len(f)
-        self.df = (float(f[-1]) - float(f[0])) / (self.n - 1) * 1e6
-        terms = np.power(10.0, a / 10) / rbw_hz * self.df
-        self.pre = np.concatenate(([0.0], np.cumsum(terms)))
-
-    def half(self, w_hz: float) -> int:
-        x = w_hz / self.df / 2
-        return max(0, math.floor(x + 0.5))  # JS Math.round
-
-    def level(self, idx: np.ndarray, w_hz: float) -> tuple[np.ndarray, np.ndarray]:
-        """(dBm in the window, window fully inside the trace) for each index; partial windows are
-        scaled to w_hz like the legacy page."""
-        h = self.half(w_hz)
-        lo = np.maximum(0, idx - h)
-        hi = np.minimum(self.n, idx + h + 1)
-        with np.errstate(divide="ignore"):
-            lvl = 10 * np.log10((self.pre[hi] - self.pre[lo]) * (w_hz / ((hi - lo) * self.df)))
-        return lvl, (idx - h >= 0) & (idx + h + 1 <= self.n)
 
 
 # --- mask ---------------------------------------------------------------------------------------
@@ -176,7 +150,7 @@ def evaluate(trace: Trace, cfg: CbrsConfig, limits: Limits | None = None) -> Res
         )
     )
 
-    win = _Windows(f, a, rbw)
+    win = WindowPower(f, a, rbw)
     stride = np.arange(0, win.n, LEGACY_E10_STRIDE)
     e10_lv, _ = win.level(stride, meas.eirpWindowMHz * 1e6)
     e1_lv, _ = win.level(stride, meas.psdWindowMHz * 1e6)

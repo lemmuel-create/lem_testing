@@ -140,6 +140,36 @@ def channel_power(
     return mw_to_dbm(s / rbw_hz)
 
 
+class WindowPower:
+    """Power in a window centred on each trace point, from running prefix sums.
+
+    Port of the legacy `windowPower` helper (cbrs-mask, lte-mask), same operation order. The trace
+    is dBm per `rbw_hz`; each point stands for `df` Hz of spectrum (uniform grid assumed).
+    """
+
+    def __init__(self, f: ArrayLike, a: ArrayLike, rbw_hz: float) -> None:
+        f, a = _arr(f), _arr(a)
+        self.n = len(f)
+        self.df = (float(f[-1]) - float(f[0])) / (self.n - 1) * 1e6
+        terms = np.power(10.0, a / 10) / rbw_hz * self.df
+        self.pre = np.concatenate(([0.0], np.cumsum(terms)))
+
+    def half(self, w_hz: float) -> int:
+        """Half-width in points (JS Math.round)."""
+        x = w_hz / self.df / 2
+        return max(0, math.floor(x + 0.5))
+
+    def level(self, idx: np.ndarray, w_hz: float) -> tuple[np.ndarray, np.ndarray]:
+        """(dBm in the window, window fully inside the trace) for each index; partial windows are
+        scaled to w_hz like the legacy pages."""
+        h = self.half(w_hz)
+        lo = np.maximum(0, idx - h)
+        hi = np.minimum(self.n, idx + h + 1)
+        with np.errstate(divide="ignore"):
+            lvl = 10 * np.log10((self.pre[hi] - self.pre[lo]) * (w_hz / ((hi - lo) * self.df)))
+        return lvl, (idx - h >= 0) & (idx + h + 1 <= self.n)
+
+
 def band_edge(f: ArrayLike, a: ArrayLike, lo: float, hi: float) -> BandEdge:
     """Max level outside [lo, hi] MHz as dB below the peak; None where the trace doesn't extend."""
     f, a = _arr(f), _arr(a)
