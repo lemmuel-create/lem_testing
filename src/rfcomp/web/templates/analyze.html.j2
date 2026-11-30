@@ -1,0 +1,30 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import field, run_fields %}
+{% block title %}Analyze{% endblock %}
+{% block main %}
+<h1>Analyze a trace</h1>
+<form method="get" action="/analyze" class="techpick">
+  <label for="tech-pick">Technology (--tech)</label>
+  <select id="tech-pick" name="tech" data-autosubmit>
+    <option value="">— choose —</option>
+    {% for t in techs %}<option value="{{ t }}"{% if t == tech %} selected{% endif %}>{{ t }}: {{ tech_title[t] }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit">Show options</button></noscript>
+</form>
+{% if error %}<div class="error" role="alert"><strong>Error:</strong> {{ error }}</div>{% endif %}
+{% if tech %}
+{% if banner_review %}<div class="review">{{ banner_review }}</div>{% endif %}
+<form method="post" action="/analyze" enctype="multipart/form-data" class="runform">
+  <input type="hidden" name="tech" value="{{ tech }}">
+  <fieldset>
+    <legend>{{ tech_title[tech] }}: <code>rfcomp analyze --tech {{ tech }}</code> options</legend>
+    <p class="help">Fields marked * are required. Files: {{ max_upload }} at most in all; text exports (.csv, .txt, .tsv, .dat) as the CLI reads them.</p>
+    {% for ff in fields %}{{ field(ff, values) }}{% endfor %}
+  </fieldset>
+  {{ run_fields(values, duts) }}
+  <p><button type="submit">Run analysis</button> <span class="muted">The run is written to the results root and opens when done.</span></p>
+</form>
+{% else %}
+<p class="muted">Choose a technology to see its options.</p>
+{% endif %}
+{% endblock %}

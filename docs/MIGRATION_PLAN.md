@@ -15,7 +15,7 @@ Goal: the RF team can upload an analyzer trace (or batch of traces), pick techno
 | 4 | `cbrs` module (from `cbrs-mask`) | Same |
 | 5 | `coloc/` from `shared/coloc.js`: `im` (intermod/desense incl. GNSS protection), `mpe` (simultaneous-TX sum-of-ratios), `plan` (pairing matrix) | Matches the three legacy coloc tools |
 | 6 | `cli.py` + `reports/`: per-run outputs, and `rfcomp report` device reports (HTML; PDF with the `pdf` extra) | `rfcomp analyze` / `coloc` write a run folder for each tech; `rfcomp report` builds one document per DUT from those runs |
-| 7 | FastAPI + dashboard: upload, run, results table, Plotly trace with limit overlays, history, report download | RF engineer completes a run end-to-end |
+| 7 | `rfcomp serve`: FastAPI + Jinja2 dashboard over the shared results root (analyze, co-location, run page with checks table and plot, history, device reports), on the service layer `rfcomp.api` shared with the CLI | Every example run gives the same run.json and checks CSV through the web as through the CLI |
 | 8 | Docker deploy on office host; README for the team | Team URL live |
 
 ## Legacy → module map

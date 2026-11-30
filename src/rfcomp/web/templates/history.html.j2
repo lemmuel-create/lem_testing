@@ -1,0 +1,28 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import runs_table %}
+{% block title %}History{% endblock %}
+{% block main %}
+<h1>History</h1>
+{% if rebuilt %}<div class="ok">{{ rebuilt }}</div>{% endif %}
+{% if error %}<div class="error" role="alert"><strong>Error:</strong> {{ error }}</div>{% endif %}
+<form method="get" action="/history" class="filters">
+  <label>DUT <select name="dut"><option value="">all</option>{% for d in duts %}<option value="{{ d }}"{% if d == f.dut %} selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+  <label>Tech <select name="tech"><option value="">all</option>{% for t in techs + ['coloc-im', 'coloc-mpe', 'coloc-plan'] %}<option value="{{ t }}"{% if t == f.tech %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Verdict <select name="verdict"><option value="">all</option>{% for x in verdicts %}<option value="{{ x }}"{% if x == f.verdict %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>From <input type="date" name="since" value="{{ f.since.isoformat() if f.since else '' }}"></label>
+  <label>To <input type="date" name="until" value="{{ f.until.isoformat() if f.until else '' }}"></label>
+  <button type="submit">Filter</button> <a href="/history">Clear</a>
+</form>
+<p class="muted">{{ n }} of {{ n_all }} run{{ '' if n_all == 1 else 's' }}, newest first.{% if f.dut %} <a href="/reports?dut={{ f.dut | q }}">Report for {{ f.dut }} →</a>{% endif %}</p>
+{{ runs_table(rows) }}
+{% if pages > 1 %}
+<nav class="pager">
+  {% if f.page > 1 %}<a href="/history?{{ f.query(page=f.page - 1) }}">← Newer</a>{% endif %}
+  <span>Page {{ f.page }} of {{ pages }}</span>
+  {% if f.page < pages %}<a href="/history?{{ f.query(page=f.page + 1) }}">Older →</a>{% endif %}
+</nav>
+{% endif %}
+<form method="post" action="/history/rebuild" class="inline">
+  <button type="submit">Rebuild log</button> <span class="muted">Same as <code>rfcomp log rebuild</code>: rebuilds runs_log.csv from the run folders.</span>
+</form>
+{% endblock %}

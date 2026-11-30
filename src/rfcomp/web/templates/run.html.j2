@@ -1,0 +1,50 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import verdict %}
+{% block title %}{{ v.name }}{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="/history">History</a> / {{ v.name }}</p>
+<h1>{{ v.tech }} · {{ v.run.dut or 'no DUT' }} {{ verdict(v.verdict) }}</h1>
+{% if v.banner %}<div class="review">{{ v.banner }}</div>{% endif %}
+<p class="overall {{ 'fail' if v.verdict == 'FAIL' else 'pass' if v.verdict == 'PASS' else 'other' }}">{{ v.overall }}</p>
+{% if v.gnss_hits %}<p class="warn">GNSS desense risk: {{ v.gnss_hits | length }} product{{ '' if v.gnss_hits | length == 1 else 's' }} on GNSS L1 ({{ v.gnss_hits | join('; ') }}). Check GNSS sensitivity with these radios on.</p>{% endif %}
+<div class="two">
+<section>
+<h2>Settings</h2>
+<table class="kv">
+  {% for k, val in v.settings %}<tr><th>{{ k }}</th><td>{{ val }}</td></tr>{% endfor %}
+  {% for role, f, sha in v.inputs %}<tr><th>{{ role }} SHA-256</th><td class="mono small">{{ sha }}</td></tr>{% endfor %}
+  <tr><th>rfcomp</th><td>{{ v.run.rfcomp_version }} ({{ v.run.git_commit }}) · limits {{ v.run.limits_version }}</td></tr>
+</table>
+</section>
+<section>
+<h2>Files</h2>
+<ul class="files">
+  {% for f in v.files %}<li><a href="/runs/{{ v.name | q }}/files/{{ f }}?download">{{ f }}</a></li>{% endfor %}
+</ul>
+</section>
+</div>
+<h2>Checks</h2>
+<div class="scroll">
+<table class="grid checks">
+  <thead><tr><th>Check</th><th class="num">Value</th><th class="num">Limit</th><th class="num">Margin</th><th>Result</th><th>Cite</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for c in v.checks %}
+    <tr class="{{ c.cls }}"><td>{{ c.label }}</td><td class="num">{{ c.value }}</td><td class="num">{{ c.limit }}</td><td class="num">{{ c.margin }}</td><td>{{ verdict(c.status) }}</td><td class="small">{{ c.cite }}</td><td class="small">{{ c.note }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if v.plot %}
+<h2>Plot</h2>
+<p><a href="/runs/{{ v.name | q }}/files/{{ v.plot }}"><img class="plot" src="/runs/{{ v.name | q }}/files/{{ v.plot }}" alt="Plot of run {{ v.name }}"></a></p>
+{% endif %}
+{% for t in v.tables %}
+<h2>{{ t.heading }}</h2>
+{% if t.missing %}<p class="muted">{{ t.missing }} is missing.</p>{% else %}
+<div class="scroll"><table class="grid small">
+  <thead><tr>{% for c in t.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in t.rows %}<tr>{% for x in row %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endfor %}
+{% endblock %}

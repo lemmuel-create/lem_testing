@@ -695,6 +695,67 @@ uv run --extra pdf --with pypdfium2 python examples/report/build_example_report.
 
 ![Example report, first page](docs/img/example_report.png)
 
+## Dashboard
+
+`rfcomp serve` runs a web dashboard over the results root, for the RF team on the office network. It does what the CLI does (`analyze`, `coloc im|mpe|plan`, `report`, `log rebuild`) through the same code, so a run gives the same results, files and runs-log row from either.
+
+> **Office network only.** The dashboard has no login. Bind it to the LAN, never to the internet: no port forwarding, no public host, no tunnel.
+
+### Start
+
+```console
+uv run rfcomp serve --host 0.0.0.0 --port 8000 [--out DIR] [--max-upload-mb 50]
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--host` | Address to bind. `0.0.0.0` serves the office LAN; `127.0.0.1` this machine only. | `127.0.0.1` |
+| `--port` | Port. | `8000` |
+| `--out` | Results root. | `$RFCOMP_RESULTS`, else `~/rfcomp-results` of the user running the server |
+| `--max-upload-mb` | Largest upload accepted: each file, and all files of one form together. Larger uploads get HTTP 413. | `50` |
+
+Then open `http://<host-name>:8000/`. It needs no internet access: plain CSS and a few lines of JavaScript are served from the package, with no CDN or external fonts. `GET /healthz` returns JSON with the version, commit, limits version, results root and whether the root is writable.
+
+### Pages
+
+Every page carries the banner "Pre-compliance reference, not legal advice. Office network only."
+
+- **Home:** the latest runs, a count by verdict, and links to the other pages.
+- **Analyze:** pick a technology and the form shows that tech's `rfcomp analyze` options, with the CLI's flag names and help. The form is built from the same input models as the CLI, so the two can't drift. Required options (`--class`, `--bw`, `--band`, `--channel` and so on) are required in the form too and never defaulted. Upload the trace, plus the peak/average trace, GNSS trace and `--offset-from` VNA sweep where the tech takes them. Fill in DUT (suggested from the runs log) and operator (remembered by the browser). The run opens when it's done.
+- **Run:** the Overall line, the settings, the checks table (value, limit, margin, result, cite, note, rounded as the console rounds them, with the same N/A notes), the plot, the co-location tables, and a download link for every file in the run folder.
+- **Co-location:** upload a radio list (YAML or CSV) or pick one from an earlier co-location run, then run `im`, `mpe` or `plan` with their options.
+- **History:** the runs log, newest first, filterable by DUT, tech, verdict and date range, 50 to a page. **Rebuild log** is `rfcomp log rebuild`.
+- **Reports:** build a device report with the `rfcomp report` options (DUT, dates, runs, latest only, title, prepared by). The report shows inline, with download links for the HTML, the manifest, and the PDF when the server has the `pdf` extra (otherwise the PDF option isn't offered). Past reports are listed.
+
+Bad input gets the CLI's error message on the form with HTTP 400. That covers a missing required option, an unparseable trace, a missing RBW, a bad radio list, and a file type the CLI doesn't read (traces: `.csv .txt .tsv .dat`; VNA sweeps: `.csv .txt`; radio lists: `.yaml .yml .csv .txt`).
+
+| Analyze | Run |
+|---|---|
+| ![Analyze page](docs/img/dashboard_analyze.png) | ![Run page](docs/img/dashboard_run.png) |
+
+| History | Reports |
+|---|---|
+| ![History page](docs/img/dashboard_history.png) | ![Reports page](docs/img/dashboard_reports.png) |
+
+### Sharing a results root with the CLI
+
+The CLI and the dashboard use the same folder layout, file names, `runs_log.csv` and report manifests, so one root serves both. Run `rfcomp analyze ... --out DIR` on the same host, or set `RFCOMP_RESULTS` for the server and pass the same folder to the CLI with `--out`. A CLI run shows up in the dashboard on the next page load, and dashboard runs are in `rfcomp log rebuild` and `rfcomp report`.
+
+- **Uploads:** each run keeps its uploaded files in `<run>/inputs/`, under a sanitised name (letters, digits, `.`, `_`, `-`). `run.json` records them as `inputs/<name>`, with the SHA-256 of the uploaded bytes. Upload folders in flight are hidden (`.tmp-upload-*`) and removed after the run.
+- **Concurrency:** two runs started at the same moment get distinct run folders. The runs-log rebuild holds an exclusive lock on the root folder (`flock`), so CLI processes and dashboard requests never interleave their writes.
+- **Responsiveness:** each analysis runs in a worker thread, so one slow trace doesn't block other pages. The plot is drawn as the CLI draws it (matplotlib, Agg backend).
+- **URLs:** run, report and file names in URLs must name an existing folder or file in the root. `..`, absolute paths, hidden files and symlinks get 404.
+
+### Demo root
+
+`examples/dashboard/seed_example_root.py` fills a temporary root with the 13 example runs (the same ones as the [example report](#example)) and one report. Add `--serve` to open the dashboard on it:
+
+```console
+uv run python examples/dashboard/seed_example_root.py --serve --port 8765
+```
+
+The screenshots above come from `node scripts/dashboard_screenshots.js http://127.0.0.1:8765` (Playwright, headless) against that demo root.
+
 ## Development
 
 ```console

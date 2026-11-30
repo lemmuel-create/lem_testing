@@ -1,0 +1,22 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import runs_table, verdict %}
+{% block title %}Home{% endblock %}
+{% block main %}
+<h1>rfcomp dashboard</h1>
+<p class="lead">FCC pre-compliance analysis for HaLow, Wi-Fi, LTE, CBRS and co-location. Runs made here and with the <code>rfcomp</code> CLI share one results root.</p>
+<section class="cards">
+  <a class="card" href="/analyze"><h2>Analyze a trace</h2><p>Upload an analyzer trace and pick the technology.</p></a>
+  <a class="card" href="/coloc"><h2>Co-location</h2><p>Intermod, RF exposure and the test plan from a radio list.</p></a>
+  <a class="card" href="/history"><h2>History</h2><p>{{ n_runs }} run{{ '' if n_runs == 1 else 's' }} in the runs log.</p></a>
+  <a class="card" href="/reports"><h2>Reports</h2><p>{{ n_reports }} device report{{ '' if n_reports == 1 else 's' }}.</p></a>
+</section>
+<h2>Runs by verdict</h2>
+{% if counts %}
+<p class="counts">{% for v, n in counts.items() %}<a href="/history?verdict={{ v | q }}">{{ verdict(v) }} {{ n }}</a> {% endfor %}</p>
+{% else %}
+<p class="muted">No runs yet.</p>
+{% endif %}
+<h2>Latest runs</h2>
+{{ runs_table(latest) }}
+{% if n_runs > latest | length %}<p><a href="/history">All {{ n_runs }} runs →</a></p>{% endif %}
+{% endblock %}

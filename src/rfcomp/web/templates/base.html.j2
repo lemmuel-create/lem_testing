@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}rfcomp{% endblock %} · rfcomp dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="banner" role="note">{{ banner }}</div>
+<header class="top">
+  <a class="brand" href="/">rfcomp <span>{{ version }}</span></a>
+  <nav>
+    {% for href, label in [("/", "Home"), ("/analyze", "Analyze"), ("/coloc", "Co-location"), ("/history", "History"), ("/reports", "Reports")] %}
+    <a href="{{ href }}"{% if request_path == href or (href != "/" and request_path.startswith(href)) %} class="here"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p>{{ disclaimer }}</p>
+  <p class="muted">Results root: <code>{{ root }}</code> · <a href="/healthz">healthz</a></p>
+</footer>
+</body>
+</html>

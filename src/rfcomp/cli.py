@@ -226,6 +226,50 @@ def log_rebuild(out: Annotated[Path | None, typer.Option(help=OUT_HELP)] = None)
     typer.echo(f"Rebuilt {path}: {n} run{'s' if n != 1 else ''}")
 
 
+@app.command()
+def serve(
+    host: Annotated[
+        str,
+        typer.Option(
+            help="Address to bind. 127.0.0.1 = this machine only; 0.0.0.0 = the office LAN. "
+            "Never expose the dashboard to the internet (no login)."
+        ),
+    ] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8000,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            help="Results root shared with the CLI (default $RFCOMP_RESULTS, else "
+            f"{ro.DEFAULT_ROOT})."
+        ),
+    ] = None,
+    max_upload_mb: Annotated[
+        float,
+        typer.Option(
+            "--max-upload-mb",
+            min=0.001,
+            help="Largest upload accepted (each file, and one form's files together), MB.",
+        ),
+    ] = 50.0,
+) -> None:
+    """Run the dashboard (office network only, no login)."""
+    try:
+        import uvicorn
+
+        from rfcomp.web import create_app
+    except ImportError as e:  # pragma: no cover - dependencies are installed with rfcomp
+        _fail(f"the dashboard needs fastapi and uvicorn ({e}).")
+    from rfcomp.web.settings import WebSettings
+
+    try:
+        settings = WebSettings.from_env(out=out, max_upload_mb=max_upload_mb)
+    except OSError as e:
+        _fail(f"cannot create results root: {e}")
+    typer.echo(f"rfcomp {__version__} dashboard: results root {settings.root}")
+    typer.echo(f"Listening on http://{host}:{port}/ (office network only; never the internet)")
+    uvicorn.run(create_app(settings), host=host, port=port, log_level="info")
+
+
 # ------------------------------------------------------------------------------------- coloc
 coloc_app = typer.Typer(
     help="Co-location (several radios in one product): intermod, RF exposure, test plan. "
