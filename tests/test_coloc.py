@@ -135,17 +135,22 @@ def test_licensed_only_product_is_info_mixed_product_is_judged() -> None:
     (c,) = checks(run.result, "im_restricted_licensed")
     assert status(c) == "INFO" and "§15.205 applies to Part 15" in (c.note or "")
     assert run.result.passed
-    # HaLow + B13: f(HaLow) − f(B13) = 127.5–138.5 MHz, in 123–138 → judged, FAIL
+    # HaLow + B13: f(HaLow) − f(B13) = 127.5–138.5 MHz, in 123–138 → MEASURE (not a FAIL)
     run = im.evaluate([R("halow", 915, 1), R("lteB13", 782, 10)], im.ImConfig(2))
     c = next(
         x
         for x in checks(run.result, "im_restricted")
         if x.detail["label"].startswith("f(Wi-Fi HaLow) −")
     )
-    assert c.passed is False and c.margin == pytest.approx(-10.5)
+    assert status(c) == "MEASURE" and c.passed is None and c.value == pytest.approx(-10.5)
+    assert (c.note or "").startswith(
+        "Verify ≤ §15.209 level (radiated, 3 m) in 123–138 MHz (43.5 dBµV/m quasi-peak (150 µV/m))."
+    )
+    assert "54 dBµV/m" not in (c.note or "")  # the page's action quotes the >960 MHz level
+    assert run.result.passed
 
 
-def test_restricted_boundary_touching_fails_one_khz_clear_passes() -> None:
+def test_restricted_boundary_touching_measures_one_khz_clear_passes() -> None:
     # f(HaLow) + f(Wi-Fi) high edge = 912 + 2420 = 3332 = lower edge of restricted 3332–3339
     def product(halow_fc: float):  # type: ignore[no-untyped-def]
         run = im.evaluate([R("halow", halow_fc, 1), R("wifi24", 2410, 20)], im.ImConfig(2))
@@ -156,7 +161,7 @@ def test_restricted_boundary_touching_fails_one_khz_clear_passes() -> None:
         )
 
     touch, clear = product(911.5), product(911.499)
-    assert touch.passed is False and touch.margin == 0.0
+    assert status(touch) == "MEASURE" and touch.value == 0.0
     assert clear.passed is True and clear.margin == pytest.approx(0.001, abs=1e-9)
 
 
@@ -325,3 +330,53 @@ def test_plan_missing_duty_makes_exposure_na() -> None:
     (s,) = checks(run.result, "exposure_sum")
     assert status(s) == "N/A"
     assert any(r.test == "RF exposure: not evaluated" for r in run.plan.rows)
+
+
+# --------------------------------------------------------------------------------- MEASURE
+@pytest.mark.parametrize(
+    "band, text",
+    [
+        ((37.5, 38.25), "40.0 dBµV/m quasi-peak (100 µV/m)"),  # 20·log10(100)
+        ((123, 138), "43.5 dBµV/m quasi-peak (150 µV/m)"),  # 20·log10(150) = 43.52
+        ((608, 614), "46.0 dBµV/m quasi-peak (200 µV/m)"),  # 20·log10(200) = 46.02
+        ((960, 1240), "54 dBµV/m (quasi-peak to 1 GHz, average above; 74 dBµV/m peak)"),
+        ((1435, 1626.5), "54 dBµV/m average, 74 dBµV/m peak"),
+    ],
+)
+def test_level_15209(band: tuple[float, float], text: str) -> None:
+    assert im.level_15209(*band) == text
+
+
+def test_im_measure_is_pass_only_channel_fails() -> None:
+    from rfcomp.reports.console import overall
+
+    radios = [R("halow", 915, 1), R("lteB13", 782, 10)]
+    run = im.evaluate(radios, im.ImConfig(10))
+    n = sum(1 for c in run.result.checks if c.measure)
+    assert n > 0 and run.result.verdict == "PASS"
+    assert overall(run.result) == f"Overall: PASS ({n} products to measure)"
+    bad = im.evaluate([R("halow", 901, 1), radios[1]], im.ImConfig(10))
+    assert bad.result.verdict == "FAIL"
+    assert {c.detail["key"] for c in bad.result.checks if c.passed is False} == {"channel"}
+
+
+def test_gnss_l1_hits() -> None:
+    run = im.evaluate([R("lteB13", 782, 10), R("gnss")], im.ImConfig(2))
+    assert [p.label for p in im.gnss_l1_hits(run.products)] == ["2·f(LTE B13 (Upper 700 C))"]
+
+
+def test_plan_has_a_row_per_measure_product() -> None:
+    radios = [module("halow", 915, 1), module("lteB13", 782, 10, deviceClass="mobile")]
+    run = plan.evaluate(radios, CFG)
+    measured = [
+        c.detail["label"] for c in im.evaluate(radios, im.ImConfig(10)).result.checks if c.measure
+    ]
+    rows = [r for r in run.plan.rows if r.freq_mhz]
+    assert [r.test.removeprefix("Radiated spurious, restricted band: ") for r in rows] == measured
+    r = next(r for r in rows if r.test.endswith("f(Wi-Fi HaLow) − f(LTE B13 (Upper 700 C))"))
+    assert r.freq_mhz == "127.5–138.5"
+    assert (
+        r.radios_on == "Wi-Fi HaLow on 915 MHz (1 MHz), LTE B13 (Upper 700 C) on 782 MHz (10 MHz)"
+    )
+    assert r.limit == "≤ 43.5 dBµV/m quasi-peak (150 µV/m) at 3 m"
+    assert r.rule == "§15.205 / §15.209; ANSI C63.10; KDB 996369"

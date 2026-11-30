@@ -89,6 +89,21 @@ functions:
     erp20HighMw: 3060
     xConst: 60
     refDistanceCm: 20
+  fieldStrength15209:
+    cite: §15.209(a); §15.35(a)–(b); §15.205(b)
+    note: >-
+      §15.209(a) radiated limits at 3 m below 960 MHz, in µV/m (the level above 960 MHz is
+      sections.generalLimits15209.above960MHz). §15.205(b): quasi-peak detector at or below 1000 MHz,
+      average above; §15.35(b) peak limit 20 dB above the average limit. Used for the levels the
+      co-location tools tell the lab to verify; nothing is judged against them without a measurement.
+    distanceM: 3
+    belowMHz960:
+    - {loMHz: 30, hiMHz: 88, uvPerM: 100}
+    - {loMHz: 88, hiMHz: 216, uvPerM: 150}
+    - {loMHz: 216, hiMHz: 960, uvPerM: 200}
+    quasiPeakToMHz: 1000
+    review: true
+    reviewNote: Below-960 MHz values added for coloc im (not in legacy limits.js); checked against the eCFR 2026-11-30.
   colocation:
     cite: KDB 447498 D01; §2.1091(b); §2.1093(b)
     note: >-

@@ -92,6 +92,7 @@ LOG_COLUMNS = [
     "antenna_spacing_cm",
     "verdict",
     "n_fail",
+    "n_measure",
     "rfcomp_version",
     "git_commit",
     "limits_version",
@@ -152,6 +153,7 @@ class RunMeta:
     use_condition: str = ""  # coloc mpe / plan: mobile | portable
     separation_cm: float | None = None  # coloc mpe / plan: distance to people
     antenna_spacing_cm: float | None = None  # coloc plan
+    n_measure: int = 0  # checks with status MEASURE (coloc im: products to measure)
 
 
 def resolve_root(out: str | Path | None) -> Path:

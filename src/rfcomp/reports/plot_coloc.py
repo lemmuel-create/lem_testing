@@ -37,10 +37,11 @@ from rfcomp.reports.plot import COLORS, DPI, HEIGHT_PX, WIDTH_PX, _finish  # noq
 INK = "#26251f"
 MUTED = "#55544f"
 GRID = "#e4e2dc"
-LICENSED = "#d98a00"  # restricted band, licensed sources only (INFO)
+LICENSED = "#3a8f8a"  # restricted band, licensed sources only (INFO)
+MEASURE = COLORS["MEASURE"]  # restricted band, Part 15 source: level to measure
 RECEIVER = "#7b4bc4"  # lands on a host receiver (INFO)
 CLEAR = "#8a8984"
-GNSS = "#d98a00"
+GNSS = "#7b4bc4"
 FMIN, FMAX = 30.0, 40000.0
 
 
@@ -144,7 +145,7 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
     }
     for p in prods:
         if p.restricted and part15_source(radios, p):
-            color, alpha = COLORS["FAIL"], 1.0
+            color, alpha = MEASURE, 1.0
         elif p.restricted:
             color, alpha = LICENSED, 0.9
         elif p.rx:
@@ -154,7 +155,7 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
         bar(lane[lane_of[p.kind]], p.rng[0], p.rng[1], color, alpha, h=0.42)
     legend = [
         Patch(color=COLORS["limit"], alpha=0.45, label="Restricted band (§15.205)"),
-        Patch(color=COLORS["FAIL"], label="Product in a restricted band, Part 15 source (FAIL)"),
+        Patch(color=MEASURE, label="In a restricted band, Part 15 source (MEASURE)"),
         Patch(color=LICENSED, label="Restricted band, licensed sources only (INFO)"),
         Patch(color=RECEIVER, label="On a host receiver (INFO, desense)"),
         Patch(color=CLEAR, alpha=0.45, label="Clear"),
@@ -173,7 +174,7 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
 
     # results box: counts, channel checks, the failing products
     res = run.result
-    fails = [c for c in res.checks if c.detail.get("key") == "im_restricted" and not c.passed]
+    fails = [c for c in res.checks if c.measure]
     lic = [
         c
         for c in res.checks
@@ -191,10 +192,13 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
         if c.detail.get("key") == "channel":
             lines.append((c.label, f"{c.margin:.2f} MHz", status(c)))
     lines.append(
-        (f"Restricted band, Part 15 source: {len(fails)}", "", "FAIL" if fails else "PASS")
+        (f"To measure (Part 15 in restricted): {len(fails)}", "", "MEASURE" if fails else "PASS")
     )
     lines.append((f"Restricted band, licensed only: {len(lic)}", "", "INFO"))
     lines.append((f"On a host receiver: {len(rx)}", "", "INFO"))
+    l1 = [p for p in prods if any(b.n == "GNSS L1" for b in p.rx)]
+    if l1:
+        lines.append((f"GNSS desense risk: {len(l1)} on GNSS L1", "", "INFO"))
     box.text(0, 1, "Check", fontsize=8, weight="bold", va="top")
     box.text(0.80, 1, "Margin", fontsize=8, weight="bold", va="top", ha="right")
     box.text(0.84, 1, "Result", fontsize=8, weight="bold", va="top")
@@ -208,7 +212,9 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
         y -= 0.05
     if fails:
         y -= 0.01
-        box.text(0, y, "In restricted bands (first 10):", fontsize=7, weight="bold", va="top")
+        box.text(
+            0, y, "To measure, ≤ §15.209 level (first 10):", fontsize=7, weight="bold", va="top"
+        )
         y -= 0.045
         for c in fails[:10]:
             d = c.detail
@@ -230,7 +236,7 @@ def plot_im(path: Path, run: ImRun, *, title: str, footer: str) -> Path:
     box.text(
         0,
         y - 0.02,
-        f"Overall: {res.verdict}",
+        f"Overall: {res.verdict}" + (f" ({len(fails)} to measure)" if fails else ""),
         fontsize=11,
         weight="bold",
         va="top",
@@ -302,7 +308,7 @@ def plot_mpe(path: Path, run: MpeRun, *, title: str, footer: str) -> Path:
 
 
 # -------------------------------------------------------------------------------------------- plan
-PATH_COLOR = {"ok": COLORS["PASS"], "chg": COLORS["FAIL"], "full": LICENSED}
+PATH_COLOR = {"ok": COLORS["PASS"], "chg": COLORS["FAIL"], "full": "#d98a00"}
 
 
 def plot_plan(path: Path, run: PlanRun, *, title: str, footer: str) -> Path:

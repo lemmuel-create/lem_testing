@@ -592,8 +592,8 @@ All limits come from `src/rfcomp/limits/common.yaml`, `gnss.yaml`, `lte.yaml`, `
 | Command | Check | Rule | Limit | Cite |
 |---|---|---|---|---|
 | all | Channel in band | Channel edges inside the authorized band (Wi-Fi 5 GHz: 5150–5350 or 5470–5850 MHz); margin = clearance. | band edges | 47 CFR §15.247, §15.407, Part 22/24/27, Part 96 |
-| im | Restricted band: `<product>` | Clearance (MHz) from the product's range to the nearest §15.205 band; ≤ 0 = in the band (band edges count). FAIL for products with a Part 15 source; INFO for LTE/CBRS-only products, which the −13 dBm masks cover. The note gives the page's test action. | > 0 MHz | §15.205(a) |
-| im | Receiver: `<product>` | The product lands on a host receive band (GNSS L1/L5, LTE downlink, another radio's band): a desense check, not an FCC limit. | — (INFO) | §27.53(f) for GNSS |
+| im | Restricted band: `<product>` | Clearance (MHz) from the product's range to the nearest §15.205 band; ≤ 0 = in the band (band edges count). A product with a Part 15 source in a band is **MEASURE**: §15.205/§15.209 limit its level, which needs a radiated test; the note gives the §15.209 level to verify at 3 m for that band and the test action. Clear: PASS. LTE/CBRS-only products: INFO (the −13 dBm masks cover them). | MEASURE: ≤ §15.209 level (e.g. 43.5 dBµV/m QP at 88–216 MHz, 54 dBµV/m avg / 74 peak above 1 GHz) | §15.205(a), §15.209(a) |
+| im | Receiver: `<product>` | The product lands on a host receive band (GNSS L1/L5, LTE downlink, another radio's band): a desense check, not an FCC limit. Products on GNSS L1 are also named in a "GNSS desense risk" header line. | — (INFO) | §27.53(f) for GNSS |
 | mpe | Exposure ratio: `<radio>` | Mobile: power density at the separation / MPE at the radio's lowest frequency. Portable: max(conducted, ERP) / P_th, or measured SAR / 1.6 W/kg. Time-averaged by `duty_pct`. | ≤ 1 | §1.1310 Table 1, §1.1307(b)(3)(i)(B) |
 | mpe, plan | Sum of exposure ratios | Σ ratios of the radios that transmit together. `plan` uses each band's lowest frequency (every channel). | ≤ 1 | §1.1307(b)(3)(ii)(B), §1.1310, §2.1091, §2.1093 |
 | mpe | Minimum separation (MPE) | Where the mobile sum reaches 1 (√ of the sum at 1 cm). | — (INFO) | §1.1310 |
@@ -602,7 +602,9 @@ All limits come from `src/rfcomp/limits/common.yaml`, `gnss.yaml`, `lte.yaml`, `
 | plan | Use condition vs grant | Portable use needs a portable grant. | — | §2.1043, §2.1091, §2.1093 |
 | plan | ERP / EIRP | LTE: conducted + gain (− 2.15 dB for ERP) vs the band's limit for the device class (fixed: N/A where it needs site data). CBRS: EIRP vs the class limit per 10 MHz + 10·log10(B/10). | e.g. B13 34.77 dBm ERP portable, 44.77 mobile; EUD 23 dBm/10 MHz | §27.50, §24.232, §22.913, §96.41(b) |
 
-The certification path per radio (module grant covers it / Class II permissive change or change in FCC ID / full certification) and the test matrix are reported with the legacy page's wording, in the console, `paths.csv`, `plan.csv` and the plot.
+**MEASURE** is a result of its own: not judgeable from the inputs, so it never counts as PASS or FAIL. `coloc im` reports `Overall: PASS (N products to measure)` and exits 0 when nothing fails; only a channel outside its band is a FAIL (exit 1). MEASURE is drawn in amber, listed in `checks.csv`/JSON as `MEASURE`, and counted in the runs log (`n_measure`).
+
+The certification path per radio (module grant covers it / Class II permissive change or change in FCC ID / full certification) and the test matrix are reported with the legacy page's wording, in the console, `paths.csv`, `plan.csv` and the plot. The matrix adds one radiated-spurious row per product `coloc im` marks MEASURE on the configured channels, with its frequency, the radios to switch on and the §15.209 level (`plan.csv` columns `freq_MHz`, `radios_on`, `limit`).
 
 ![Co-location intermod plot](docs/img/coloc_im_plot.png)
 
@@ -611,6 +613,7 @@ The certification path per radio (module grant covers it / Class II permissive c
 | Difference | Legacy pages |
 |---|---|
 | **Channel containment** check for every radio given a channel (Wi-Fi 5 GHz: the U-NII sub-bands, not 5350–5470 MHz). | Any channel centre accepted. |
+| **Restricted-band products are MEASURE, not FAIL**: §15.205/§15.209 limit levels, which a radio list does not have. Each gives the §15.209 level to verify; `coloc plan` adds a test row for each. | Red "In restricted bands" count. |
 | **§15.205 only for products with a Part 15 source**; LTE/CBRS-only products are INFO (judged against the −13 dBm mask instead). | Every product in a restricted band counts as "FCC: restricted". |
 | **One check per product**, receiver hits as separate INFO checks. | Two count cards. |
 | **Per-radio exposure ratio** judged as well as the sum; outside the P_th range FAIL with no value. | Red ratio cell; ∞. |

@@ -1072,6 +1072,7 @@ def _coloc_run(
         use_condition=use,
         separation_cm=separation,
         antenna_spacing_cm=spacing,
+        n_measure=sum(1 for c in result.checks if c.measure),
     )
     tables = {"radios_used": _radio_rows(rl), **tables}
     try:
@@ -1142,8 +1143,9 @@ def coloc_im(
 ) -> None:
     """Harmonics and intermod products vs §15.205 restricted bands and the host's receivers.
 
-    Exit code 0 = PASS, 1 = FAIL (a product with a Part 15 source lands in a restricted band, or
-    a channel is outside its band), 2 = bad input.
+    A product with a Part 15 source in a restricted band is MEASURE: its level must be verified
+    against §15.209 by a radiated test. Exit code 0 = PASS (MEASURE items included), 1 = FAIL (a
+    channel outside its band), 2 = bad input.
     """
     from rfcomp.coloc import im as coloc_im_mod
 
@@ -1158,20 +1160,26 @@ def coloc_im(
         title, footer = _plot_title(meta, "Co-location intermod")
         plot_im(png, run, title=title, footer=footer)
 
-    n_r = sum(
-        1 for c in run.result.checks if c.detail.get("key") == "im_restricted" and not c.passed
-    )
+    n_r = sum(1 for c in run.result.checks if c.measure)
     settings = {
         "radioList": str(radios_file),
         "harmonics": harmonics,
         "im5": im5,
         "products": len(run.products),
+        "toMeasure": n_r,
     }
     header = [
         f"{len(rl.rows)} radios, {sum(1 for r in rl.rows if r.tx)} transmitting; harmonics to "
         f"{harmonics}, IM to {'5th' if im5 else '3rd'} order: {len(run.products)} products, "
-        f"{n_r} with a Part 15 source in a restricted band",
+        f"{n_r} to measure (Part 15 source in a §15.205 restricted band)",
     ]
+    l1 = coloc_im_mod.gnss_l1_hits(run.products)
+    if l1:
+        settings["gnssL1Hits"] = [p.label for p in l1]
+        header.append(
+            f"GNSS desense risk: {len(l1)} product{'s' if len(l1) != 1 else ''} on GNSS L1 "
+            f"({'; '.join(p.label for p in l1)}). Check GNSS sensitivity with these radios on."
+        )
     _coloc_run(
         cmd="im",
         rl=rl,
@@ -1339,6 +1347,9 @@ def coloc_plan(
             "rule": r.rule,
             "why": r.why,
             "who": r.who,
+            "freq_MHz": r.freq_mhz or None,
+            "radios_on": r.radios_on or None,
+            "limit": r.limit or None,
         }
         for k, r in enumerate(p.rows)
     ]
@@ -1376,7 +1387,21 @@ def coloc_plan(
         settings=settings,
         tables={
             "paths": (["radio", "path", "why"], path_rows),
-            "plan": (["#", "test", "applies_to", "configuration", "rule", "why", "who"], matrix),
+            "plan": (
+                [
+                    "#",
+                    "test",
+                    "applies_to",
+                    "configuration",
+                    "rule",
+                    "why",
+                    "who",
+                    "freq_MHz",
+                    "radios_on",
+                    "limit",
+                ],
+                matrix,
+            ),
         },
         plotter=plotter,
         header=header,
