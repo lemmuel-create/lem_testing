@@ -100,6 +100,24 @@ class SarExemption(_Model):
     refDistanceCm: float
 
 
+class FieldSegment(_Model):
+    loMHz: float
+    hiMHz: float
+    uvPerM: float
+
+
+class FieldStrength15209(_Model):
+    """§15.209(a) radiated limits below 960 MHz and the detector boundary."""
+
+    cite: str
+    note: str
+    distanceM: float
+    belowMHz960: list[FieldSegment]
+    quasiPeakToMHz: float
+    review: bool
+    reviewNote: str
+
+
 class Colocation(_Model):
     """Co-location parameters for the simultaneous-transmission tools (coloc plan)."""
 
@@ -230,6 +248,7 @@ class Limits(_Model):
     bw_containment: BwContainment
     dts_bandwidth: NdbRule
     colocation: Colocation
+    field_strength_15209: FieldStrength15209
 
     @property
     def version(self) -> str:
@@ -322,6 +341,7 @@ def load() -> Limits:
         bw_containment=BwContainment.model_validate(fn["bwContainment"]),
         dts_bandwidth=NdbRule.model_validate(fn["dtsBandwidth"]),
         colocation=Colocation.model_validate(fn["colocation"]),
+        field_strength_15209=FieldStrength15209.model_validate(fn["fieldStrength15209"]),
     )
 
 

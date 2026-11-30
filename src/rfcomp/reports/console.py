@@ -48,6 +48,8 @@ def margin_unit(unit: str) -> str:
 
 
 def status(c: Check) -> str:
+    if c.measure:
+        return "MEASURE"
     if c.passed is None:
         return "N/A" if c.na or c.value is None else "INFO"
     return "PASS" if c.passed else "FAIL"
@@ -104,9 +106,15 @@ def cells(c: Check) -> tuple[str, str, str]:
 
 
 def overall(result: Result) -> str:
-    """'Overall: PASS', naming any check that could not be evaluated (N/A)."""
+    """'Overall: PASS', with the number of MEASURE items and any check not evaluated (N/A)."""
     na = [c.label for c in result.checks if status(c) == "N/A"]
-    return f"Overall: {result.verdict}" + (f" (not evaluated: {', '.join(na)})" if na else "")
+    n_measure = sum(1 for c in result.checks if c.measure)
+    extra = []
+    if n_measure:
+        extra.append(f"{n_measure} product{'s' if n_measure != 1 else ''} to measure")
+    if na:
+        extra.append(f"not evaluated: {', '.join(na)}")
+    return f"Overall: {result.verdict}" + (f" ({'; '.join(extra)})" if extra else "")
 
 
 def table(result: Result, header: list[str] | None = None) -> str:

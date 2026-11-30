@@ -133,3 +133,12 @@ The restricted-band level the page uses comes from `common.yaml` `generalLimits1
 **Not a mismatch, listed as open questions:**
 - **`measurementRange.note`** says licensed transmitters (§2.1057) go to the 10th harmonic without the 40 GHz cap. §2.1057(a)(1) also stops at 40 GHz below 10 GHz. This has no effect: with at most 10 harmonics no LTE/CBRS-only product exceeds 37 GHz.
 - **Restricted bands below 30 MHz** (§15.205(a), from 0.090 MHz) are not in `common.yaml`; the co-location tools drop products below 30 MHz, as the legacy page does.
+
+### Added in 0.6.1: `common.yaml` `functions.fieldStrength15209` (`review: true`)
+
+`coloc im` now states the §15.209 level to verify in each restricted band, including bands below 960 MHz, which `sections.generalLimits15209` (legacy parity) does not hold. Checked against the same eCFR text (§15.209 and §15.205 as of 2026-11-25, read 2026-11-30):
+
+| YAML value | eCFR text | Match |
+|---|---|---|
+| `belowMHz960`: 30–88 MHz 100 µV/m, 88–216 MHz 150 µV/m, 216–960 MHz 200 µV/m; `distanceM: 3` | §15.209(a) table: "30-88 100 ** 3", "88-216 150 ** 3", "216-960 200 ** 3" | ✓ |
+| `quasiPeakToMHz: 1000` | §15.205(b): "At frequencies equal to or less than 1000 MHz … CISPR quasi-peak detector. Above 1000 MHz … average" | ✓ |
