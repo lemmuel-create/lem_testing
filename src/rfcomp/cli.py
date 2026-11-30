@@ -15,18 +15,16 @@ import typer
 from rfcomp import __version__
 from rfcomp.core.trace import parse_rbw_hz, parse_trace
 from rfcomp.limits import load as load_limits
+from rfcomp.reports import run_outputs as ro
 from rfcomp.reports.console import as_json, table
-from rfcomp.reports.run_outputs import (
-    RunMeta,
-    default_run_name,
-    git_commit,
-    sha256_file,
-    unique_dir,
-    write_run,
-)
+from rfcomp.reports.run_outputs import RunMeta, git_commit, sha256_file
 from rfcomp.techs import halow
 
 app = typer.Typer(help="RF compliance analysis toolkit.", no_args_is_help=True)
+log_app = typer.Typer(help="Runs log (runs_log.csv) in the results root.", no_args_is_help=True)
+app.add_typer(log_app, name="log")
+
+OUT_HELP = f"Results root: one folder per run plus runs_log.csv (default {ro.DEFAULT_ROOT})."
 
 
 class Tech(StrEnum):
@@ -94,17 +92,21 @@ def analyze(
         str, typer.Option(help="Frequency units: auto, or a multiplier to Hz (1, 1e3, 1e6, 1e9).")
     ] = "auto",
     json_out: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
-    out: Annotated[
-        Path, typer.Option(help="Results directory: one folder per run plus runs_log.csv.")
-    ] = Path("results"),
+    out: Annotated[Path | None, typer.Option(help=OUT_HELP)] = None,
     out_dir_name: Annotated[
         str | None,
-        typer.Option(help="Run folder name (default <YYYY-MM-DD_HHMM>_<tech>_<file-stem>)."),
+        typer.Option(
+            help="Run folder name instead of <YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>; "
+            "must not exist yet."
+        ),
     ] = None,
-    operator: Annotated[str, typer.Option(help="Who ran the measurement (runs log).")] = "",
+    operator: Annotated[
+        str | None,
+        typer.Option(help="Who ran the measurement (default $RFCOMP_OPERATOR, else OS user)."),
+    ] = None,
     dut: Annotated[str, typer.Option(help="Device under test (runs log, plot title).")] = "",
     notes: Annotated[str, typer.Option(help="Free-text notes (runs log).")] = "",
-    no_plot: Annotated[bool, typer.Option("--no-plot", help="Skip plot.png.")] = False,
+    no_plot: Annotated[bool, typer.Option("--no-plot", help="Skip the plot PNG.")] = False,
 ) -> None:
     """Analyze a trace. Exit code 0 = PASS, 1 = FAIL, 2 = bad input."""
     if ndb not in (6, 20, 26):
@@ -152,17 +154,24 @@ def analyze(
         "centerMHz": center,
         "measuredCenterMHz": measured_c,
     }
-    now = dt.datetime.now().astimezone()
+    now = ro.now_local()
     if out_dir_name is not None and (
-        not out_dir_name.strip() or Path(out_dir_name).name != out_dir_name
+        not out_dir_name.strip()
+        or Path(out_dir_name).name != out_dir_name
+        or out_dir_name.startswith(".")
     ):
         _fail(f"--out-dir-name must be a plain folder name, got {out_dir_name!r}.")
-    run_dir = unique_dir(out, out_dir_name or default_run_name(now, tech.value, trace))
+    try:
+        root = ro.resolve_root(out)
+    except OSError as e:
+        _fail(f"cannot create results root: {e}")
+    failed = [c.label for c in result.checks if c.passed is False]
     meta = RunMeta(
-        run_id=run_dir.name,
+        run_name="",
+        run_id="",
         timestamp_local=now.isoformat(timespec="seconds"),
         timestamp_utc=now.astimezone(dt.UTC).isoformat(timespec="seconds"),
-        operator=operator,
+        operator=operator if operator is not None else ro.default_operator(),
         dut=dut,
         center_MHz=center,
         notes=notes,
@@ -178,12 +187,32 @@ def analyze(
         antenna_gain_dBi=antenna_gain,
         method=method.value,
         verdict=result.verdict,
-        n_fail=sum(1 for c in result.checks if c.passed is False),
+        n_fail=len(failed),
         rfcomp_version=__version__,
         git_commit=git_commit(),
         limits_version=load_limits().version,
+        failed_checks="; ".join(failed),
+        results_folder="",
     )
-    write_run(run_dir, meta, result, t.f, t.a, settings, plot=not no_plot)
+    try:
+        run_dir, meta = ro.write_run(
+            root,
+            meta,
+            result,
+            t.f,
+            t.a,
+            settings,
+            now=now,
+            stem=trace.stem,
+            name=out_dir_name,
+            plot=not no_plot,
+        )
+    except FileExistsError as e:
+        _fail(f"{e}; choose another --out-dir-name (existing runs are never overwritten).")
+    try:
+        ro.rebuild_log(root)
+    except Exception as e:  # noqa: BLE001 - the run itself is complete
+        typer.echo(f"Warning: runs log not rebuilt ({e}); run `rfcomp log rebuild`.", err=True)
 
     if json_out:
         doc = as_json(
@@ -204,6 +233,22 @@ def analyze(
         typer.echo(table(result, header))
         typer.echo(f"\nResults: {run_dir}")
     raise typer.Exit(0 if result.passed else 1)
+
+
+@log_app.command("rebuild")
+def log_rebuild(out: Annotated[Path | None, typer.Option(help=OUT_HELP)] = None) -> None:
+    """Rebuild runs_log.csv from the run folders (newest first)."""
+    root = Path(out if out is not None else ro.DEFAULT_ROOT).expanduser()
+    if not root.is_dir():
+        _fail(f"results root {root} does not exist.")
+    try:
+        path, n, skipped = ro.rebuild_log(root)
+    except OSError as e:
+        typer.echo(f"Error: could not rebuild the runs log: {e}", err=True)
+        raise typer.Exit(1) from e
+    for note in skipped:
+        typer.echo(f"Skipped {note}", err=True)
+    typer.echo(f"Rebuilt {path}: {n} run{'s' if n != 1 else ''}")
 
 
 if __name__ == "__main__":
