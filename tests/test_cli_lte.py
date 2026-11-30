@@ -170,3 +170,8 @@ def test_bad_option_combinations_exit_2(tmp_path: Path, args: list[str], msg: st
 def test_unknown_band_or_device_is_rejected(tmp_path: Path) -> None:
     assert analyze(tmp_path, B66, *B66_ARGS[:3], "B7", *B66_ARGS[4:]).exit_code == 2
     assert analyze(tmp_path, B66, *B66_ARGS[:5], "handheld", *B66_ARGS[6:]).exit_code == 2
+
+
+def test_antenna_gain_is_required(tmp_path: Path) -> None:
+    r = analyze(tmp_path, B66, *B66_ARGS[:10], *B66_ARGS[12:])
+    assert r.exit_code == 2 and "--antenna-gain" in r.output

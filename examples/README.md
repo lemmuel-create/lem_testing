@@ -385,6 +385,114 @@ $ echo $?
 0
 ```
 
+## LTE (`examples/lte/`)
+
+| File | What it is | RBW |
+|---|---|---|
+| `lte/lte_b66_portable_pass.csv` | Band 66 module-like signal, 20 MHz channel 1720–1740 MHz, 21 dBm conducted, spectral-regrowth shoulder −40 dBc; span 1700–1760 MHz. Passes as a portable station with a 2 dBi antenna and 7.5 dB PAPR. | file header (30 kHz) |
+| `lte/lte_b13_mobile_ps_fail.csv` | Band 13 telematics-like signal, 10 MHz channel 777–787 MHz, 23 dBm conducted, shoulder −20 dBc; span 755–810 MHz covers both public-safety ranges. The −13 dBm mask passes; the public-safety limit fails at 774.98 MHz. | file header (30 kHz) |
+
+Both were generated with the legacy simulator (`rfmath.js` `simulateSignal`, the lte-mask page's shape parameters: order 28, 0.5 dB ripple, −75 dBm noise, seed 7, shoulder width 1.5, order 3; 10 kHz points).
+
+### Band 66 portable (passes)
+
+```console
+$ uv run rfcomp analyze examples/lte/lte_b66_portable_pass.csv --tech lte --band B66 --device portable --bw 20 --channel-low 1720 --antenna-gain 2 --papr 7.5 --dut "LTE module (example)"
+rfcomp 0.5.0 · lte · lte_b66_portable_pass.csv
+6001 points, 1700.0000–1760.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 2 dBi
+B66 AWS-1/3 (uplink 1710–1780 MHz), portable station, 20 MHz channel 1720.000–1740.000 MHz, PAPR 7.5 dB
+
+Check                                    Value                 Limit     Margin  Result  Cite
+-----------------------  ---------------------  --------------------  ---------  ------  -------------------
+Channel in B66 uplink    1720.000–1740.000 MHz         1710–1780 MHz  10.00 MHz  PASS    47 CFR Part 27
+EIRP                                 23.00 dBm             30.00 dBm    7.00 dB  PASS    47 CFR §27.50(d)(4)
+Emission mask (-13 dBm)   -26.33 dBm/200.1 kHz  -13.00 dBm/200.1 kHz   13.33 dB  PASS    47 CFR §27.53(h)
+PAPR                                   7.50 dB              13.00 dB    5.50 dB  PASS    47 CFR §27.50(d)(5)
+Conducted power                      21.00 dBm                     —          —  INFO    Reported only
+99% OBW                          18106.001 kHz                     —          —  INFO    Reported only
+26 dB EBW                        20012.838 kHz                     —          —  INFO    Reported only
+
+Notes:
+  Emission mask (-13 dBm): Worst at 1719.890 MHz: -13 dBm in 200.128 kHz within 1 MHz of the lower edge
+
+Overall: PASS
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-131622_lte_b66_portable_pass_9295fc
+$ echo $?
+0
+```
+
+![LTE pass plot](../docs/img/lte_plot_pass.png)
+
+### Band 13 mobile (public-safety limit fails)
+
+```console
+$ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device mobile --bw 10 --center 782 --antenna-gain 0 --dut "LTE telematics unit (example)"
+rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
+B13 Upper 700 C (uplink 777–787 MHz), mobile station, 10 MHz channel 777.000–787.000 MHz
+
+Check                                  Value                Limit    Margin  Result  Cite
+-----------------------  -------------------  -------------------  --------  ------  ---------------------------
+Channel in B13 uplink    777.000–787.000 MHz          777–787 MHz  0.00 MHz  PASS    47 CFR Part 27
+ERP [RF review]                    20.83 dBm            44.77 dBm  23.94 dB  PASS    47 CFR §27.50(b)(9)
+Emission mask (-13 dBm)   -16.82 dBm/100 kHz   -13.00 dBm/100 kHz   3.82 dB  PASS    47 CFR §27.53(c)
+Public-safety mask       -32.09 dBm/6.25 kHz  -35.00 dBm/6.25 kHz  -2.91 dB  FAIL    47 CFR §27.53(c)(4), (c)(6)
+Conducted power                    22.98 dBm                    —         —  INFO    Reported only
+99% OBW                         9211.314 kHz                    —         —  INFO    Reported only
+26 dB EBW                      15917.379 kHz                    —         —  INFO    Reported only
+
+Notes:
+  Emission mask (-13 dBm): Worst at 787.100 MHz: -13 dBm in 100 kHz beyond 100 kHz of the upper edge
+  Public-safety mask: Worst at 774.980 MHz: -35 dBm in 6.25 kHz, 763–775 MHz
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-131623_lte_b13_mobile_ps_fail_1d0c6d
+$ echo $?
+1
+```
+
+![LTE fail plot](../docs/img/lte_plot_fail.png)
+
+### The same trace as a fixed station
+
+A fixed station in Band 13 falls under the fixed and base station power limits, which need site data, so ERP is N/A. Its public-safety limit is −46 dBm instead of −35:
+
+```console
+$ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device fixed --bw 10 --center 782 --antenna-gain 0 --no-plot
+rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
+B13 Upper 700 C (uplink 777–787 MHz), fixed station, 10 MHz channel 777.000–787.000 MHz
+
+Check                                         Value                Limit     Margin  Result  Cite
+------------------------------  -------------------  -------------------  ---------  ------  ---------------------------
+Channel in B13 uplink           777.000–787.000 MHz          777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+ERP [RF review]                           20.83 dBm                    —          —  N/A     47 CFR §27.50(b)(4)–(5)
+Emission mask (-13 dBm)          -16.82 dBm/100 kHz   -13.00 dBm/100 kHz    3.82 dB  PASS    47 CFR §27.53(c)
+Public-safety mask [RF review]  -32.09 dBm/6.25 kHz  -46.00 dBm/6.25 kHz  -13.91 dB  FAIL    47 CFR §27.53(c)(3), (c)(6)
+Conducted power                           22.98 dBm                    —          —  INFO    Reported only
+99% OBW                                9211.314 kHz                    —          —  INFO    Reported only
+26 dB EBW                             15917.379 kHz                    —          —  INFO    Reported only
+
+Notes:
+  ERP: Not evaluated (fixed): Fixed stations in 776–787 MHz fall under the fixed and base station limits (1000 W/MHz ERP at ≤ 305 m HAAT; 2000 W/MHz in counties of ≤ 100 persons per square mile), which need site data.
+  Emission mask (-13 dBm): Worst at 787.100 MHz: -13 dBm in 100 kHz beyond 100 kHz of the upper edge
+  Public-safety mask: Worst at 774.980 MHz: -46 dBm in 6.25 kHz, 763–775 MHz
+
+Overall: FAIL (not evaluated: ERP)
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-131623_lte_b13_mobile_ps_fail_ad1d77
+$ echo $?
+1
+```
+
 ## Run outputs
 
 After the runs above, `~/rfcomp-results` holds one folder per successful run (the option errors wrote nothing) and the runs log:
