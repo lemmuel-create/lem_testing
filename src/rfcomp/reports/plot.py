@@ -1,4 +1,4 @@
-"""Analyzer-style PNG of a HaLow run: trace, band, markers, limit lines and a results box.
+"""Analyzer-style PNG of a run: trace, band, markers, limit lines and a results box.
 
 Every limit drawn comes from the Result (check limits and details), which in turn come from
 limits/*.yaml; nothing regulatory is hard-coded here.
@@ -57,11 +57,14 @@ def plot_run(
     """Write the run plot to `path` (PNG, 1600×900 at 150 dpi)."""
     plt.rcParams["hatch.linewidth"] = 0.6
     fig = plt.figure(figsize=(WIDTH_PX / DPI, HEIGHT_PX / DPI), dpi=DPI)
-    ax = fig.add_axes((0.065, 0.13, 0.62, 0.76))
+    # LTE carries a right-hand ERP/EIRP axis: leave room for its label before the results box
+    ax = fig.add_axes((0.065, 0.13, 0.58 if result.tech == "lte" else 0.62, 0.76))
     box = fig.add_axes((0.71, 0.13, 0.28, 0.76))
     box.axis("off")
     if result.tech == "cbrs":
         _draw_cbrs(ax, f, a, result)
+    elif result.tech == "lte":
+        _draw_lte(ax, f, a, result)
     elif result.tech in ("wifi24", "unii"):
         _draw_wifi(ax, f, a, result)
     else:
@@ -549,3 +552,162 @@ def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
     ax.set_ylabel(f"EIRP (dBm/MHz) = trace in {rbw / 1e3:g} kHz RBW + {conv - gain:.2f} dB + G")
     ax.grid(True, color="#e3e2dc", lw=0.6)
     ax.legend(loc="upper right", fontsize=6.3, framealpha=0.9)
+
+
+def _worst_marker(
+    ax: plt.Axes, f: np.ndarray, a: np.ndarray, c: Check, label: str, corner: str
+) -> None:
+    """Circle the worst point; its note sits in a bottom corner ("left"/"right") with a leader."""
+    if c.detail.get("atMHz") is None or c.margin is None:
+        return
+    at = float(c.detail["atMHz"])
+    y = float(np.interp(at, f, a))
+    color = COLORS["FAIL" if c.margin < 0 else "PASS"]
+    ax.plot([at], [y], "o", ms=6, mfc="none", mec=color, zorder=4)
+    ax.annotate(
+        f"{label} {at:.3f} MHz\nmargin {fmt_margin(c.margin, 'dB')} ({status(c)})\n"
+        f"{c.detail.get('segment', '')}",
+        (at, y),
+        xytext=(0.02 if corner == "left" else 0.98, 0.03),
+        ha=corner,
+        va="bottom",
+        textcoords="axes fraction",
+        fontsize=7,
+        color=COLORS["FAIL" if c.margin < 0 else "INFO"],
+        arrowprops={"arrowstyle": "-", "color": "#8a8984", "lw": 0.8},
+        bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "none", "alpha": 0.85},
+        zorder=5,
+    )
+
+
+def _draw_lte(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> None:
+    """Conducted trace per RBW, channel and uplink band, −13 dBm mask with near-edge windows,
+    Band 13 public-safety limit, the ERP/EIRP limit as a flat-equivalent level, worst points.
+    A right-hand axis shows the same levels as ERP/EIRP (conducted + gain, − 2.15 dB for ERP)."""
+    ch, pw, mk = (result.check(k) for k in ("channel", "power", "mask"))
+    ps = next((c for c in result.checks if c.detail.get("key") == "mask_ps"), None)
+    lo, hi = float(ch.detail["loMHz"]), float(ch.detail["hiMHz"])
+    ul_lo, ul_hi = float(ch.detail["bandLoMHz"]), float(ch.detail["bandHiMHz"])
+    rbw, gain = float(pw.detail["rbwHz"]), float(pw.detail["gainDbi"])
+    rad_shift = float(pw.detail["erpDbm"] if pw.label == "ERP" else pw.detail["eirpDbm"]) - float(
+        pw.detail["conductedDbm"]
+    )
+    near_hz, far_hz = float(mk.detail["nearWindowHz"]), float(mk.detail["farWindowHz"])
+    near_w = float(mk.detail["nearWidthMHz"])
+    f0, f1 = float(f[0]), float(f[-1])
+    need = [float(mk.detail["requiredLoMHz"]), float(mk.detail["requiredHiMHz"])]
+    if ps is not None:
+        need += [float(ps.detail["requiredLoMHz"]), float(ps.detail["requiredHiMHz"])]
+    x0, x1 = min(f0, *need), max(f1, *need)
+
+    ax.axvspan(lo, hi, color=COLORS["band"], alpha=0.10, lw=0, zorder=0, label="Channel")
+    for edge in (ul_lo, ul_hi):
+        if x0 <= edge <= x1:
+            ax.axvline(edge, color=COLORS["band"], ls="--", lw=1)
+            ax.annotate(
+                f"{edge:g} MHz",
+                (edge, 1),
+                xycoords=("data", "axes fraction"),
+                xytext=(3, -12),
+                textcoords="offset points",
+                fontsize=7,
+                color=COLORS["band"],
+            )
+    # not judged: outside the trace, or within half a window of its ends (partial windows)
+    half = far_hz / 2e6
+    for i, (g0, g1) in enumerate([(x0, f0 + half), (f1 - half, x1)]):
+        if g1 > g0:
+            ax.axvspan(
+                g0,
+                g1,
+                color="#8a8984",
+                alpha=0.18,
+                lw=0,
+                zorder=0.4,
+                label="Not judged (outside the trace)" if i == 0 else None,
+            )
+
+    ax.plot(
+        f, a, color=COLORS["trace"], lw=0.9, zorder=2, label="Trace, conducted (offset applied)"
+    )
+
+    # −13 dBm mask per RBW: limit − 10·log10(window / RBW), near-edge window close to the block
+    grid = np.linspace(x0, x1, 8001)
+    line = np.full(grid.shape, np.nan)
+    lim13 = float(mk.detail["limitDbm"])
+    for k, x in enumerate(grid):
+        if lo <= x <= hi:
+            continue
+        d = lo - x if x < lo else x - hi
+        line[k] = lim13 - 10 * math.log10((near_hz if d <= near_w else far_hz) / rbw)
+    ax.plot(
+        grid,
+        line,
+        color=COLORS["limit"],
+        lw=1.3,
+        zorder=3,
+        label=f"{lim13:g} dBm mask per RBW ({_hz(far_hz)}; {_hz(near_hz)} within "
+        f"{_hz(near_w * 1e6)} of the channel)",
+    )
+    lows = [float(np.nanmin(line))]
+
+    if ps is not None:
+        for i, r in enumerate(ps.detail["ranges"]):
+            lv = float(r["limitDbm"]) - 10 * math.log10(float(r["windowHz"]) / rbw)
+            lows.append(lv)
+            ax.hlines(
+                lv,
+                float(r["loMHz"]),
+                float(r["hiMHz"]),
+                color=COLORS["psd"],
+                ls=":",
+                lw=1.6,
+                zorder=3,
+                label=f"Public safety {r['limitDbm']:g} dBm/{_hz(float(r['windowHz']))} per RBW"
+                if i == 0
+                else None,
+            )
+
+    # power limit as a flat-equivalent conducted level per RBW over the channel
+    highs = [float(np.max(a))]
+    if pw.limit is not None:
+        cond = float(pw.limit) - rad_shift
+        lv = cond - 10 * math.log10((hi - lo) * 1e6 / rbw)
+        ax.hlines(
+            lv,
+            lo,
+            hi,
+            color=COLORS["limit"],
+            ls="--",
+            lw=1.1,
+            zorder=3,
+            label=f"{pw.label} limit {pw.limit:g} dBm (flat-equivalent {lv:.1f} dBm/RBW)",
+        )
+        highs.append(lv)
+
+    mid = (lo + hi) / 2
+    side = "left" if float(mk.detail.get("atMHz", lo)) < mid else "right"
+    _worst_marker(ax, f, a, mk, "Worst mask point", side)
+    if ps is not None:
+        _worst_marker(
+            ax, f, a, ps, "Worst public-safety point", "right" if side == "left" else "left"
+        )
+
+    top = math.ceil((max(highs) + 10) / 10) * 10
+    low = min(float(np.min(a)), *lows)
+    ax.set_ylim(max(math.floor((low - 5) / 10) * 10, top - 150), top)
+    ax.set_xlim(x0, x1)
+    ax.set_xlabel("Frequency (MHz)")
+    ax.set_ylabel(f"Conducted (dBm in {rbw / 1e3:g} kHz RBW)")
+    sec = ax.secondary_yaxis("right", functions=(lambda y: y + rad_shift, lambda y: y - rad_shift))
+    sec.set_ylabel(
+        f"{pw.label} (dBm in {rbw / 1e3:g} kHz RBW, {gain:+g} dBi"
+        + (", − 2.15 dB)" if pw.label == "ERP" else ")"),
+        fontsize=8,
+    )
+    ax.grid(True, color="#e3e2dc", lw=0.6)
+    ax.legend(loc="upper right", fontsize=6, framealpha=0.9)
+
+
+def _hz(h: float) -> str:
+    return f"{h / 1e6:g} MHz" if h >= 1e6 else f"{h / 1e3:g} kHz"

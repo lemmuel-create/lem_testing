@@ -1,6 +1,6 @@
 # rfcomp
 
-FCC pre-compliance analysis for the RF team: upload an analyzer trace, pick a technology, get pass/fail with margins and CFR cites. It covers **Wi-Fi HaLow (902–928 MHz, §15.247)** and **CBRS (3550–3700 MHz, Part 96)**; Wi-Fi, LTE, GNSS and colocation follow (see `docs/MIGRATION_PLAN.md`).
+FCC pre-compliance analysis for the RF team: upload an analyzer trace, pick a technology, get pass/fail with margins and CFR cites. It covers **Wi-Fi HaLow (902–928 MHz, §15.247)**, **CBRS (3550–3700 MHz, Part 96)**, **Wi-Fi 2.4 GHz (§15.247) and 5 GHz U-NII (§15.407)**, and **LTE device uplinks (Bands 2, 4, 5, 12, 13, 66, 71; Parts 22, 24, 27)**; GNSS and colocation follow (see `docs/MIGRATION_PLAN.md`).
 
 > **Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.**
 
@@ -395,6 +395,104 @@ The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
 - The fixed point-to-point antenna rules (§15.247(c)(1)(i) 1 dB per 3 dB; U-NII-1 up to 23 dBi; U-NII-3 no reduction) are not modelled. Above 6 dBi the limits always drop dB for dB, which is conservative for point-to-point.
 - Restricted bands use the §15.209 average limit and treat the trace as an average measurement; the peak limit (20 dB higher, §15.35(b)) is not judged.
 - DFS and TPC behaviour cannot be judged from a spectrum trace; only their thresholds are reported.
+
+## LTE analysis
+
+LTE device (uplink) emissions under 47 CFR Parts 22, 24 and 27 for Bands 2, 4, 5, 12, 13, 66 and 71. Ported from the legacy `tools/lte-mask` page (status `review`); all 127 golden cases match the page's values.
+
+### Usage
+
+```console
+uv run rfcomp analyze <trace.csv> --tech lte --band B2|B4|B5|B12|B13|B66|B71 --device mobile|portable|fixed \
+    --bw <MHz> (--channel-low MHz | --center MHz) --antenna-gain <dBi> --rbw <kHz> [--papr dB] [--offset dB | --offset-from vna.csv]
+```
+
+| Option | Meaning |
+|---|---|
+| `--band` | LTE band; its uplink range sets the channel-containment check, the ERP/EIRP limit and the mask windows. Required. |
+| `--device` | Station type. Required. It changes the result in Bands 12/13 (portable 3 W ERP, mobile 30 W ERP) and for fixed stations (below). |
+| `--bw` | Channel bandwidth, MHz; one the band lists (Band 13: 5 or 10; Band 71: 5–20; Bands 5 and 12: 1.4–10; others 1.4–20). Required. |
+| `--channel-low` / `--center` | The channel: its lower edge, or its centre. Exactly one. The channel edges are treated as the block edges, as when testing the lowest and highest channels. |
+| `--antenna-gain` | Antenna gain, dBi. EIRP = conducted + gain; ERP = EIRP − 2.15 dB. Cable loss goes in `--offset` or `--offset-from` (read at the channel centre). |
+| `--rbw` | Trace RBW, kHz (or from the file header). |
+| `--papr` | Measured PAPR at 0.1 % CCDF, dB. Judged ≤ 13 dB in Bands 2, 4, 66 (N/A without it); reported in other bands. |
+
+The other options work as for HaLow; `--ndb`, `--method` and `--class` belong to other techs. The runs log adds `band`; `device_class` holds the station type, plus `bw_mhz`, `channel_low_MHz`, `channel_high_MHz` and `papr_db`.
+
+**Fixed stations.** The power check is N/A with a note where the rule sets no fixed-station uplink limit: Band 2 (§24.232(c)), Band 5 (§22.913(a)(5)) and Band 66 channels above 1755 MHz (§27.50(d)(4)). It is also N/A in Bands 12 and 13, whose fixed and base station limits (1000 W/MHz ERP at ≤ 305 m HAAT, §27.50(c)(3)–(4), (b)(4)–(5)) need site data. The masks are still judged. In Band 13 a fixed station's public-safety limit is −46 dBm (§27.53(c)(3)).
+
+### Trace span
+
+The −13 dBm mask is judged in full measurement windows only. It is N/A until the trace reaches one reference-bandwidth window past the near-edge zone on each side: 2 MHz past each channel edge in Bands 2, 4, 66 (1 MHz near zone + 1 MHz window), 1.1 MHz in Band 5, 0.2 MHz in Bands 12, 13, 71. Band 13's public-safety check needs 762.99375–805.00625 MHz. A failure in the covered part is still FAIL.
+
+### Sample output
+
+```console
+$ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device mobile --bw 10 --center 782 --antenna-gain 0 --dut "LTE telematics unit (example)"
+rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
+5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
+B13 Upper 700 C (uplink 777–787 MHz), mobile station, 10 MHz channel 777.000–787.000 MHz
+
+Check                                  Value                Limit    Margin  Result  Cite
+-----------------------  -------------------  -------------------  --------  ------  ---------------------------
+Channel in B13 uplink    777.000–787.000 MHz          777–787 MHz  0.00 MHz  PASS    47 CFR Part 27
+ERP [RF review]                    20.83 dBm            44.77 dBm  23.94 dB  PASS    47 CFR §27.50(b)(9)
+Emission mask (-13 dBm)   -16.82 dBm/100 kHz   -13.00 dBm/100 kHz   3.82 dB  PASS    47 CFR §27.53(c)
+Public-safety mask       -32.09 dBm/6.25 kHz  -35.00 dBm/6.25 kHz  -2.91 dB  FAIL    47 CFR §27.53(c)(4), (c)(6)
+Conducted power                    22.98 dBm                    —         —  INFO    Reported only
+99% OBW                         9211.314 kHz                    —         —  INFO    Reported only
+26 dB EBW                      15917.379 kHz                    —         —  INFO    Reported only
+
+Notes:
+  Emission mask (-13 dBm): Worst at 787.100 MHz: -13 dBm in 100 kHz beyond 100 kHz of the upper edge
+  Public-safety mask: Worst at 774.980 MHz: -35 dBm in 6.25 kHz, 763–775 MHz
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-132304_lte_b13_mobile_ps_fail_7636f3
+$ echo $?
+1
+```
+
+![LTE fail plot](docs/img/lte_plot_fail.png)
+
+The plot shows the conducted trace (left axis) with the same levels as ERP or EIRP on the right axis. On it are the channel and uplink band edge, the −13 dBm mask per RBW (narrower near-edge window close to the channel), Band 13's public-safety limits, and the ERP/EIRP limit as a flat-spectrum equivalent over the channel. It also marks the worst points and greys out regions that could not be judged. A passing Band 66 module, and the same Band 13 trace as a fixed station, are in [`examples/README.md`](examples/README.md#lte-exampleslte).
+
+### What each check means
+
+All limits come from `src/rfcomp/limits/lte.yaml`.
+
+| Check | Rule | Limit | Cite |
+|---|---|---|---|
+| Channel in `<band>` uplink | Channel edges inside the band's uplink range; margin is the clearance to the nearer edge. | e.g. B66 1710–1780 MHz | 47 CFR Part 22/24/27 |
+| ERP / EIRP | Channel power + antenna gain (− 2.15 dB for ERP). ERP in Bands 5, 12, 13, 71; EIRP in Bands 2, 4, 66. | B2 33 dBm EIRP; B4/B66 30 dBm EIRP; B5 38.45 dBm ERP; B12/B13 34.77 (portable) or 44.77 dBm ERP (mobile); B71 34.77 dBm ERP | §24.232(c), §27.50(d)(4), §22.913(a)(5), §27.50(c)(9)–(10), (b)(9)–(10) |
+| Emission mask (−13 dBm) | Worst out-of-channel power in the measurement window: 1 MHz (Bands 2, 4, 66) or 100 kHz (Bands 5, 12, 13, 71); near the edge, 1 % of the 26 dB EBW within 1 MHz (Bands 2, 4, 5, 66) or 30 kHz within 100 kHz (Bands 12, 13, 71). Points within half a window of the channel are skipped. | −13 dBm (43 + 10·log10 P) | §24.238, §27.53(h), §22.917, §27.53(g), §27.53(c) |
+| Public-safety mask (Band 13) | Worst power in 6.25 kHz over 763–775 and 793–805 MHz. | −35 dBm mobile/portable, −46 dBm fixed | §27.53(c)(3)–(4), (c)(6) |
+| PAPR | From `--papr`. Bands 2, 4, 66 only. | ≤ 13 dB | §24.232(d), §27.50(d)(5) |
+| Conducted power, 99% OBW, 26 dB EBW | Reported. | — | — |
+
+### Intentional differences from the legacy tool
+
+| Difference | Legacy page |
+|---|---|
+| **Channel containment** check added. | Channels are always inside the band; no check. |
+| **Device type** required; mobile limits in Bands 12/13; fixed-station power N/A where the rule gives no judgeable uplink limit; −46 dBm public safety for fixed stations. | Portable limits only. |
+| **Public safety split**: Band 13's 763–775 / 793–805 MHz limit is its own check, and the −13 dBm mask is judged there too. | One mask card; public-safety points judged only at −35 dBm. |
+| **Mask coverage guard**: only fully covered windows are judged; N/A until the trace spans every mask segment. | Judges every point, scaling partial windows at the trace ends; PASS on whatever is covered. |
+| **PAPR** from `--papr` (N/A in Bands 2, 4, 66 without it). | A PAPR field defaulting to 8 dB. |
+| **Antenna gain** required; cable loss via the offset. | Gain 2 dBi and loss 0.5 dB by default. |
+
+The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
+
+### Known limits
+
+- Golden cases are the legacy page's simulations and synthetic injected traces; no bench traces yet.
+- The tool is in RF review (`lte.yaml` `review: true`). The device-class values, and the 1 kHz minimum near-edge window (the legacy tool's floor, not a CFR value), are flagged `review: true`.
+- Band 13's GNSS limit (§27.53(f), 1559–1610 MHz) is not judged here; it belongs to GNSS/colocation.
+- Spurious emissions beyond the trace span (§2.1051, §2.1057) and frequency stability (§2.1055) need their own measurements.
 
 ## Development
 

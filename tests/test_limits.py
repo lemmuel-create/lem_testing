@@ -65,6 +65,8 @@ def test_formula_parameters_have_cites() -> None:
         limits.bw_containment,
         limits.dts_bandwidth,
         limits.cbrs_measurement,
+        limits.lte_measurement,
+        limits.lte_device_class,
     ):
         assert p.cite.strip()
 
@@ -74,3 +76,15 @@ def test_bw_containment_references_ism900_band() -> None:
     band = limits.fcc["ism900"]["band"]
     assert limits.bw_containment_band() == (band["loMHz"], band["hiMHz"])
     assert limits.bw_containment.review is True
+
+
+def test_lte_device_class_overrides_name_known_bands() -> None:
+    limits = load()
+    bands = limits.fcc["lte"]["bands"]
+    dc = limits.lte_device_class
+    assert dc.review is True and limits.lte_measurement.review is True
+    assert set(dc.overrides) <= set(bands)
+    for per in dc.overrides.values():
+        for o in per.values():
+            assert o.cite.strip()
+            assert o.limitDbm is not None or (o.note or "").strip()

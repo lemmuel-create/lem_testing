@@ -69,12 +69,14 @@ def cells(c: Check) -> tuple[str, str, str]:
         edges = f"{float(d['loMHz']):.3f}–{float(d['hiMHz']):.3f} MHz"
         band = f"{float(d['bandLoMHz']):g}–{float(d['bandHiMHz']):g} MHz"
         return edges, band, fmt_margin(c.margin, c.unit)
-    if d.get("key") == "mask" and c.value is not None:  # level in the window vs a per-MHz limit
-        w = float(d["windowHz"])
-        win = f"{w / 1e6:g} MHz" if w >= 1e6 else f"{w / 1e3:.0f} kHz"
+    if d.get("key") in ("mask", "mask_ps") and c.value is not None:
+        # level in the measurement window vs the limit: per MHz (CBRS) or in the window (LTE)
+        w, in_win = float(d["windowHz"]), bool(d.get("limitInWindow"))
+        khz = f"{w / 1e3:.4g}" if in_win else f"{w / 1e3:.0f}"
+        win = f"{w / 1e6:g} MHz" if w >= 1e6 else f"{khz} kHz"
         return (
             f"{c.value:.2f} dBm/{win}",
-            f"{c.limit:.2f} dBm/MHz",
+            f"{c.limit:.2f} dBm/{win if in_win else 'MHz'}",
             fmt_margin(c.margin, margin_unit(c.unit)),
         )
     return fmt(c.value, c.unit), fmt(c.limit, c.unit), fmt_margin(c.margin, margin_unit(c.unit))

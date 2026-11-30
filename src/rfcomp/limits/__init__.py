@@ -153,6 +153,50 @@ class CbrsMeasurement(_Model):
     reviewNote: str
 
 
+class LteMeasurement(_Model):
+    """LTE emission-mask measurement constants (§22.917(b), §24.238(b), §27.53)."""
+
+    cite: str
+    note: str
+    ebwNDb: float
+    nearEdgeMinRbwHz: float
+    review: bool
+    reviewNote: str
+
+
+class LteClassOverride(_Model):
+    """A band limit that differs for one device class (None = no judgeable power limit)."""
+
+    limitDbm: float | None
+    cite: str
+    note: str | None = None
+    aboveMHz: float | None = None
+    extraMaskDbm: float | None = None
+    extraMaskCite: str | None = None
+
+
+class LteDeviceClass(_Model):
+    """Device classes and the per-band values that differ from the portable values in sections."""
+
+    cite: str
+    note: str
+    classes: list[str]
+    overrides: dict[str, dict[str, LteClassOverride]]
+    review: bool
+    reviewNote: str
+
+    @field_validator("overrides")
+    @classmethod
+    def _known_classes(
+        cls, v: dict[str, dict[str, LteClassOverride]], info: Any
+    ) -> dict[str, dict[str, LteClassOverride]]:
+        classes = set(info.data.get("classes", []))
+        for band, per in v.items():
+            if unknown := set(per) - classes:
+                raise ValueError(f"{band}: unknown device class(es) {sorted(unknown)}")
+        return v
+
+
 class LimitsFile(_Model):
     meta: LimitsMeta
     root: LimitsRoot | None = None
@@ -171,6 +215,8 @@ class Limits(_Model):
     lte_mask_attenuation: MaskAttenuation
     cbrs_total_eirp: TotalEirp
     cbrs_measurement: CbrsMeasurement
+    lte_measurement: LteMeasurement
+    lte_device_class: LteDeviceClass
     bw_containment: BwContainment
     dts_bandwidth: NdbRule
 
@@ -260,6 +306,8 @@ def load() -> Limits:
         lte_mask_attenuation=MaskAttenuation.model_validate(fn["maskAttenuation"]),
         cbrs_total_eirp=TotalEirp.model_validate(fn["totalEirp"]),
         cbrs_measurement=CbrsMeasurement.model_validate(fn["cbrsMeasurement"]),
+        lte_measurement=LteMeasurement.model_validate(fn["lteMeasurement"]),
+        lte_device_class=LteDeviceClass.model_validate(fn["lteDeviceClass"]),
         bw_containment=BwContainment.model_validate(fn["bwContainment"]),
         dts_bandwidth=NdbRule.model_validate(fn["dtsBandwidth"]),
     )
