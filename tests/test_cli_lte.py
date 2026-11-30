@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -174,4 +175,5 @@ def test_unknown_band_or_device_is_rejected(tmp_path: Path) -> None:
 
 def test_antenna_gain_is_required(tmp_path: Path) -> None:
     r = analyze(tmp_path, B66, *B66_ARGS[:10], *B66_ARGS[12:])
-    assert r.exit_code == 2 and "--antenna-gain" in r.output
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", r.output)  # Typer/rich may colour usage errors
+    assert r.exit_code == 2 and "--antenna-gain" in plain
