@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from rfcomp.core.result import Result
-from rfcomp.techs import halow
+from rfcomp.techs import cbrs, halow
 
 REGISTRY: dict[str, Callable[..., Result]] = {
     "halow": halow.evaluate,
+    "cbrs": cbrs.evaluate,
 }
 
-__all__ = ["REGISTRY", "halow"]
+__all__ = ["REGISTRY", "cbrs", "halow"]

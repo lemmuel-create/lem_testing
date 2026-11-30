@@ -68,6 +68,11 @@ LOG_COLUMNS = [
     "offset_file_sha256",
     "antenna_gain_dBi",
     "method",
+    "device_class",
+    "bw_mhz",
+    "channel_low_MHz",
+    "channel_high_MHz",
+    "papr_db",
     "verdict",
     "n_fail",
     "rfcomp_version",
@@ -103,6 +108,11 @@ class RunMeta:
     offset_file_sha256: str
     antenna_gain_dBi: float
     method: str
+    device_class: str  # CBRS: eud | catA | catB
+    bw_mhz: float | None
+    channel_low_MHz: float | None
+    channel_high_MHz: float | None
+    papr_db: float | None
     verdict: str
     n_fail: int
     rfcomp_version: str
@@ -206,7 +216,8 @@ def write_trace_csv(path: Path, f: np.ndarray, a: np.ndarray) -> None:
 
 def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
     row = {k: run.get(k, "") for k in LOG_COLUMNS}
-    row["center_MHz"] = "" if run.get("center_MHz") is None else run["center_MHz"]
+    for k in ("center_MHz", "bw_mhz", "channel_low_MHz", "channel_high_MHz", "papr_db"):
+        row[k] = "" if run.get(k) is None else run[k]
     row["results_folder"] = str(run_dir.resolve())
     return row
 
