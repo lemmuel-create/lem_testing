@@ -707,7 +707,7 @@ def test_slow_analysis_does_not_block_the_server(
 
     def slow(*a, **k):  # noqa: ANN002, ANN003, ANN202
         on_main.append(threading.current_thread() is threading.main_thread())
-        time.sleep(1.5)
+        time.sleep(3.0)
         return real(*a, **k)
 
     monkeypatch.setattr(rfcomp.api, "analyze", slow)
@@ -717,6 +717,7 @@ def test_slow_analysis_does_not_block_the_server(
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://t"
         ) as ac:
+            assert (await ac.get("/healthz")).status_code == 200  # warm up (imports)
             t0 = time.monotonic()
 
             async def run() -> float:
@@ -738,7 +739,8 @@ def test_slow_analysis_does_not_block_the_server(
 
     t_run, t_health = asyncio.run(go())
     assert on_main == [False]  # analysis ran in a worker thread
-    assert t_health < 1.2 < t_run
+    assert t_run >= 3.0
+    assert t_health < t_run - 1.5  # answered while the analysis was still running
 
 
 def test_plot_uses_agg_like_the_cli(tmp_path: Path) -> None:
@@ -777,10 +779,11 @@ def test_rfcomp_results_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_serve_command_help() -> None:
-    r = CliRunner().invoke(cli_app, ["serve", "--help"])
+    r = CliRunner().invoke(cli_app, ["serve", "--help"], env={"NO_COLOR": "1", "COLUMNS": "200"})
     assert r.exit_code == 0
+    text = re.sub(r"\x1b\[[0-9;]*m", "", r.output)  # CI terminals may force colour
     for opt in ("--host", "--port", "--out", "--max-upload-mb"):
-        assert opt in r.output
+        assert opt in text
 
 
 def test_seed_example_root(tmp_path: Path) -> None:
