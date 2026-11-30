@@ -417,7 +417,7 @@ def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
     # not evaluated: grey the part of each N/A region inside the view
     drew_na = False
     for c in [*regions, *edges]:
-        if status(c) != "N/A":
+        if status(c) != "N/A" or c.detail.get("needsTrace"):  # not a span problem: no grey
             continue
         n0, n1 = float(c.detail["needLoMHz"]), float(c.detail["needHiMHz"])
         g0, g1 = max(n0, f0), min(n1, f1)
@@ -437,26 +437,32 @@ def _draw_wifi(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> No
         f, eirp, color=COLORS["trace"], lw=0.9, zorder=2, label=f"Trace as EIRP (+{gain:g} dBi)"
     )
 
-    # restricted bands: §15.209 EIRP level (average, or §15.35(b) peak) over each band
-    for i, c in enumerate(regions):
+    # restricted bands: §15.209 average and §15.35(b) peak EIRP levels over each band
+    labelled: set[str] = set()
+    for c in regions:
         r0, r1 = max(float(c.detail["needLoMHz"]), f0), min(float(c.detail["needHiMHz"]), f1)
         level = c.limit if c.limit is not None else c.detail.get("limitDbmPerMHz")
         if r1 <= r0 or level is None:
             continue
-        ax.axvspan(r0, r1, color=COLORS["limit"], alpha=0.05, lw=0, zorder=0.2)
+        rule = _restricted_rule(c)
+        peak = c.detail.get("detector") == "peak"
+        if not peak:
+            ax.axvspan(r0, r1, color=COLORS["limit"], alpha=0.05, lw=0, zorder=0.2)
         ax.hlines(
             float(level),
             r0,
             r1,
             color=COLORS["limit"],
-            lw=1.4,
+            lw=1.0 if peak else 1.4,
+            ls="--" if peak else "-",
             zorder=3,
             label=(
-                f"Restricted band ({_restricted_rule(c)}): {float(level):.2f} dBm/MHz"
-                if i == 0
-                else None
+                None
+                if rule in labelled
+                else f"Restricted band ({rule}): {float(level):.2f} dBm/MHz"
             ),
         )
+        labelled.add(rule)
 
     # U-NII out-of-band limit (−27 dBm/MHz, or the U-NII-3 mask) outside the sub-band region
     oob = [c for c in edges if c.detail.get("key", "").startswith("oob")]

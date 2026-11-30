@@ -291,9 +291,9 @@ U-NII-4 (5.850–5.895 GHz) and 6 GHz are out of scope.
 
 ```console
 uv run rfcomp analyze <trace.csv> --tech wifi24 --antenna-gain <dBi> [--channel 1-13] [--method peak|average] \
-    [--detector average|peak] --rbw <kHz>
+    [--detector average|peak] [--average-trace FILE | --peak-trace FILE] --rbw <kHz>
 uv run rfcomp analyze <trace.csv> --tech unii --class client|apIndoor|apOutdoor --bw 20|40|80|160 --channel <n> \
-    --antenna-gain <dBi> --rbw <kHz> [--eirp-above-30deg dBm]
+    --antenna-gain <dBi> --rbw <kHz> [--eirp-above-30deg dBm] [--detector average|peak] [--average-trace FILE | --peak-trace FILE]
 ```
 
 | Option | Meaning |
@@ -301,12 +301,56 @@ uv run rfcomp analyze <trace.csv> --tech unii --class client|apIndoor|apOutdoor 
 | `--antenna-gain` | Antenna gain, dBi. Required. It converts the conducted trace to EIRP for the restricted-band and U-NII out-of-band checks, and above 6 dBi it lowers the power and PSD limits dB for dB. |
 | `--channel` | **wifi24:** optional; the header reports the measured centre against it, and the VNA offset is read there. **unii:** required; with `--bw` it gives the nominal channel (centre 5000 + 5·ch MHz) and the sub-band. |
 | `--method` | **wifi24:** band-edge method, `peak` (20 dBc, default) or `average` (30 dBc). |
-| `--detector` | **wifi24:** the analyzer detector the trace was taken with. `average` (default) judges the restricted bands against the §15.209(a) average limit, −41.23 dBm/MHz EIRP; `peak` against the §15.35(b) peak limit, −21.23 dBm/MHz EIRP. It is shown in the header, the check labels and the runs log. The §15.247(d) floor always uses the average level. |
+| `--detector` | **wifi24, unii:** the analyzer detector the main trace was taken with, `average` (default) or `peak`. Above 1 GHz both §15.35(b) limits apply, so every restricted band gets two checks: **(EIRP, average)** against −41.23 dBm/MHz EIRP (§15.209(a)) and **(EIRP, peak)** against −21.23 dBm/MHz EIRP (§15.35(b)). Each check is judged on its own detector's trace (see below). The detector is shown in the header and the runs log. The §15.247(d) floor always uses the average level. |
+| `--average-trace` / `--peak-trace` | **wifi24, unii:** the other detector's trace of the same sweep, so both limits are judged in one run: `--average-trace` with `--detector peak`, `--peak-trace` with `--detector average`. Used for the restricted bands only. Its RBW comes from its header, else `--rbw`; the main trace's offset is applied. |
 | `--class` | **unii:** device class. Required. In U-NII-1 it sets the limits (client 24 dBm and 11 dBm/MHz; indoor or outdoor AP 30 dBm and 17 dBm/MHz). In U-NII-2A, 2C and 3 every class has the same limits. |
 | `--bw` | **unii:** channel width, MHz. Required. |
 | `--eirp-above-30deg` | **unii**, U-NII-1 `apOutdoor` only: measured maximum EIRP above 30° elevation, judged ≤ 21 dBm. N/A without it. |
 
-The other options (`--offset`, `--offset-from`, `--units`, `--json`, `--out`, `--operator`, `--dut`, `--notes`, `--no-plot`) work as for HaLow. A channel that straddles two sub-bands (e.g. 144, or 50 at 160 MHz), or reaches U-NII-4 or 6 GHz, is rejected with exit code 2. The runs log adds `channel`, `sub_band` and `eirp_above_30deg_dBm`, and fills `method` and `detector` (wifi24) or `device_class`, `bw_mhz` and `channel_low_MHz`/`channel_high_MHz` (unii).
+The other options (`--offset`, `--offset-from`, `--units`, `--json`, `--out`, `--operator`, `--dut`, `--notes`, `--no-plot`) work as for HaLow. A channel that straddles two sub-bands (e.g. 144, or 50 at 160 MHz), or reaches U-NII-4 or 6 GHz, is rejected with exit code 2. The runs log adds `channel`, `sub_band` and `eirp_above_30deg_dBm`, and fills `method` (wifi24), `device_class`, `bw_mhz` and `channel_low_MHz`/`channel_high_MHz` (unii), and `detector`, `second_trace_file` and `second_trace_sha256` (both).
+
+**Restricted bands with one trace.** A check without its own detector's trace is never a PASS by default:
+
+| Main trace | (EIRP, average) | (EIRP, peak) |
+|---|---|---|
+| `--detector average` | Judged. | N/A, "needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak)", unless `--peak-trace` is given. |
+| `--detector peak` | PASS if the peak trace is within −41.23 dBm/MHz (the average cannot exceed the peak). Otherwise N/A, "needs an average-detector trace (--average-trace FILE or rerun with --detector average)", unless `--average-trace` is given. | Judged. |
+
+A peak trace above the average limit therefore never gives a plain `Overall: PASS`. It gives `Overall: PASS (not evaluated: Restricted … (EIRP, average))`, or FAIL. For example, the failing channel 11 trace below, read as a peak-detector trace:
+
+```console
+$ uv run rfcomp analyze examples/wifi24/wifi24_ch11_ofdm20_22dbm_fail.csv --tech wifi24 --antenna-gain 2 --channel 11 --detector peak --no-plot
+rfcomp 0.5.2 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
+In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
+4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method, peak detector
+Measured 6 dB centre 2461.9833 MHz (-16.7 kHz from channel 11, 2462 MHz)
+
+Check                                                           Value                  Limit         Margin  Result  Cite
+--------------------------------------  -----------------------------  ---------------------  -------------  ------  ----------------------------------------
+6 dB bandwidth                                          17908.404 kHz            500.000 kHz  17408.404 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                                 18494.276 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                                        22.00 dBm              30.00 dBm        8.00 dB  PASS    47 CFR §15.247(b)(3)
+Peak PSD                                              -15.05 dBm/3kHz          8.00 dBm/3kHz       23.05 dB  PASS    47 CFR §15.247(e)
+Band edge < 2400 MHz (peak)                                 75.48 dBc              20.00 dBc       55.48 dB  PASS    47 CFR §15.247(d)
+Band edge > 2483.5 MHz (peak)                               48.16 dBc              20.00 dBc       28.16 dB  PASS    47 CFR §15.247(d)
+Restricted 2483.5–2500 (EIRP, average)                              —                      —              —  N/A     47 CFR §15.205(a), §15.209(a)
+Restricted 2483.5–2500 (EIRP, peak)                    -35.98 dBm/MHz         -21.23 dBm/MHz       14.76 dB  PASS    47 CFR §15.205(a), §15.209(a), §15.35(b)
+Restricted 2310–2390 (EIRP, average)                   -67.09 dBm/MHz         -41.23 dBm/MHz       25.86 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP, peak)                      -67.09 dBm/MHz         -21.23 dBm/MHz       45.86 dB  PASS    47 CFR §15.205(a), §15.209(a), §15.35(b)
+20 dB BW in band [RF review]            M1 2451.337 / M2 2472.633 MHz  2400.000–2483.500 MHz  10866.780 kHz  PASS    47 CFR §15.215(c)
+
+Notes:
+  Restricted 2483.5–2500 (EIRP, average): Not evaluated: the peak-detector trace reaches -35.98 dBm/MHz, above the average limit -41.23 dBm/MHz; needs an average-detector trace (--average-trace FILE or rerun with --detector average).
+  Restricted 2310–2390 (EIRP, average): Judged on the peak-detector trace: it is within the average limit, and the average cannot exceed the peak.
+
+Overall: PASS (not evaluated: Restricted 2483.5–2500 (EIRP, average))
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-140459_wifi24_ch11_ofdm20_22dbm_fail_d7f205
+$ echo $?
+0
+```
 
 ### Trace span
 
@@ -318,13 +362,13 @@ For U-NII-1 and 2A this means sweeping down to 4500 MHz to judge the 4500–5150
 
 ```console
 $ uv run rfcomp analyze examples/wifi24/wifi24_ch11_ofdm20_22dbm_fail.csv --tech wifi24 --antenna-gain 2 --channel 11 --dut "Wi-Fi module (example)"
-rfcomp 0.5.1 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
+rfcomp 0.5.2 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
 In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
 4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method, average detector
 Measured 6 dB centre 2461.9833 MHz (-16.7 kHz from channel 11, 2462 MHz)
 
 Check                                                           Value                  Limit         Margin  Result  Cite
---------------------------------------  -----------------------------  ---------------------  -------------  ------  -----------------------------
+--------------------------------------  -----------------------------  ---------------------  -------------  ------  ----------------------------------------
 6 dB bandwidth                                          17908.404 kHz            500.000 kHz  17408.404 kHz  PASS    47 CFR §15.247(a)(2)
 99% OBW                                                 18494.276 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
 Channel power (est.)                                        22.00 dBm              30.00 dBm        8.00 dB  PASS    47 CFR §15.247(b)(3)
@@ -332,14 +376,20 @@ Peak PSD                                              -15.05 dBm/3kHz          8
 Band edge < 2400 MHz (peak)                                 75.48 dBc              20.00 dBc       55.48 dB  PASS    47 CFR §15.247(d)
 Band edge > 2483.5 MHz (peak)                               48.16 dBc              20.00 dBc       28.16 dB  PASS    47 CFR §15.247(d)
 Restricted 2483.5–2500 (EIRP, average)                 -35.98 dBm/MHz         -41.23 dBm/MHz       -5.24 dB  FAIL    47 CFR §15.205(a), §15.209(a)
+Restricted 2483.5–2500 (EIRP, peak)                                 —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
 Restricted 2310–2390 (EIRP, average)                   -67.09 dBm/MHz         -41.23 dBm/MHz       25.86 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP, peak)                                   —                      —              —  N/A     47 CFR §15.205(a), §15.209(a), §15.35(b)
 20 dB BW in band [RF review]            M1 2451.337 / M2 2472.633 MHz  2400.000–2483.500 MHz  10866.780 kHz  PASS    47 CFR §15.215(c)
 
-Overall: FAIL
+Notes:
+  Restricted 2483.5–2500 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+  Restricted 2310–2390 (EIRP, peak): Not evaluated: needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak).
+
+Overall: FAIL (not evaluated: Restricted 2483.5–2500 (EIRP, peak), Restricted 2310–2390 (EIRP, peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-134903_wifi24_ch11_ofdm20_22dbm_fail_16af01
+Results: ~/rfcomp-results/20261130-140500_wifi24_ch11_ofdm20_22dbm_fail_ae4acd
 $ echo $?
 1
 ```
@@ -360,7 +410,8 @@ All limits come from `src/rfcomp/limits/wifi24.yaml`, `unii.yaml` and the §15.2
 | Channel power (est.) | Integrated over 2400–2483.5 MHz. N/A if the signal is cut off by the span (FAIL if already over). | 30 dBm − (G − 6) | §15.247(b)(3), (b)(4) |
 | Peak PSD | Highest in-band point scaled from RBW to 3 kHz. | 8 dBm/3 kHz − (G − 6) | §15.247(e) |
 | Band edge < 2400 / > 2483.5 MHz | In-band peak minus the highest point at or beyond the edge. No attenuation below the §15.209 level is required, so the requirement is capped there. | ≥ 20 dBc (peak) or 30 dBc (average) | §15.247(d) |
-| Restricted 2483.5–2500 / 2310–2390 | Every point as EIRP per MHz. The label names the detector. | ≤ −41.23 dBm/MHz (average) or −21.23 dBm/MHz (`--detector peak`) | §15.205(a), §15.209(a); §15.35(b) for peak |
+| Restricted 2483.5–2500 / 2310–2390 (EIRP, average) | Every point as EIRP per MHz, on the average trace (or the peak trace as an upper bound). | ≤ −41.23 dBm/MHz | §15.205(a), §15.209(a) |
+| Restricted 2483.5–2500 / 2310–2390 (EIRP, peak) | Every point as EIRP per MHz, on the peak trace. | ≤ −21.23 dBm/MHz | §15.205(a), §15.209(a), §15.35(b) |
 | 20 dB BW in band | M1 ≥ 2400 and M2 ≤ 2483.5 MHz (RF review). | clearance ≥ 0 | §15.215(c) |
 | 99% OBW | Reported. | — | — |
 
@@ -374,7 +425,7 @@ All limits come from `src/rfcomp/limits/wifi24.yaml`, `unii.yaml` and the §15.2
 | Channel power (est.) | Integrated over the sub-band. | U-NII-1 client 24, AP 30; 2A/2C min(24, 11 + 10·log10(B)); U-NII-3 30 dBm; − (G − 6) | §15.407(a) |
 | Peak PSD | Trace peak scaled to 1 MHz (500 kHz in U-NII-3). | 11 / 17 dBm/MHz; 30 dBm/500 kHz; − (G − 6) | §15.407(a) |
 | Unwanted below / above | EIRP per MHz outside the out-of-band region (5150–5350, 5470–5725 or 5725–5850 MHz). | −27 dBm/MHz, or the U-NII-3 mask (27 → 15.6 → 10 → −27 dBm/MHz at 0, 5, 25, 75 MHz) | §15.407(b) |
-| Restricted 4500–5150 / 5350–5460 | EIRP per MHz. | ≤ −41.23 dBm/MHz | §15.205(a), §15.209(a) |
+| Restricted 4500–5150 / 5350–5460 (EIRP, average / peak) | EIRP per MHz; the same two checks as wifi24. | ≤ −41.23 / −21.23 dBm/MHz | §15.205(a), §15.209(a); §15.35(b) for peak |
 | EIRP above 30° | U-NII-1 outdoor AP, from `--eirp-above-30deg` (RF review). | ≤ 21 dBm | §15.407(a)(1)(i) |
 | EIRP (TPC), DFS | Reported: whether TPC is required (EIRP ≥ 27 dBm in 2A/2C) and the DFS detection threshold (−62 or −64 dBm). | — | §15.407(h) |
 
@@ -385,6 +436,7 @@ All limits come from `src/rfcomp/limits/wifi24.yaml`, `unii.yaml` and the §15.2
 | **wifi24 §15.247(d) on every out-of-band point**, as two checks (below 2400, above 2483.5 MHz), capped at the §15.209 level. | Judged 2390–2400 MHz only. |
 | **Coverage rule**: restricted bands must be covered end to end; otherwise N/A, never PASS. | Judged whatever part of the band the trace had. |
 | **U-NII out-of-band split**: §15.407(b) below and above, and each restricted band, are separate checks. | One merged card. |
+| **Both §15.35(b) detectors** on every restricted band: an average check (−41.23) and a peak check (−21.23 dBm/MHz EIRP), each judged on its own detector's trace (`--detector`, `--average-trace`, `--peak-trace`). | Average limit only. |
 | **TPC is INFO**, not FAIL. | The EIRP card turned red at ≥ 27 dBm. |
 | **Containment** checks added (wifi24 §15.215(c) 20 dB width; U-NII nominal channel in its sub-band), and the U-NII-1 outdoor-AP elevation EIRP check. | None. |
 | **Antenna gain and U-NII device class are required.** | Defaults (2 dBi / 3 dBi). |
@@ -396,7 +448,7 @@ The golden cases each difference changes are listed in `docs/MIGRATION_PLAN.md`.
 - Golden cases are the legacy pages' simulations and synthetic traces (pasted or injected); no bench traces yet.
 - Both tools are in RF review (`wifi24.yaml` and `unii.yaml` `review: true`).
 - The fixed point-to-point antenna rules (§15.247(c)(1)(i) 1 dB per 3 dB; U-NII-1 up to 23 dBi; U-NII-3 no reduction) are not modelled. Above 6 dBi the limits always drop dB for dB, which is conservative for point-to-point.
-- One detector per run: an average trace is judged against the average limit and a peak trace against the peak limit (`--detector`). Judging both needs two runs, one per trace. U-NII restricted bands always use the average limit.
+- With one trace, the restricted-band check for the other detector is N/A (or, for a peak trace within the average limit, a PASS on the bound). Give both traces (`--average-trace` / `--peak-trace`) to judge both limits.
 - DFS and TPC behaviour cannot be judged from a spectrum trace; only their thresholds are reported.
 
 ## LTE analysis

@@ -4,8 +4,8 @@ Port of legacy/rf-lab/tools/wifi-24 (status `review`). Trace measurements are ch
 golden cases in tests/golden/wifi24/. Departures from the page are listed under "Intentional
 differences" in docs/MIGRATION_PLAN.md: separate dBc checks below and above the band (the page
 judged 2390–2400 MHz only), no PASS on a partly covered region, and a §15.215(c) containment check.
-The trace detector (`detector`, default average) picks the restricted-band limit: §15.209(a)
-average (−41.23 dBm/MHz EIRP) or §15.35(b) peak (−21.23 dBm/MHz EIRP).
+Each restricted band is judged for both §15.35(b) detectors (average −41.23 and peak −21.23 dBm/MHz
+EIRP): `detector` names the main trace's detector, and an optional second trace supplies the other.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from typing import Literal
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict
 
 from rfcomp.core.measure import channel_power, max_in_range, n_db_bandwidth, obw
@@ -20,7 +21,12 @@ from rfcomp.core.result import Check, Result
 from rfcomp.core.trace import Trace
 from rfcomp.core.units import field_dbuv_to_eirp, scale_to_bw
 from rfcomp.limits import Limits, load
-from rfcomp.techs._regions import dbc_check, limit_check, widen_note
+from rfcomp.techs._regions import (
+    RestrictedSource,
+    dbc_check,
+    restricted_checks,
+    widen_note,
+)
 
 SECTION = "wifi24"
 OBW_FRAC = 0.99
@@ -68,7 +74,48 @@ def restricted_eirp_dbm_per_mhz(
     return field_dbuv_to_eirp(g["above960MHz"][key], g["distanceM"])
 
 
-def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> Result:
+def restricted_sources(
+    trace: Trace,
+    rbw: float,
+    gain: float,
+    ref_hz: float,
+    detector: str,
+    average_trace: Trace | None,
+    peak_trace: Trace | None,
+) -> dict[str, RestrictedSource]:
+    """Traces per detector for the restricted bands: the main one, plus the other detector's."""
+    other = {"average": peak_trace, "peak": average_trace}
+    same = {"average": average_trace, "peak": peak_trace}[detector]
+    if same is not None:
+        raise ValueError(f"the main trace is already the {detector}-detector trace")
+    srcs = {detector: _source(trace.f, trace.a, rbw, gain, ref_hz, "main")}
+    o = other[detector]
+    if o is not None:
+        o_det = "peak" if detector == "average" else "average"
+        if not o.rbw:
+            raise ValueError(f"the {o_det}-detector trace needs an RBW")
+        srcs[o_det] = _source(o.f, o.a, o.rbw, gain, ref_hz, f"{o_det}-trace")
+    return srcs
+
+
+def _source(f, a, rbw: float, gain: float, ref_hz: float, name: str) -> RestrictedSource:
+    conv = 10 * math.log10(ref_hz / rbw)  # legacy: lvl + 10·log10(1e6 / rbw) + gain
+    return RestrictedSource(
+        np.asarray(f, dtype=float),
+        np.asarray(a, dtype=float),
+        lambda v, _f: v + conv + gain,
+        rbw,
+        name,
+    )
+
+
+def evaluate(
+    trace: Trace,
+    cfg: Wifi24Config,
+    limits: Limits | None = None,
+    average_trace: Trace | None = None,
+    peak_trace: Trace | None = None,
+) -> Result:
     """Run every 2.4 GHz check on a conducted analyzer trace (MHz, dBm per RBW).
 
     Same measurements as legacy/rf-lab/tools/wifi-24 measure(), at full precision:
@@ -79,7 +126,8 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
       - §15.247(d) dBc below 2400 and above 2483.5 MHz (two checks; in-band peak as reference). No
         attenuation below the §15.209 level is required, so the requirement is capped there,
       - restricted bands 2483.5–2500 and 2310–2390 MHz: level + 10·log10(1 MHz / RBW) + gain
-        <= §15.209 EIRP (two checks),
+        <= the §15.209 average and §15.35(b) peak EIRP limits (two checks per band, one per
+        detector; `average_trace` / `peak_trace` give the detector the main trace lacks),
       - §15.215(c): the 20 dB bandwidth inside 2400–2483.5 MHz (intentional addition).
     """
     lim = limits or load()
@@ -227,13 +275,9 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
         )
 
     # --- conversion to EIRP per MHz (restricted bands, and the §15.247(d) floor) -----------------
-    r_lim = restricted_eirp_dbm_per_mhz(lim, cfg.detector)
     floor_lim = restricted_eirp_dbm_per_mhz(lim)  # §15.247(d) floor: always the average limit
     ref_bw = rules["restrictedRefHz"]
     conv_db = 10 * math.log10(ref_bw / rbw)
-
-    def to_eirp(v: float, _f: float) -> float:
-        return v + conv_db + gain  # legacy: lvl + 10·log10(1e6 / rbw) + gain
 
     # the §15.209 level in trace units (conducted dBm per RBW)
     floor_trace = floor_lim - conv_db - gain
@@ -278,31 +322,25 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
         detail={"method": cfg.band_edge_method, "edgeMHz": hi},
     )
 
-    # --- restricted bands (EIRP) ------------------------------------------------------------------
-    def restricted(key: str, band: dict) -> Check:
+    # --- restricted bands (EIRP), both detectors ------------------------------------------------
+    srcs = restricted_sources(trace, rbw, gain, ref_bw, cfg.detector, average_trace, peak_trace)
+    r_lims = {d: restricted_eirp_dbm_per_mhz(lim, d) for d in ("average", "peak")}
+    r_cites = {
+        "average": cfr(lim, rules["citeRestricted"]),
+        "peak": cfr(lim, rules["citeRestrictedPeak"]),
+    }
+
+    def restricted(key: str, band: dict) -> list[Check]:
         r_lo, r_hi = band["loMHz"], band["hiMHz"]
-        return limit_check(
+        return restricted_checks(
             key=key,
-            label=f"Restricted {r_lo:g}–{r_hi:g} (EIRP, {cfg.detector})",
-            f=f,
-            a=a,
+            lo=r_lo,
+            hi=r_hi,
+            traces=srcs,
             in_region=lambda x: r_lo <= x <= r_hi,
-            limit_fn=lambda _x: r_lim,
-            convert=to_eirp,
-            need_lo=r_lo,
-            need_hi=r_hi,
-            cite=cfr(
-                lim, rules["citeRestrictedPeak" if cfg.detector == "peak" else "citeRestricted"]
-            ),
-            unit="dBm/MHz",
-            detail={
-                "detector": cfg.detector,
-                "loMHz": r_lo,
-                "hiMHz": r_hi,
-                "antennaGainDbi": gain,
-                "rbwHz": rbw,
-                "refHz": ref_bw,
-            },
+            limits=r_lims,
+            cites=r_cites,
+            detail={"antennaGainDbi": gain, "refHz": ref_bw, "mainDetector": cfg.detector},
         )
 
     return Result(
@@ -314,8 +352,8 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
             psd_check,
             be_low,
             be_high,
-            restricted("restricted_high", ra),
-            restricted("restricted_low", rb),
+            *restricted("restricted_high", ra),
+            *restricted("restricted_low", rb),
             containment,
         ],
     )

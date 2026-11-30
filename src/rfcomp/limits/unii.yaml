@@ -138,6 +138,7 @@ functions:
     oobRefHz: 1000000
     citeOobRbw: §15.407(b)(8)
     citeRestricted: §15.205(a), §15.209(a); §15.407(b)(10)
+    citeRestrictedPeak: §15.205(a), §15.209(a), §15.35(b); §15.407(b)(10)
     elevationEirpDbm: 21
     elevationAboveDeg: 30
     citeElevation: §15.407(a)(1)(i)
