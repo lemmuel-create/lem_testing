@@ -64,6 +64,7 @@ def test_formula_parameters_have_cites() -> None:
         limits.cbrs_total_eirp,
         limits.bw_containment,
         limits.dts_bandwidth,
+        limits.cbrs_measurement,
     ):
         assert p.cite.strip()
 

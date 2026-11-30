@@ -71,3 +71,18 @@ functions:
     cite: §96.41(b)
     note: Total EIRP limit for a B MHz channel = eirpDbmPer10MHz + 10·log10(B / perMHz).
     perMHz: 10
+  cbrsMeasurement:
+    cite: §96.41(b), §96.41(e)(3)
+    note: >-
+      Measurement windows. EIRP is a density per 10 MHz (eirpWindowMHz) and CBSD PSD per 1 MHz
+      (psdWindowMHz); the emission mask is integrated over maskWindowMHz, or within the first
+      sections.cbrs.mask.nearEdgeWidthMHz of the channel edge over nearEdgeRbwFracOfEbw of the
+      ebwNDb emission bandwidth (at least nearEdgeMinRbwHz). Adjacent channels for EUD ACLR are the
+      same width as the assigned channel.
+    eirpWindowMHz: 10
+    psdWindowMHz: 1
+    maskWindowMHz: 1
+    ebwNDb: 26
+    nearEdgeMinRbwHz: 1000
+    review: true
+    reviewNote: nearEdgeMinRbwHz (1 kHz) is the legacy tool's floor, not a CFR value; needs RF sign-off.
