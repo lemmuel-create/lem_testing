@@ -1,0 +1,43 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import field, run_fields %}
+{% block title %}Co-location{% endblock %}
+{% block main %}
+<h1>Co-location</h1>
+<div class="review">In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).</div>
+<form method="get" action="/coloc" class="techpick">
+  <label for="cmd-pick">Analysis</label>
+  <select id="cmd-pick" name="cmd" data-autosubmit>
+    <option value="">— choose —</option>
+    {% for c, label in coloc_cmds.items() %}<option value="{{ c }}"{% if c == cmd %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit">Show options</button></noscript>
+</form>
+{% if error %}<div class="error" role="alert"><strong>Error:</strong> {{ error }}</div>{% endif %}
+{% if cmd %}
+<form method="post" action="/coloc" enctype="multipart/form-data" class="runform">
+  <input type="hidden" name="cmd" value="{{ cmd }}">
+  <fieldset>
+    <legend>Radio list <abbr title="required">*</abbr></legend>
+    <div class="field">
+      <label for="f-radios_file">Upload (YAML or CSV)</label>
+      <input type="file" id="f-radios_file" name="radios_file">
+      <p class="help">Radio list, YAML or CSV (columns: tech, band, freq_mhz, bw_mhz, pwr_dbm, gain_dbi, duty_pct, separation_cm, ...). {{ max_upload }} at most.</p>
+    </div>
+    <div class="field">
+      <label for="f-saved">or a saved one</label>
+      <select id="f-saved" name="saved">
+        <option value="">—</option>
+        {% for s in saved %}<option value="{{ s.value }}"{% if values.get('saved') == s.value %} selected{% endif %}>{{ s.label }}</option>{% endfor %}
+      </select>
+      <p class="help">The radio list of an earlier co-location run (an uploaded file, or the list as used by a CLI run).</p>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend><code>rfcomp coloc {{ cmd }}</code> options</legend>
+    {% for ff in fields %}{{ field(ff, values) }}{% else %}<p class="muted">No options.</p>{% endfor %}
+  </fieldset>
+  {{ run_fields(values, duts) }}
+  <p><button type="submit">Run {{ cmd }}</button></p>
+</form>
+{% endif %}
+{% endblock %}

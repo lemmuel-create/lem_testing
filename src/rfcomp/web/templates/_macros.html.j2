@@ -1,0 +1,78 @@
+{% macro verdict(v) -%}
+<span class="pill {{ {'PASS': 'pass', 'FAIL': 'fail', 'INFO': 'info', 'N/A': 'na', 'MEASURE': 'measure'}.get(v, 'other') }}">{{ v or '—' }}</span>
+{%- endmacro %}
+
+{% macro runs_table(rows) -%}
+<div class="scroll">
+<table class="grid">
+  <thead><tr><th>Date</th><th>Run</th><th>Tech</th><th>DUT</th><th>Band / channel</th><th>Class</th><th>Operator</th><th>Result</th><th>Failed checks</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="nowrap">{{ r.timestamp_local[:16].replace('T', ' ') }}</td>
+      <td><a href="/runs/{{ r.run_name | q }}">{{ r.run_name }}</a></td>
+      <td>{{ r.tech }}</td>
+      <td>{{ r.dut }}</td>
+      <td>{{ r.band or r.sub_band }}{% if r.channel %} ch {{ r.channel }}{% endif %}{% if r.channel_low_MHz %} {{ '%.3f' | format(r.channel_low_MHz | float) }}–{{ '%.3f' | format(r.channel_high_MHz | float) }} MHz{% elif r.center_MHz %} {{ r.center_MHz }} MHz{% endif %}</td>
+      <td>{{ r.device_class or r.use_condition }}</td>
+      <td>{{ r.operator }}</td>
+      <td>{{ verdict(r.verdict) }}</td>
+      <td class="small">{{ r.failed_checks }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">No runs yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro field(ff, values) -%}
+{% set v = values.get(ff.name, '') %}
+<div class="field{% if ff.required %} required{% endif %}">
+  <label for="f-{{ ff.name }}">{{ ff.label }}{% if ff.required %} <abbr title="required">*</abbr>{% endif %}{% if ff.one_of %} <span class="oneof">({{ ff.one_of }})</span>{% endif %}</label>
+  {% if ff.kind == 'file' %}
+    <input type="file" id="f-{{ ff.name }}" name="{{ ff.name }}"{% if ff.required %} required{% endif %}>
+  {% elif ff.kind == 'choice' %}
+    <select id="f-{{ ff.name }}" name="{{ ff.name }}"{% if ff.required %} required{% endif %}>
+      <option value="">{% if ff.required %}— choose —{% else %}(default{% if ff.default %} {{ ff.default }}{% endif %}){% endif %}</option>
+      {% for c in ff.choices %}<option value="{{ c }}"{% if v == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  {% elif ff.kind == 'tristate' %}
+    <select id="f-{{ ff.name }}" name="{{ ff.name }}">
+      <option value="">(from the radio list)</option>
+      <option value="yes"{% if v == 'yes' %} selected{% endif %}>yes</option>
+      <option value="no"{% if v == 'no' %} selected{% endif %}>no</option>
+    </select>
+  {% elif ff.kind == 'bool' %}
+    <input type="checkbox" id="f-{{ ff.name }}" name="{{ ff.name }}"{% if v in ('on', 'true', 'yes', '1') %} checked{% endif %}>
+  {% elif ff.kind in ('number', 'int') %}
+    <input type="text" inputmode="decimal" id="f-{{ ff.name }}" name="{{ ff.name }}" value="{{ v }}"{% if ff.required %} required{% endif %}{% if ff.default %} placeholder="{{ ff.default }}"{% endif %}>
+  {% else %}
+    <input type="text" id="f-{{ ff.name }}" name="{{ ff.name }}" value="{{ v }}"{% if ff.default %} placeholder="{{ ff.default }}"{% endif %}>
+  {% endif %}
+  <p class="help">{{ ff.help }}</p>
+</div>
+{%- endmacro %}
+
+{% macro run_fields(values, duts) -%}
+<fieldset>
+  <legend>Run</legend>
+  <div class="field">
+    <label for="f-dut">--dut</label>
+    <input type="text" id="f-dut" name="dut" list="duts" value="{{ values.get('dut', '') }}" autocomplete="off">
+    <datalist id="duts">{% for d in duts %}<option value="{{ d }}">{% endfor %}</datalist>
+    <p class="help">Device under test (runs log, plot title, reports).</p>
+  </div>
+  <div class="field required">
+    <label for="f-operator">Operator <abbr title="required">*</abbr></label>
+    <input type="text" id="f-operator" name="operator" value="{{ values.get('operator', '') }}" required>
+    <p class="help">Who ran the measurement (remembered in this browser).</p>
+  </div>
+  <div class="field">
+    <label for="f-notes">--notes</label>
+    <input type="text" id="f-notes" name="notes" value="{{ values.get('notes', '') }}">
+    <p class="help">Free-text notes (runs log).</p>
+  </div>
+</fieldset>
+{%- endmacro %}

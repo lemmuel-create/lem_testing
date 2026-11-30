@@ -4,11 +4,13 @@ Each `rfcomp analyze` run writes `<root>/<run>/` (root default `~/rfcomp-results
 `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>`, containing `<run>_plot.png`, `<run>_checks.csv`,
 `<run>_run.json` and `<run>_trace_used.csv`. `rfcomp coloc` runs (tech `coloc-im`, `coloc-mpe`,
 `coloc-plan`) have no trace: they write `<run>_radios_used.csv` and their own tables instead.
+Dashboard runs also keep copies of their uploaded input files in `<run>/inputs/`.
 Files are written into a hidden temp folder that is renamed into place when complete.
 Existing folders are never overwritten or deleted.
 
 `<root>/runs_log.csv` is derived data: it is rebuilt from the `<run>_run.json` files after every run
-(newest first) and by `rfcomp log rebuild`.
+(newest first) and by `rfcomp log rebuild`. The rebuild holds an exclusive lock on the root folder
+(flock), so concurrent runs (CLI processes or dashboard requests) never interleave their writes.
 """
 
 from __future__ import annotations
@@ -22,7 +24,9 @@ import os
 import secrets
 import shutil
 import subprocess
-from collections.abc import Callable
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -100,6 +104,7 @@ LOG_COLUMNS = [
     "results_folder",
 ]
 LOG_NAME = "runs_log.csv"
+INPUTS_DIR = "inputs"  # dashboard runs: copies of the uploaded input files
 REPORTS_DIR = "reports"  # `rfcomp report` output, next to the run folders
 
 
@@ -254,11 +259,46 @@ def _log_row(run_dir: Path, run: dict[str, Any]) -> dict[str, Any]:
     return row
 
 
+_LOG_THREAD_LOCK = threading.Lock()
+#: pyplot keeps global state: one plot at a time per process
+PLOT_LOCK = threading.Lock()
+
+
+@contextmanager
+def log_lock(root: Path) -> Iterator[None]:
+    """Exclusive lock for writing `root/runs_log.csv`, across threads and processes.
+
+    Locks the root folder itself (flock on its descriptor), so no lock file is left behind. Where
+    flock is not available (Windows) only threads of this process are serialised.
+    """
+    with _LOG_THREAD_LOCK:
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover - Windows
+            yield
+            return
+        fd = os.open(root, os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
 def rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
     """Rebuild `root/runs_log.csv` from every `<run>/<run>_run.json`, newest first.
 
-    Writes a temp file and replaces the log. Returns (log path, rows, skipped folder notes).
+    Writes a temp file and replaces the log, under `log_lock`. Returns (log path, rows, skipped
+    folder notes).
     """
+    with log_lock(root):
+        return _rebuild_log(root)
+
+
+def _rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
     rows: list[dict[str, Any]] = []
     skipped: list[str] = []
     for d in sorted(root.iterdir()):
@@ -325,8 +365,13 @@ def _write_files(
     plot: bool,
     tables: Tables | None = None,
     plotter: Plotter | None = None,
+    inputs: dict[str, Path] | None = None,
 ) -> None:
     n = meta.run_name
+    if inputs:
+        (folder / INPUTS_DIR).mkdir()
+        for name, src in inputs.items():
+            shutil.copyfile(src, folder / INPUTS_DIR / name)
     write_checks_csv(folder / f"{n}_checks.csv", meta.run_id, result)
     if f is not None and a is not None:
         write_trace_csv(folder / f"{n}_trace_used.csv", f, a)
@@ -337,20 +382,22 @@ def _write_files(
         json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     if plot and plotter is not None:
-        plotter(folder / f"{n}_plot.png", meta)
+        with PLOT_LOCK:
+            plotter(folder / f"{n}_plot.png", meta)
     elif plot and f is not None and a is not None:
         from rfcomp.reports.plot import plot_run  # matplotlib only when plotting
 
-        plot_run(
-            folder / f"{n}_plot.png",
-            f,
-            a,
-            result,
-            title=f"{meta.tech.upper()} · {Path(meta.input_file).name}"
-            + (f" · {meta.dut}" if meta.dut else ""),
-            footer=f"{meta.run_name} · {meta.timestamp_local} · rfcomp {meta.rfcomp_version}"
-            f" ({meta.git_commit}) · limits {meta.limits_version} · input {meta.input_file}",
-        )
+        with PLOT_LOCK:
+            plot_run(
+                folder / f"{n}_plot.png",
+                f,
+                a,
+                result,
+                title=f"{meta.tech.upper()} · {Path(meta.input_file).name}"
+                + (f" · {meta.dut}" if meta.dut else ""),
+                footer=f"{meta.run_name} · {meta.timestamp_local} · rfcomp {meta.rfcomp_version}"
+                f" ({meta.git_commit}) · limits {meta.limits_version} · input {meta.input_file}",
+            )
 
 
 def write_run(
@@ -367,10 +414,12 @@ def write_run(
     plot: bool = True,
     tables: Tables | None = None,
     plotter: Plotter | None = None,
+    inputs: dict[str, Path] | None = None,
 ) -> tuple[Path, RunMeta]:
     """Write a new run folder under `root` and return (folder, final metadata).
 
-    `meta.run_name`, `run_id` and `results_folder` are filled in here. Files go into a hidden temp
+    `meta.run_name`, `run_id` and `results_folder` are filled in here. `inputs` (name -> file) are
+    copied into `<run>/inputs/`. Files go into a hidden temp
     folder that is renamed into place when complete; an existing folder is never replaced. On a
     name clash a new run_id is drawn (a fixed `name` that already exists raises FileExistsError).
     """
@@ -389,7 +438,7 @@ def write_run(
             continue
         m = replace(meta, run_name=rname, run_id=rid, results_folder=str(final.resolve()))
         try:
-            _write_files(tmp, m, result, f, a, settings, plot, tables, plotter)
+            _write_files(tmp, m, result, f, a, settings, plot, tables, plotter, inputs)
             if final.exists():  # appeared while writing
                 shutil.rmtree(tmp)
                 if name:

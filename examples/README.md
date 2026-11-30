@@ -933,6 +933,21 @@ Overall: FAIL (7 FAIL, 14 N/A, 14 MEASURE, 18 RF review)
 
 See [Device reports](../README.md#device-reports) for the options and contents.
 
+## Dashboard demo (`examples/dashboard/`)
+
+`seed_example_root.py` puts the 13 runs above (under DUT "Specter sensor (example)") and one device report into a new temporary results root, through the same service functions the dashboard uses: each run keeps its input files in `inputs/`. `--serve` then starts the dashboard on it. See [Dashboard](../README.md#dashboard).
+
+```console
+$ uv run python examples/dashboard/seed_example_root.py --serve --port 8765
+PASS  20261130-153615_halow_sim_1mhz_915_24dbm_pass_f91768
+FAIL  20261130-153616_halow_sim_1mhz_902p5_24dbm_fail_fee674
+...
+PASS  20261130-153618_coloc-plan_specter_sensor_06bc93
+Report 20261130-153618_specter-sensor-example_225397: FAIL
+Results root: /tmp/rfcomp-dashboard-demo-...
+Dashboard: http://127.0.0.1:8765/
+```
+
 ## Run outputs
 
 After the runs above, `~/rfcomp-results` holds one folder per successful run (the option errors wrote nothing) and the runs log:

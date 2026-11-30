@@ -1,0 +1,47 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import verdict %}
+{% block title %}Reports{% endblock %}
+{% block main %}
+<h1>Device reports</h1>
+{% if error %}<div class="error" role="alert"><strong>Error:</strong> {{ error }}</div>{% endif %}
+<form method="post" action="/reports" class="runform">
+  <fieldset>
+    <legend>Build a report: <code>rfcomp report</code></legend>
+    <div class="field required">
+      <label for="r-dut">--dut <abbr title="required">*</abbr></label>
+      <select id="r-dut" name="dut" required>
+        <option value="">— choose —</option>
+        {% for d in duts %}<option value="{{ d }}"{% if values.get('dut') == d %} selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+      <p class="help">Device under test: the --dut name its runs were made with.</p>
+    </div>
+    <div class="field"><label for="r-since">--since</label><input type="date" id="r-since" name="since" value="{{ values.get('since', '') }}"><p class="help">First run date to include (local date).</p></div>
+    <div class="field"><label for="r-until">--until</label><input type="date" id="r-until" name="until" value="{{ values.get('until', '') }}"><p class="help">Last run date to include (local date).</p></div>
+    <div class="field"><label for="r-runs">--run</label><textarea id="r-runs" name="runs" rows="3">{{ values.get('runs', '') }}</textarea><p class="help">Include only these runs (folder names, one per line). Empty = every run of the DUT.</p></div>
+    <div class="field"><label for="r-latest">--latest-only</label><input type="checkbox" id="r-latest" name="latest_only"{% if values.get('latest_only') %} checked{% endif %}><p class="help">Keep only the newest run per tech, band/channel and class.</p></div>
+    <div class="field"><label for="r-fmt">--format</label>
+      <select id="r-fmt" name="fmt">
+        <option value="html">html</option>
+        {% if pdf %}<option value="pdf"{% if values.get('fmt') == 'pdf' %} selected{% endif %}>pdf</option><option value="both"{% if values.get('fmt') == 'both' %} selected{% endif %}>both</option>{% endif %}
+      </select>
+      <p class="help">{% if pdf %}html, pdf or both.{% else %}HTML (PDF needs the 'pdf' extra on the server).{% endif %}</p>
+    </div>
+    <div class="field"><label for="r-title">--title</label><input type="text" id="r-title" name="title" value="{{ values.get('title', '') }}"><p class="help">Report title (default "Pre-compliance report: &lt;DUT&gt;").</p></div>
+    <div class="field"><label for="r-by">--prepared-by</label><input type="text" id="r-by" name="prepared_by" value="{{ values.get('prepared_by', '') }}"><p class="help">Name on the cover.</p></div>
+  </fieldset>
+  <p><button type="submit">Build report</button></p>
+</form>
+<h2>Past reports</h2>
+<div class="scroll">
+<table class="grid">
+  <thead><tr><th>Generated</th><th>Report</th><th>DUT</th><th>Runs</th><th>Format</th><th>Verdict</th></tr></thead>
+  <tbody>
+  {% for r in reports %}
+    <tr><td class="nowrap">{{ r.generated[:16].replace('T', ' ') }}</td><td><a href="/reports/{{ r.name | q }}">{{ r.name }}</a></td><td>{{ r.dut }}</td><td>{{ r.n_runs }}</td><td>{{ r.format }}</td><td>{{ verdict(r.verdict) }}</td></tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No reports yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

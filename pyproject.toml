@@ -1,15 +1,18 @@
 [project]
 name = "rfcomp"
-version = "0.7.0"
+version = "0.8.0"
 description = "FCC pre-compliance RF analysis toolkit"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.0",
     "jinja2>=3.1.6",
     "matplotlib>=3.11.2",
     "numpy",
     "pydantic>=2",
+    "python-multipart>=0.0.34",
     "pyyaml",
     "typer",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
@@ -22,6 +25,7 @@ pdf = [
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest",
     "ruff",
 ]

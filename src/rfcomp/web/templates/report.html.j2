@@ -1,0 +1,15 @@
+{% extends "base.html.j2" %}
+{% from "_macros.html.j2" import verdict %}
+{% block title %}{{ name }}{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="/reports">Reports</a> / {{ name }}</p>
+<h1>{{ m.get('dut', '') }} {{ verdict(m.get('verdict', '')) }}</h1>
+<p class="overall">Overall: {{ m.get('verdict', '') }} ({{ totals['FAIL'] }} FAIL, {{ totals['N/A'] }} N/A, {{ totals['MEASURE'] }} MEASURE, {{ totals['review'] }} RF review) · {{ m.get('runs', []) | length }} run{{ '' if m.get('runs', []) | length == 1 else 's' }}</p>
+{% if missing %}<p class="warn">Runs no longer in the root: {{ missing | join(', ') }}</p>{% endif %}
+<p>Downloads:
+  {% for f in files %}<a class="btn" href="/reports/{{ name | q }}/files/{{ f | q }}">{{ f }}</a> {% endfor %}
+</p>
+{% if html_name %}
+<iframe class="report" sandbox title="Report {{ name }}" src="/reports/{{ name | q }}/files/{{ html_name | q }}?view"></iframe>
+{% endif %}
+{% endblock %}
