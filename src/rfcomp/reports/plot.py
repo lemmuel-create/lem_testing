@@ -17,7 +17,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from rfcomp.core.result import Check, Result  # noqa: E402
-from rfcomp.reports.console import DISCLAIMER, fmt, margin_unit, status  # noqa: E402
+from rfcomp.reports.console import (  # noqa: E402
+    DISCLAIMER,
+    fmt,
+    fmt_margin,
+    margin_unit,
+    status,
+)
 
 WIDTH_PX, HEIGHT_PX, DPI = 1600, 900, 150
 COLORS = {
@@ -26,7 +32,7 @@ COLORS = {
     "limit": "#c93434",
     "marker6": "#d98a00",
     "marker20": "#7b4bc4",
-    "obw": "#8a8984",
+    "obw": "#7a6a55",
     "psd": "#c93434",
     "PASS": "#1b8a3a",
     "FAIL": "#c93434",
@@ -36,7 +42,7 @@ COLORS = {
 
 
 def _margin_text(c: Check) -> str:
-    return fmt(c.margin, margin_unit(c.unit)) if c.margin is not None else "—"
+    return fmt_margin(c.margin, margin_unit(c.unit))
 
 
 def plot_run(
@@ -58,6 +64,7 @@ def plot_run(
     lo, hi = float(be.detail["loMHz"]), float(be.detail["hiMHz"])  # type: ignore[arg-type]
     f0, f1 = float(f[0]), float(f[-1])
 
+    plt.rcParams["hatch.linewidth"] = 0.6
     fig = plt.figure(figsize=(WIDTH_PX / DPI, HEIGHT_PX / DPI), dpi=DPI)
     ax = fig.add_axes((0.065, 0.13, 0.62, 0.76))
     box = fig.add_axes((0.71, 0.13, 0.28, 0.76))
@@ -78,19 +85,19 @@ def plot_run(
                 color=COLORS["band"],
             )
 
-    # 99% OBW
+    # 99% OBW: outlined, hatched span (distinct from the filled in-band shading)
     o_l, o_r = float(obw.detail["oLMHz"]), float(obw.detail["oRMHz"])  # type: ignore[arg-type]
     ax.axvspan(
         o_l,
         o_r,
-        color=COLORS["obw"],
-        alpha=0.10,
-        lw=0,
+        facecolor="none",
+        edgecolor=matplotlib.colors.to_rgba(COLORS["obw"], 0.45),
+        hatch="//",
+        lw=1.2,
         zorder=0.5,
         label=f"99% OBW {fmt(obw.value, obw.unit)}",
     )
-    for x in (o_l, o_r):
-        ax.axvline(x, color=COLORS["obw"], ls=(0, (1, 2)), lw=0.8, zorder=0.6)
+    ax.axvspan(o_l, o_r, facecolor="none", edgecolor=COLORS["obw"], lw=1.2, zorder=0.6)
 
     # trace
     ax.plot(f, a, color=COLORS["trace"], lw=1, label="Trace (offset applied)", zorder=2)
@@ -144,6 +151,8 @@ def plot_run(
         ha="center",
         fontsize=8,
         color=COLORS[status(bw)],
+        bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.85},
+        zorder=4,
     )
 
     # 20 dB markers (only when found inside the span)

@@ -27,6 +27,19 @@ def fmt(v: float | None, unit: str) -> str:
     return f"{v:.2f} {unit}"
 
 
+def fmt_margin(v: float | None, unit: str) -> str:
+    """Margin display. A value past its limit by less than half a display step would round to
+    "-0.00"; show it as "<0.01 over" (or "<0.001 over" for kHz) so a FAIL never reads as zero."""
+    if v is None:
+        return "—"
+    decimals = 3 if unit in ("Hz", "kHz") else 2
+    shown = v / 1e3 if unit == "Hz" else v
+    step = 10.0**-decimals
+    if -step / 2 < shown < 0:
+        return f"<{step:.{decimals}f} over"
+    return fmt(v, unit)
+
+
 def margin_unit(unit: str) -> str:
     """A margin between two dBm (or dBc) levels is in dB."""
     return "dB" if unit.startswith(("dBm", "dBc")) else unit
@@ -51,8 +64,8 @@ def cells(c: Check) -> tuple[str, str, str]:
         if c.passed is None:
             return "—", band, "—"
         markers = f"M1 {float(d['m1MHz']):.3f} / M2 {float(d['m2MHz']):.3f} MHz"  # type: ignore[arg-type]
-        return markers, band, fmt(c.margin, c.unit)
-    return fmt(c.value, c.unit), fmt(c.limit, c.unit), fmt(c.margin, margin_unit(c.unit))
+        return markers, band, fmt_margin(c.margin, c.unit)
+    return fmt(c.value, c.unit), fmt(c.limit, c.unit), fmt_margin(c.margin, margin_unit(c.unit))
 
 
 def table(result: Result, header: list[str] | None = None) -> str:
