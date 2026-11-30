@@ -33,7 +33,9 @@ uv run rfcomp analyze <trace.csv> --tech halow --antenna-gain <dBi> --rbw <kHz> 
 | `--ndb` | Extra n-dB bandwidth to report (20 or 26). The DTS check is always 6 dB. | 6 |
 | `--method` | Band-edge method: `peak` (20 dBc) or `average` (30 dBc). | peak |
 | `--rbw` | RBW the trace was taken with, kHz. Used for PSD scaling and channel power. Required unless the file header states the RBW (e.g. Keysight `RBW,30000` or `Resolution Bandwidth,30000,Hz`); if both are given they must agree. | required* |
-| `--offset` | Reference offset added to every point (cable / attenuator loss), dB. | 0 |
+| `--offset` | Reference offset added to every point (cable / attenuator loss), dB. Not with `--offset-from`. | 0 |
+| `--offset-from` | VNA sweep CSV (`freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB`). The offset is −S21, interpolated at `--center` or the measured 6 dB centre; see [Using a VNA sweep for the offset](#using-a-vna-sweep-for-the-offset). | — |
+| `--offset-col` | Column to use with `--offset-from`. | `S21_dB` |
 | `--units` | Frequency units of the file: `auto` or a multiplier to Hz. | auto |
 | `--json` | Print the full result as JSON instead of the table. | off |
 | `--out` | Results root: one folder per run plus `runs_log.csv`. Created if missing; existing contents are never overwritten or deleted. `~` is expanded. | `~/rfcomp-results` |
@@ -74,6 +76,23 @@ $ echo $?
 
 More examples are in [`examples/README.md`](examples/README.md): a passing channel, the 6 dB boundary pair, RBW from the file header, JSON output, and a results folder after several runs.
 
+### Using a VNA sweep for the offset
+
+Instead of a fixed `--offset`, read the path loss from a VNA export of the cable and attenuator (header `freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB`, as in the conducted-setup sweeps in Drive > Conducted > VNA):
+
+```console
+$ uv run rfcomp analyze <trace.csv> --tech halow --antenna-gain 6 --center 908 --offset-from <vna.csv>
+rfcomp 0.2.2 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 33.80 dB (from examples/halow/vna_cable_example.csv at 908.000 MHz), antenna 6 dBi, band edge peak method
+Measured 6 dB centre 914.9990 MHz (+6999.0 kHz from --center 908 MHz)
+```
+
+- **Offset:** −S21 in dB (or `--offset-col`), linearly interpolated at `--center` if given, else at the measured 6 dB centre. The offset only shifts levels, so the centre is measured before it is applied.
+- **Errors (exit 2):** both `--offset` and `--offset-from`; a frequency outside the sweep; a missing column.
+- **Recorded:** `offset_source` (`flag`, `vna` or `none`), `offset_file` and `offset_file_sha256` in the runs log and `<run>_run.json`.
+
+Full example: [`examples/README.md`](examples/README.md#using-a-vna-sweep-for-the-offset).
+
 ### Run outputs
 
 Each run writes a folder under the results root (`~/rfcomp-results`, or `--out`):
@@ -91,7 +110,7 @@ Each run writes a folder under the results root (`~/rfcomp-results`, or `--out`)
 - **Run name:** `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>`, where `run_id` is 6 random hex characters. The tech isn't repeated when the file stem already starts with it. Every file in the folder starts with the run name, so files stay identifiable when copied out.
 - **Safe writes:** files go into a hidden temporary folder that is renamed into place when complete. If the name is taken, a new `run_id` is drawn. Existing folders and files in the root are never overwritten or deleted.
 - **`<run>_checks.csv`:** `run_id, check, value, unit, limit, margin, result, cite, review, note`, at full precision.
-- **`runs_log.csv`:** rebuilt from the `<run>_run.json` files after every run (via a temp file, then replace), newest first. Deleting a run folder and running `uv run rfcomp log rebuild [--out DIR]` removes it from the log. If a rebuild fails, the run still completes and prints a warning. Columns: `run_name, run_id, timestamp_local, timestamp_utc, operator, dut, center_MHz, notes, tech, input_file, input_sha256, points, span_start_MHz, span_stop_MHz, rbw_kHz, rbw_source (flag/file), offset_dB, antenna_gain_dBi, method, verdict, n_fail, rfcomp_version, git_commit, limits_version, failed_checks, results_folder`.
+- **`runs_log.csv`:** rebuilt from the `<run>_run.json` files after every run (via a temp file, then replace), newest first. Deleting a run folder and running `uv run rfcomp log rebuild [--out DIR]` removes it from the log. If a rebuild fails, the run still completes and prints a warning. Columns: `run_name, run_id, timestamp_local, timestamp_utc, operator, dut, center_MHz, notes, tech, input_file, input_sha256, points, span_start_MHz, span_stop_MHz, rbw_kHz, rbw_source (flag/file), offset_dB, offset_source (flag/vna/none), offset_file, offset_file_sha256, antenna_gain_dBi, method, verdict, n_fail, rfcomp_version, git_commit, limits_version, failed_checks, results_folder`.
 
 The plot draws every limit from the result (none are hard-coded). It shows:
 - the 902–928 MHz band, shaded, with its edge lines;

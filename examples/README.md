@@ -200,6 +200,78 @@ $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow 
   ...
 ```
 
+## Using a VNA sweep for the offset
+
+`--offset-from <vna.csv>` sets the reference offset from a VNA export of the cable and attenuator path instead of a fixed `--offset`. The file has a `freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB` header (the team's conducted-setup sweeps in Drive > Conducted > VNA use it). `examples/halow/vna_cable_example.csv` is a synthetic sweep, not a real measurement:
+
+```console
+$ head -6 examples/halow/vna_cable_example.csv
+# Synthetic example VNA export (cable + 30 dB attenuator), not a real sweep
+freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB
+900.000,-22.60,-33.40,-33.40,-23.60
+902.000,-22.10,-33.50,-33.50,-23.10
+904.000,-22.30,-33.60,-33.60,-23.30
+906.000,-22.50,-33.70,-33.70,-23.50
+...
+```
+
+The offset is −S21, linearly interpolated in dB at `--center` if given, else at the measured 6 dB centre. Here the measured centre is 914.999 MHz:
+
+```console
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --no-plot
+rfcomp 0.2.2 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 34.15 dB (from examples/halow/vna_cable_example.csv at 914.999 MHz), antenna 6 dBi, band edge peak method
+Measured 6 dB centre 914.9990 MHz
+
+Check                                               Value                Limit         Margin  Result  Cite
+----------------------------  ---------------------------  -------------------  -------------  ------  ----------------------------
+6 dB bandwidth                                885.398 kHz          500.000 kHz    385.398 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                       968.762 kHz                    —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                            58.15 dBm            30.00 dBm      -28.15 dB  FAIL    47 CFR §15.247(b)(3)
+Peak PSD                                   34.55 dBm/3kHz        8.00 dBm/3kHz      -26.55 dB  FAIL    47 CFR §15.247(e)
+Band edge (peak)                                        —                    —              —  N/A     47 CFR §15.247(d)
+20 dB BW in band [RF review]  M1 914.438 / M2 915.565 MHz  902.000–928.000 MHz  12434.768 kHz  PASS    47 CFR §15.215(c)
+
+Notes:
+  Band edge (peak): Not evaluated: trace does not cross 902 or 928 MHz.
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-113943_halow_sim_1mhz_915_24dbm_pass_ade5e3
+$ echo $?
+1
+```
+
+The run is a FAIL only because the 34 dB offset takes this example's 24 dBm signal to 58 dBm. With `--center 908` the offset is read at 908 MHz instead:
+
+```console
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --center 908 --no-plot
+rfcomp 0.2.2 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 33.80 dB (from examples/halow/vna_cable_example.csv at 908.000 MHz), antenna 6 dBi, band edge peak method
+Measured 6 dB centre 914.9990 MHz (+6999.0 kHz from --center 908 MHz)
+...
+```
+
+`--offset-col` picks another column (default `S21_dB`). Each of these is an error (exit 2):
+
+```console
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --offset 30
+Error: use either --offset or --offset-from, not both.
+$ echo $?
+2
+```
+
+```console
+$ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --center 935
+Error: 935.000 MHz is outside the VNA sweep 900–930 MHz in vna_cable_example.csv
+$ echo $?
+2
+```
+
+The runs log and `<run>_run.json` record `offset_source` (`flag`, `vna` or `none`), `offset_file` and `offset_file_sha256`.
+
 ## Run outputs
 
 After the runs above, `~/rfcomp-results` holds one folder per successful run (the RBW errors wrote nothing) and the runs log:

@@ -13,6 +13,8 @@ from typing import Annotated, NoReturn
 import typer
 
 from rfcomp import __version__
+from rfcomp.core import vna
+from rfcomp.core.measure import n_db_bandwidth
 from rfcomp.core.trace import parse_rbw_hz, parse_trace
 from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
@@ -86,8 +88,23 @@ def analyze(
         ),
     ] = None,
     offset: Annotated[
-        float, typer.Option(help="Reference offset added to the trace (cable/attenuator), dB.")
-    ] = 0.0,
+        float | None,
+        typer.Option(help="Reference offset added to the trace (cable/attenuator), dB."),
+    ] = None,
+    offset_from: Annotated[
+        Path | None,
+        typer.Option(
+            help="VNA sweep CSV (freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB): offset = −S21 at "
+            "--center, else at the measured 6 dB centre. Not with --offset.",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+        ),
+    ] = None,
+    offset_col: Annotated[
+        str | None,
+        typer.Option(help=f"VNA column to use with --offset-from (default {vna.DEFAULT_COL})."),
+    ] = None,
     units: Annotated[
         str, typer.Option(help="Frequency units: auto, or a multiplier to Hz (1, 1e3, 1e6, 1e9).")
     ] = "auto",
@@ -111,12 +128,37 @@ def analyze(
     """Analyze a trace. Exit code 0 = PASS, 1 = FAIL, 2 = bad input."""
     if ndb not in (6, 20, 26):
         raise typer.BadParameter("must be 6, 20 or 26", param_hint="--ndb")
+    if offset is not None and offset_from is not None:
+        _fail("use either --offset or --offset-from, not both.")
+    if offset_col is not None and offset_from is None:
+        _fail("--offset-col needs --offset-from.")
     text = trace.read_text(encoding="utf-8", errors="replace")
     try:
-        t = parse_trace(text, units, offset)
+        t = parse_trace(text, units, 0.0)
         file_rbw_hz = parse_rbw_hz(text)
     except ValueError as e:
         _fail(f"{trace}: {e}")
+    offset_at_mhz: float | None = None
+    offset_sha = ""
+    if offset_from is not None:
+        try:
+            sweep = vna.load_sweep(offset_from, offset_col or vna.DEFAULT_COL)
+            if center is not None:
+                offset_at_mhz = center
+            else:  # measured 6 dB centre; the offset shifts levels only, so measure before it
+                m = n_db_bandwidth(t.f, t.a, load_limits().dts_bandwidth.nDb)
+                offset_at_mhz = (m.f_l + m.f_r) / 2
+            offset_db = sweep.offset_db(offset_at_mhz)
+        except vna.VnaError as e:
+            _fail(str(e))
+        offset_source = "vna"
+        offset_sha = sha256_file(offset_from)
+    elif offset is not None:
+        offset_db, offset_source = offset, "flag"
+    else:
+        offset_db, offset_source = 0.0, "none"
+    if offset_db != 0.0:
+        t = parse_trace(text, units, offset_db)
     if file_rbw_hz is None and rbw is None:
         _fail(f"{trace}: the file does not state an RBW; pass --rbw <kHz>.")
     if (
@@ -147,7 +189,11 @@ def analyze(
         "spanMHz": [float(t.f[0]), float(t.f[-1])],
         "rbwKHz": rbw_hz / 1e3,
         "rbwSource": rbw_source,
-        "offsetDb": offset,
+        "offsetDb": offset_db,
+        "offsetSource": offset_source,
+        "offsetFile": str(offset_from) if offset_from else None,
+        "offsetColumn": (offset_col or vna.DEFAULT_COL) if offset_from else None,
+        "offsetAtMHz": offset_at_mhz,
         "antennaGainDbi": antenna_gain,
         "ndb": ndb,
         "bandEdgeMethod": method.value,
@@ -183,7 +229,10 @@ def analyze(
         span_stop_MHz=float(t.f[-1]),
         rbw_kHz=rbw_hz / 1e3,
         rbw_source=rbw_source,
-        offset_dB=offset,
+        offset_dB=offset_db,
+        offset_source=offset_source,
+        offset_file=str(offset_from) if offset_from else "",
+        offset_file_sha256=offset_sha,
         antenna_gain_dBi=antenna_gain,
         method=method.value,
         verdict=result.verdict,
@@ -220,10 +269,15 @@ def analyze(
         )
         typer.echo(json.dumps(doc, indent=2, ensure_ascii=False))
     else:
+        offset_text = f"offset {offset_db:g} dB"
+        if offset_from is not None:
+            offset_text = (
+                f"offset {offset_db:.2f} dB (from {offset_from} at {offset_at_mhz:.3f} MHz)"
+            )
         header = [
             f"rfcomp {__version__} · {tech.value} · {trace.name}",
             f"{len(t.f)} points, {t.f[0]:.4f}–{t.f[-1]:.4f} MHz, "
-            f"RBW {rbw_hz / 1e3:g} kHz (from {rbw_from}), offset {offset:g} dB, "
+            f"RBW {rbw_hz / 1e3:g} kHz (from {rbw_from}), {offset_text}, "
             f"antenna {antenna_gain:g} dBi, band edge {method.value} method",
         ]
         c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
