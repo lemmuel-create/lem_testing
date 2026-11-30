@@ -20,7 +20,7 @@ from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
 from rfcomp.reports.console import as_json, table
 from rfcomp.reports.run_outputs import RunMeta, git_commit, sha256_file
-from rfcomp.techs import cbrs, halow, lte
+from rfcomp.techs import cbrs, halow, lte, unii, wifi24
 
 app = typer.Typer(help="RF compliance analysis toolkit.", no_args_is_help=True)
 log_app = typer.Typer(help="Runs log (runs_log.csv) in the results root.", no_args_is_help=True)
@@ -32,6 +32,8 @@ OUT_HELP = f"Results root: one folder per run plus runs_log.csv (default {ro.DEF
 class Tech(StrEnum):
     halow = "halow"
     cbrs = "cbrs"
+    wifi24 = "wifi24"
+    unii = "unii"
     lte = "lte"
 
 
@@ -39,23 +41,32 @@ class DeviceClass(StrEnum):
     eud = "eud"
     catA = "catA"
     catB = "catB"
+    client = "client"
+    apIndoor = "apIndoor"
+    apOutdoor = "apOutdoor"
 
 
+CBRS_CLASSES = (DeviceClass.eud, DeviceClass.catA, DeviceClass.catB)
+UNII_CLASSES = (DeviceClass.client, DeviceClass.apIndoor, DeviceClass.apOutdoor)
+# limits section whose file's meta.review flag drives the "In RF review" banner
+TECH_SECTION = {
+    Tech.halow: "ism900",
+    Tech.cbrs: "cbrs",
+    Tech.wifi24: "wifi24",
+    Tech.unii: "unii",
+    Tech.lte: "lte",
+}
+# technology-specific options: anything else given with a tech is an error
+TECH_OPTIONS = {
+    Tech.halow: ("--ndb", "--method"),
+    Tech.cbrs: ("--class", "--bw", "--channel-low", "--papr"),
+    Tech.wifi24: ("--method", "--channel"),
+    Tech.unii: ("--class", "--bw", "--channel", "--eirp-above-30deg"),
+    Tech.lte: ("--band", "--device", "--bw", "--channel-low", "--papr"),
+}
 _LIMITS = load_limits()
 LteBand = StrEnum("LteBand", {k: k for k in _LIMITS.fcc["lte"]["bands"]})
 LteDevice = StrEnum("LteDevice", {c: c for c in _LIMITS.lte_device_class.classes})
-
-# which --tech each tech-specific option belongs to
-OPTION_TECHS = {
-    "--ndb": {Tech.halow},
-    "--method": {Tech.halow},
-    "--class": {Tech.cbrs},
-    "--band": {Tech.lte},
-    "--device": {Tech.lte},
-    "--bw": {Tech.cbrs, Tech.lte},
-    "--channel-low": {Tech.cbrs, Tech.lte},
-    "--papr": {Tech.cbrs, Tech.lte},
-}
 
 
 class Method(StrEnum):
@@ -98,8 +109,9 @@ def analyze(
     center: Annotated[
         float | None,
         typer.Option(
-            help="Channel centre, MHz. HaLow: nominal, reported only. CBRS, LTE: sets the "
-            "channel with --bw (or use --channel-low)."
+            help="Channel centre, MHz. HaLow and Wi-Fi 2.4 GHz: nominal, reported only. CBRS, "
+            "LTE: sets the channel with --bw (or use --channel-low). Not for U-NII "
+            "(use --channel)."
         ),
     ] = None,
     ndb: Annotated[
@@ -110,11 +122,23 @@ def analyze(
         ),
     ] = None,
     method: Annotated[
-        Method | None, typer.Option(help="HaLow band-edge method: peak (default) or average.")
+        Method | None,
+        typer.Option(help="HaLow / Wi-Fi 2.4 GHz band-edge method: peak (default) or average."),
     ] = None,
     device_class: Annotated[
         DeviceClass | None,
-        typer.Option("--class", help="CBRS device class: eud, catA or catB (required for cbrs)."),
+        typer.Option(
+            "--class",
+            help="Device class (required). CBRS: eud, catA or catB. U-NII: client, apIndoor or "
+            "apOutdoor.",
+        ),
+    ] = None,
+    bw: Annotated[
+        float | None,
+        typer.Option(
+            help="Channel bandwidth, MHz. CBRS: 5, 10, 15 or 20. U-NII: 20, 40, 80 or 160. "
+            "LTE: one the band lists."
+        ),
     ] = None,
     band: Annotated[
         LteBand | None,
@@ -127,9 +151,20 @@ def analyze(
             "power limit where the rule differs by station type."
         ),
     ] = None,
-    bw: Annotated[
+    channel: Annotated[
+        int | None,
+        typer.Option(
+            help="Wi-Fi channel number. U-NII: required, with --bw (sets the sub-band). "
+            "2.4 GHz: optional (nominal centre, reported)."
+        ),
+    ] = None,
+    eirp_above_30deg: Annotated[
         float | None,
-        typer.Option(help="CBRS, LTE channel bandwidth, MHz (one the band lists)."),
+        typer.Option(
+            "--eirp-above-30deg",
+            help="U-NII-1 outdoor AP: measured maximum EIRP at elevations above 30°, dBm "
+            "(judged; N/A if not given).",
+        ),
     ] = None,
     channel_low: Annotated[
         float | None,
@@ -192,45 +227,60 @@ def analyze(
         "--ndb": ndb,
         "--method": method,
         "--class": device_class,
-        "--band": band,
-        "--device": device,
         "--bw": bw,
         "--channel-low": channel_low,
         "--papr": papr,
+        "--channel": channel,
+        "--eirp-above-30deg": eirp_above_30deg,
+        "--band": band,
+        "--device": device,
     }
-    wrong = [k for k, v in given.items() if v is not None and tech not in OPTION_TECHS[k]]
-    if wrong:
-        groups: dict[str, list[str]] = {}
-        for k in wrong:
-            groups.setdefault(" or ".join(sorted(OPTION_TECHS[k])), []).append(k)
-        _fail(" ".join(f"{', '.join(v)} only apply to --tech {t}." for t, v in groups.items()))
+    stray = [k for k, v in given.items() if v is not None and k not in TECH_OPTIONS[tech]]
+    if stray:
+        _fail(
+            " ".join(
+                f"{k} only apply to --tech "
+                f"{', '.join(t.value for t in Tech if k in TECH_OPTIONS[t])}."
+                for k in stray
+            )
+        )
+    channel_lo = channel_hi = None
     lte_cfg0: lte.LteConfig | None = None
+    sub_band = ""
+    nominal_c: float | None = None  # Wi-Fi channel centre
+    if tech in (Tech.halow, Tech.wifi24):
+        method = method or Method.peak
     if tech == Tech.halow:
         ndb = 6 if ndb is None else ndb
-        method = method or Method.peak
         if ndb not in (6, 20, 26):
             raise typer.BadParameter("must be 6, 20 or 26", param_hint="--ndb")
-        channel_lo = channel_hi = None
-    elif tech == Tech.cbrs:
-        if device_class is None or bw is None:
-            _fail("--tech cbrs needs --class and --bw.")
-        if (channel_low is None) == (center is None):
-            _fail("--tech cbrs needs exactly one of --channel-low or --center.")
+    elif tech == Tech.wifi24:
+        plan = load_limits().fcc["wifi24"]["channelsUS"]
+        if channel is not None:
+            if center is not None:
+                _fail("give --channel or --center for --tech wifi24, not both.")
+            if not 1 <= channel <= 13:
+                _fail("--channel for wifi24 must be 1–13.")
+            nominal_c = plan["f1MHz"] + plan["stepMHz"] * (channel - 1)
+    elif tech == Tech.unii:
+        if device_class is None or bw is None or channel is None:
+            _fail("--tech unii needs --class, --bw and --channel.")
+        if device_class not in UNII_CLASSES:
+            _fail("--class for unii must be client, apIndoor or apOutdoor.")
+        if center is not None:
+            _fail("--center does not apply to --tech unii; give --channel and --bw.")
+        widths = load_limits().function("uniiChecks")["channelPlan"]["widthsMHz"]
+        if bw not in widths:
+            _fail(f"--bw for unii must be one of {widths} MHz.")
         try:
-            cbrs_cfg0 = cbrs.CbrsConfig(
-                device_class=device_class.value,
-                bw_mhz=bw,
-                antenna_gain_dbi=antenna_gain,
-                low_mhz=channel_low,
-                center_mhz=center if channel_low is None else None,
-                papr_db=papr,
-            )
+            sub_band, nominal_c, channel_lo, channel_hi = unii.channel_geometry(channel, int(bw))
         except ValueError as e:
             _fail(str(e))
-        if bw not in _LIMITS.fcc["cbrs"]["bwsMHz"]:
-            _fail(f"--bw must be one of {_LIMITS.fcc['cbrs']['bwsMHz']} MHz.")
-        channel_lo, channel_hi = cbrs_cfg0.edges()
-    else:
+        if eirp_above_30deg is not None and not (
+            sub_band == "U-NII-1" and device_class == DeviceClass.apOutdoor
+        ):
+            _fail("--eirp-above-30deg only applies to a U-NII-1 apOutdoor (§15.407(a)(1)(i)).")
+    elif tech == Tech.lte:
         missing = [k for k in ("--band", "--device", "--bw") if given[k] is None]
         if missing:
             _fail(f"--tech lte needs {', '.join(missing)}.")
@@ -250,6 +300,27 @@ def analyze(
             papr_db=papr,
         )
         channel_lo, channel_hi = lte_cfg0.edges()
+    else:
+        if device_class is None or bw is None:
+            _fail("--tech cbrs needs --class and --bw.")
+        if device_class not in CBRS_CLASSES:
+            _fail("--class for cbrs must be eud, catA or catB.")
+        if (channel_low is None) == (center is None):
+            _fail("--tech cbrs needs exactly one of --channel-low or --center.")
+        try:
+            cbrs_cfg0 = cbrs.CbrsConfig(
+                device_class=device_class.value,
+                bw_mhz=bw,
+                antenna_gain_dbi=antenna_gain,
+                low_mhz=channel_low,
+                center_mhz=center if channel_low is None else None,
+                papr_db=papr,
+            )
+        except ValueError as e:
+            _fail(str(e))
+        if bw not in load_limits().fcc["cbrs"]["bwsMHz"]:
+            _fail(f"--bw must be one of {load_limits().fcc['cbrs']['bwsMHz']} MHz.")
+        channel_lo, channel_hi = cbrs_cfg0.edges()
     if offset is not None and offset_from is not None:
         _fail("use either --offset or --offset-from, not both.")
     if offset_col is not None and offset_from is None:
@@ -265,10 +336,12 @@ def analyze(
     if offset_from is not None:
         try:
             sweep = vna.load_sweep(offset_from, offset_col or vna.DEFAULT_COL)
-            if tech in (Tech.cbrs, Tech.lte):
+            if tech in (Tech.cbrs, Tech.unii, Tech.lte):
                 offset_at_mhz = (channel_lo + channel_hi) / 2  # type: ignore[operator]
             elif center is not None:
                 offset_at_mhz = center
+            elif nominal_c is not None:
+                offset_at_mhz = nominal_c
             else:  # measured 6 dB centre; the offset shifts levels only, so measure before it
                 m = n_db_bandwidth(t.f, t.a, load_limits().dts_bandwidth.nDb)
                 offset_at_mhz = (m.f_l + m.f_r) / 2
@@ -308,11 +381,32 @@ def analyze(
         result = halow.evaluate(t, cfg)
         bwd = result.check("bandwidth").detail
         measured_c = (float(bwd["m1MHz"]) + float(bwd["m2MHz"])) / 2
-    elif tech == Tech.cbrs:
-        result = cbrs.evaluate(t, cbrs_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
-    else:
+    elif tech == Tech.wifi24:
+        result = wifi24.evaluate(
+            t,
+            wifi24.Wifi24Config(
+                antenna_gain_dbi=antenna_gain, band_edge_method=method.value, rbw_hz=rbw_hz
+            ),
+        )
+        bwd = result.check("bandwidth").detail
+        measured_c = (float(bwd["m1MHz"]) + float(bwd["m2MHz"])) / 2
+    elif tech == Tech.unii:
+        result = unii.evaluate(
+            t,
+            unii.UniiConfig(
+                antenna_gain_dbi=antenna_gain,
+                device_class=device_class.value,
+                channel=channel,
+                width_mhz=int(bw),
+                eirp_above_30deg_dbm=eirp_above_30deg,
+                rbw_hz=rbw_hz,
+            ),
+        )
+    elif tech == Tech.lte:
         assert lte_cfg0 is not None
         result = lte.evaluate(t, lte_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
+    else:
+        result = cbrs.evaluate(t, cbrs_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
     settings = {
         "trace": str(trace),
         "points": int(len(t.f)),
@@ -329,16 +423,41 @@ def analyze(
     }
     if tech == Tech.halow:
         settings.update(ndb=ndb, bandEdgeMethod=method.value, measuredCenterMHz=measured_c)
-    else:
+    elif tech == Tech.wifi24:
         settings.update(
-            deviceClass=device_class.value if tech == Tech.cbrs else device.value,  # type: ignore[union-attr]
+            bandEdgeMethod=method.value,
+            channel=channel,
+            channelCenterMHz=nominal_c,
+            measuredCenterMHz=measured_c,
+        )
+    elif tech == Tech.unii:
+        settings.update(
+            deviceClass=device_class.value,
+            bwMHz=bw,
+            channel=channel,
+            subBand=sub_band,
+            channelCenterMHz=nominal_c,
+            channelLowMHz=channel_lo,
+            channelHighMHz=channel_hi,
+            eirpAbove30degDbm=eirp_above_30deg,
+        )
+    elif tech == Tech.lte:
+        settings.update(
+            band=band.value,  # type: ignore[union-attr]
+            deviceClass=device.value,  # type: ignore[union-attr]
             bwMHz=bw,
             channelLowMHz=channel_lo,
             channelHighMHz=channel_hi,
             paprDb=papr,
         )
-        if tech == Tech.lte:
-            settings.update(band=band.value)  # type: ignore[union-attr]
+    else:
+        settings.update(
+            deviceClass=device_class.value,
+            bwMHz=bw,
+            channelLowMHz=channel_lo,
+            channelHighMHz=channel_hi,
+            paprDb=papr,
+        )
     now = ro.now_local()
     if out_dir_name is not None and (
         not out_dir_name.strip()
@@ -373,19 +492,22 @@ def analyze(
         offset_file=str(offset_from) if offset_from else "",
         offset_file_sha256=offset_sha,
         antenna_gain_dBi=antenna_gain,
-        method=method.value if tech == Tech.halow else "",
+        method=method.value if tech in (Tech.halow, Tech.wifi24) else "",
         device_class=(
             device_class.value  # type: ignore[union-attr]
-            if tech == Tech.cbrs
+            if tech in (Tech.cbrs, Tech.unii)
             else device.value  # type: ignore[union-attr]
             if tech == Tech.lte
             else ""
         ),
         band=band.value if band is not None else "",
-        bw_mhz=bw if tech in (Tech.cbrs, Tech.lte) else None,
+        bw_mhz=bw if tech in (Tech.cbrs, Tech.unii, Tech.lte) else None,
         channel_low_MHz=channel_lo,
         channel_high_MHz=channel_hi,
         papr_db=papr,
+        channel=channel,
+        sub_band=sub_band,
+        eirp_above_30deg_dBm=eirp_above_30deg,
         verdict=result.verdict,
         n_fail=len(failed),
         rfcomp_version=__version__,
@@ -431,12 +553,31 @@ def analyze(
             f"antenna {antenna_gain:g} dBi"
         )
         header = [f"rfcomp {__version__} · {tech.value} · {trace.name}"]
-        if tech == Tech.halow:
+        meta_l = load_limits().section_meta(TECH_SECTION[tech])
+        if meta_l.review:
+            header.append(
+                f"In RF review: {meta_l.title} limits await RF engineer sign-off "
+                "(pre-compliance use only)."
+            )
+        if tech in (Tech.halow, Tech.wifi24):
             header.append(f"{span}, band edge {method.value} method")
             c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
             if center is not None:
                 c_line += f" ({(measured_c - center) * 1e3:+.1f} kHz from --center {center:g} MHz)"
+            elif nominal_c is not None:
+                c_line += (
+                    f" ({(measured_c - nominal_c) * 1e3:+.1f} kHz from channel {channel}, "
+                    f"{nominal_c:g} MHz)"
+                )
             header.append(c_line)
+        elif tech == Tech.unii:
+            cls = unii.limit_class(sub_band, device_class.value)
+            label = load_limits().fcc["unii"]["subbands"][sub_band]["classes"][cls]["label"]
+            header += [
+                span,
+                f"{sub_band} channel {channel} ({bw:g} MHz, {channel_lo:g}–{channel_hi:g} MHz), "
+                f"{device_class.value} (limits: {label.lower()})",
+            ]
         elif tech == Tech.lte:
             b = _LIMITS.fcc["lte"]["bands"][band.value]  # type: ignore[union-attr]
             header += [

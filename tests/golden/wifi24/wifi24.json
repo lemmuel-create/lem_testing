@@ -1,0 +1,6398 @@
+{
+  "meta": {
+    "generator": "scripts/capture_wifi24.js",
+    "page": "legacy/rf-lab/tools/wifi-24/index.html",
+    "status": "review",
+    "limitsVersion": "2026.11.5",
+    "sources": {
+      "legacy/rf-lab/tools/wifi-24/index.html": "d80267d6dc293b270f2844a0d11f1c65cb32c73be5c49e8acfb8d9e8ab6dbb0d",
+      "legacy/rf-lab/shared/rfmath.js": "267a50e241ca764fb5e1d2623aeb55a431e0f915991594603f514fd1ccbb8f59",
+      "legacy/rf-lab/shared/limits.js": "d9d4ddb8049aa6b04bc4ddd70184fe9c3b1dba1d1b4c0dbc1e58860719ba4724"
+    },
+    "captured": "Playwright, headless Chromium, file://; full-precision values read from the page closure via CDP",
+    "restrictEirpDbmPerMHz": -41.227574905606744,
+    "simDefaults": {
+      "mode": 1,
+      "ch": 6,
+      "pwr": 20,
+      "lin": -35,
+      "rbwSim": 100000,
+      "gain": 2,
+      "beLim": 20
+    },
+    "csvDefaults": {
+      "units": "auto",
+      "rbwCsv": 100,
+      "offset": 0,
+      "gain": 2,
+      "beLim": 20
+    },
+    "pastedTrace": "piecewise: f[i] = (startK + stepK·i)/1000 MHz; a = floor, raised by each ramp (peak − slope·max(0, |k − centerK| − flatK/2)), overridden by each segment whose [fromK, toK] contains k (later wins); pasted as \"f,a\" lines (String(number)), parsed by the page with its units/offset fields"
+  },
+  "cases": [
+    {
+      "id": "page-test-1",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "54 dBµV/m at 3 m = −41.2 dBm EIRP",
+      "pageTest": {
+        "name": "54 dBµV/m at 3 m = −41.2 dBm EIRP",
+        "ok": true,
+        "detail": "got -41.228, expected -41.23 ± 0.05"
+      }
+    },
+    {
+      "id": "page-test-2",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "Channel 6 center = 2437 MHz",
+      "pageTest": {
+        "name": "Channel 6 center = 2437 MHz",
+        "ok": true,
+        "detail": "got 2437.000, expected 2437 ± 0"
+      }
+    },
+    {
+      "id": "page-test-3",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "20 MHz OFDM 6 dB BW 15–19 MHz, passes 500 kHz",
+      "pageTest": {
+        "name": "20 MHz OFDM 6 dB BW 15–19 MHz, passes 500 kHz",
+        "ok": true,
+        "detail": "17.800 MHz"
+      }
+    },
+    {
+      "id": "page-test-4",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "Conducted power recovers 20 dBm",
+      "pageTest": {
+        "name": "Conducted power recovers 20 dBm",
+        "ok": true,
+        "detail": "got 20.003, expected 20 ± 0.3"
+      }
+    },
+    {
+      "id": "page-test-5",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "Restricted margin moves 1 dB per dB of power (ch 11)",
+      "pageTest": {
+        "name": "Restricted margin moves 1 dB per dB of power (ch 11)",
+        "ok": true,
+        "detail": "got 5.000, expected 5 ± 0.3"
+      }
+    },
+    {
+      "id": "page-test-6",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "Channel 6 at 20 dBm passes both restricted bands",
+      "pageTest": {
+        "name": "Channel 6 at 20 dBm passes both restricted bands",
+        "ok": true,
+        "detail": "18.6 / 18.9 dB"
+      }
+    },
+    {
+      "id": "page-test-7",
+      "group": "page known-answer tests",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      },
+      "knownAnswer": "Channel 13 at 20 dBm fails 2483.5 MHz",
+      "pageTest": {
+        "name": "Channel 13 at 20 dBm fails 2483.5 MHz",
+        "ok": true,
+        "detail": "-24.5 dB"
+      }
+    },
+    {
+      "id": "sim-11b-ch1",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "0",
+        "ch": "1",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "f7462e87dd7335f94e3feca45cbffadcd73fc163d3f96e792a2b194afdacab47",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11b DSSS (22 MHz), ch 1, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2406.5461983997757,
+          "fR": 2417.4735560510526,
+          "bwHz": 10927357.651276907,
+          "pk": 0.07369729303722633,
+          "pi": 1465,
+          "th": -5.926302706962773,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2405.903360592751,
+          "oR": 2418.093778574088,
+          "bwHz": 12190417.98133685,
+          "totalMwMHz": 10.017881074519503
+        },
+        "pk": 0.07369729303722633,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.0075527765242,
+        "psd": -15.15509015976615,
+        "beDbc": 39.80954825418491,
+        "beAt": 2400,
+        "ru": {
+          "margin": 15.71614869268258,
+          "at": 2483.52,
+          "level": -56.943723598289324,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -4.3393965231875455,
+          "at": 2389.92,
+          "level": -36.8881783824192,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "10.927 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 12.190 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.01 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 9.99 dB",
+        "mPsd": {
+          "text": "-15.16 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.16 dB",
+        "mBe": {
+          "text": "39.8 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+15.7 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -56.9 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-4.3 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -36.9 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-11b-ch6",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "0",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "4fba357f77438f42ae067334fd16ef2299cbae88363eb6f3397aa16c9eadd192",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11b DSSS (22 MHz), ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2431.53137170932,
+          "fR": 2442.4450040557394,
+          "bwHz": 10913632.34641949,
+          "pk": 0.07195499360579206,
+          "pi": 2207,
+          "th": -5.928045006394208,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2430.9053560780017,
+          "oR": 2443.095130455719,
+          "bwHz": 12189774.377717186,
+          "totalMwMHz": 10.00458509116736
+        },
+        "pk": 0.07195499360579206,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.001979971243486,
+        "psd": -15.156832459197584,
+        "beDbc": 57.68298765484888,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 8.315707186754807,
+          "at": 2483.58,
+          "level": -49.54328209236155,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 8.508193363393765,
+          "at": 2389.86,
+          "level": -49.73576826900051,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "10.914 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 12.190 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-15.16 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.16 dB",
+        "mBe": {
+          "text": "57.7 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+8.3 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -49.5 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+8.5 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -49.7 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-11b-ch11",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "0",
+        "ch": "11",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "b1a7bd41a36f8a505b21cd064efb40378d0d55b67a87a390b68af5413e87e4cf",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11b DSSS (22 MHz), ch 11, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2456.5475035214718,
+          "fR": 2467.4742779381136,
+          "bwHz": 10926774.41664182,
+          "pk": 0.07093545463726375,
+          "pi": 2996,
+          "th": -5.929064545362737,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2455.905057249883,
+          "oR": 2468.09515105167,
+          "bwHz": 12190093.801787043,
+          "totalMwMHz": 10.001898691972004
+        },
+        "pk": 0.07093545463726375,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00078347283502,
+        "psd": -15.157851998166112,
+        "beDbc": 66.6129547537334,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": -4.739403001098033,
+          "at": 2483.55,
+          "level": -36.48817190450871,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 15.840882936411433,
+          "at": 2389.92,
+          "level": -57.06845784201818,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "10.927 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 12.190 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-15.16 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.16 dB",
+        "mBe": {
+          "text": "66.6 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-4.7 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -36.5 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+15.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -57.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-11b-ch13",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "0",
+        "ch": "13",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "daf68856df9e272f2afed6d38d7f6a9274911fdc7324fa5a921ad94661db21a1",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11b DSSS (22 MHz), ch 13, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2466.5520450831477,
+          "fR": 2477.4698319371396,
+          "bwHz": 10917786.853991857,
+          "pk": 0.07192543278836039,
+          "pi": 3350,
+          "th": -5.92807456721164,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2465.9044686379098,
+          "oR": 2478.096029425144,
+          "bwHz": 12191560.787234265,
+          "totalMwMHz": 9.986835657430793
+        },
+        "pk": 0.07192543278836039,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.994052777776464,
+        "psd": -15.156862020015016,
+        "beDbc": 69.13597861549928,
+        "beAt": 2400,
+        "ru": {
+          "margin": -14.444209383567099,
+          "at": 2483.52,
+          "level": -26.783365522039645,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.070696498859675,
+          "at": 2389.95,
+          "level": -59.29827140446642,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "10.918 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 12.192 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "19.99 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.01 dB",
+        "mPsd": {
+          "text": "-15.16 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.16 dB",
+        "mBe": {
+          "text": "69.1 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-14.4 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -26.8 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.1 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -59.3 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch1",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "1",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "c98c258afb5b87df57846999340495619344ae385c0194fa1b80d53e926c9f87",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 1, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2403.064549594707,
+          "fR": 2420.901438488063,
+          "bwHz": 17836888.89335599,
+          "pk": -1.8866956557039936,
+          "pi": 1485,
+          "th": -7.886695655703994,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.7073059129243,
+          "oR": 2421.2322192337524,
+          "bwHz": 18524913.32082809,
+          "totalMwMHz": 10.015283570462216
+        },
+        "pk": -1.8866956557039936,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.006306720254152,
+        "psd": -17.11548310850737,
+        "beDbc": 29.430050695446596,
+        "beAt": 2400,
+        "ru": {
+          "margin": 29.20785255543474,
+          "at": 2484.15,
+          "level": -70.43542746104148,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -0.7022247378547135,
+          "at": 2389.92,
+          "level": -40.52535016775203,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.837 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.525 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.01 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 9.99 dB",
+        "mPsd": {
+          "text": "-17.12 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.12 dB",
+        "mBe": {
+          "text": "29.4 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+29.2 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -70.4 dBm/MHz EIRP at 2484.2 MHz vs -41.2",
+        "mRl": {
+          "text": "-0.7 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -40.5 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch6",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "0fc3df0fb8a99ec94c791ee05ad9ab291d72e7ec301a471b7a5351b70c327f6c",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2428.0731065228606,
+          "fR": 2445.873595356541,
+          "bwHz": 17800488.833680447,
+          "pk": -1.7368109162184129,
+          "pi": 2207,
+          "th": -7.736810916218413,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516290086,
+          "oR": 2446.256634229118,
+          "bwHz": 18511117.939031918,
+          "totalMwMHz": 10.007640841079702
+        },
+        "pk": -1.7368109162184129,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00331610839861,
+        "psd": -16.965598369021787,
+        "beDbc": 64.21672603936463,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 18.634362445228035,
+          "at": 2483.58,
+          "level": -59.86193735083478,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 18.921053662293772,
+          "at": 2389.86,
+          "level": -60.148628567900516,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+18.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -59.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+18.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -60.1 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch11",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "11",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "9572b0b515885d72101f12aaca6f1c020b8aadd98d39cad779751cced8926a79",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 11, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2453.0842026645737,
+          "fR": 2470.89333511467,
+          "bwHz": 17809132.450096514,
+          "pk": -1.822732928288085,
+          "pi": 3012,
+          "th": -7.822732928288085,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.7609303861805,
+          "oR": 2471.230792194367,
+          "bwHz": 18469861.80818658,
+          "totalMwMHz": 9.99693135896064
+        },
+        "pk": -1.822732928288085,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.99865531709441,
+        "psd": -17.05152038109146,
+        "beDbc": 77.35727229757562,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": -1.3163487025339151,
+          "at": 2483.55,
+          "level": -39.91122620307283,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 29.168827544781905,
+          "at": 2389.92,
+          "level": -70.39640245038865,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.809 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.470 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-17.05 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.05 dB",
+        "mBe": {
+          "text": "77.4 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-1.3 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -39.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+29.2 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -70.4 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch12",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "12",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "371dab486b23f62d4343a0035c8c29a742b78cf5dffa10a42215b6227de7c37d",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 12, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2458.062305568933,
+          "fR": 2475.9319753329664,
+          "bwHz": 17869669.76403346,
+          "pk": -1.7217069779358707,
+          "pi": 3458,
+          "th": -7.72170697793587,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2457.7298266959297,
+          "oR": 2476.2370826692354,
+          "bwHz": 18507255.973305747,
+          "totalMwMHz": 9.994219742139684
+        },
+        "pk": -1.7217069779358707,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.99744628505158,
+        "psd": -16.950494430739248,
+        "beDbc": 79.41343334462938,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": -7.691961958751321,
+          "at": 2483.52,
+          "level": -33.53561294685542,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 30.86018526723352,
+          "at": 2389.38,
+          "level": -72.08776017284026,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.870 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.507 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-16.95 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 24.95 dB",
+        "mBe": {
+          "text": "79.4 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-7.7 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -33.5 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+30.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -72.1 dBm/MHz EIRP at 2389.4 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch13",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "13",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "c218a40d3649718781c0286199637d771e55098e6dbe8af1705a07e2f9e1f069",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 13, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2463.0981576357367,
+          "fR": 2480.9269080504187,
+          "bwHz": 17828750.414681964,
+          "pk": -1.8522018819899426,
+          "pi": 3591,
+          "th": -7.852201881989942,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2462.699177355377,
+          "oR": 2481.2302509141377,
+          "bwHz": 18531073.558760908,
+          "totalMwMHz": 9.992830482484342
+        },
+        "pk": -1.8522018819899426,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.996359797584454,
+        "psd": -17.08098933479332,
+        "beDbc": 80.57862766464046,
+        "beAt": 2400,
+        "ru": {
+          "margin": -24.466282457358616,
+          "at": 2483.52,
+          "level": -16.761292448248128,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 31.956090576444936,
+          "at": 2389.95,
+          "level": -73.18366548205168,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.829 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.531 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-17.08 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.08 dB",
+        "mBe": {
+          "text": "80.6 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-24.5 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -16.8 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+32.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -73.2 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm40-ch3",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "2",
+        "ch": "3",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "784cf2caa1a2fc158a3640c274698c3ce46c99c07d33d183c3e2899ce4fa1258",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11n/ax 40 MHz OFDM, ch 3, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2403.2794338271447,
+          "fR": 2440.8180653605887,
+          "bwHz": 37538631.533444,
+          "pk": -4.875905147002987,
+          "pi": 1785,
+          "th": -10.875905147002987,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.346541661637,
+          "oR": 2441.515068006047,
+          "bwHz": 39168526.344410114,
+          "totalMwMHz": 10.00652559270635
+        },
+        "pk": -4.875905147002987,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.999888139730853,
+        "psd": -20.104692599806363,
+        "beDbc": 17.865261707453335,
+        "beAt": 2400,
+        "ru": {
+          "margin": 9.624876887819894,
+          "at": 2483.58,
+          "level": -50.85245179342664,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -6.8396275210218604,
+          "at": 2389.92,
+          "level": -34.38794738458488,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "37.539 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 39.169 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-20.10 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 28.10 dB",
+        "mBe": {
+          "text": "17.9 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+9.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -50.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "-6.8 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -34.4 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm40-ch6",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "2",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "e73239f1c90b7132dba4ec502fc69696bedb440206176928cd01c19ee25c18ba",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11n/ax 40 MHz OFDM, ch 6, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2418.129902727841,
+          "fR": 2455.7547474385174,
+          "bwHz": 37624844.71067637,
+          "pk": -4.9954961693734905,
+          "pi": 2199,
+          "th": -10.99549616937349,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2417.4055768824796,
+          "oR": 2456.5994723197696,
+          "bwHz": 39193895.43728994,
+          "totalMwMHz": 10.009380974313252
+        },
+        "pk": -4.9954961693734905,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.004031742818384,
+        "psd": -20.224283622176866,
+        "beDbc": 45.08844930501442,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 2.4859819372309886,
+          "at": 2483.58,
+          "level": -43.71355684283773,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 2.7756747627388663,
+          "at": 2389.86,
+          "level": -44.00324966834561,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "37.625 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 39.194 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-20.22 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 28.22 dB",
+        "mBe": {
+          "text": "45.1 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+2.5 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -43.7 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+2.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -44.0 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm40-ch11",
+      "group": "mode × channel (defaults)",
+      "mode": "sim",
+      "controls": {
+        "mode": "2",
+        "ch": "11",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "e133b225e65ee72f0191f17a415a8db903a70af5c400399c2abfad2557abc864",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11n/ax 40 MHz OFDM, ch 11, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2443.131520103705,
+          "fR": 2480.8225583973867,
+          "bwHz": 37691038.29368169,
+          "pk": -5.082984699156107,
+          "pi": 2961,
+          "th": -11.082984699156107,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2442.433138711066,
+          "oR": 2481.5392939124354,
+          "bwHz": 39106155.201369345,
+          "totalMwMHz": 10.000896465885988
+        },
+        "pk": -5.082984699156107,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.99622367017494,
+        "psd": -20.31177215195948,
+        "beDbc": 58.04649480731762,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": -32.151875228890034,
+          "at": 2483.55,
+          "level": -9.07569967671671,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 13.718595149312861,
+          "at": 2389.92,
+          "level": -54.946170054919605,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "37.691 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 39.106 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-20.31 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 28.31 dB",
+        "mBe": {
+          "text": "58.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-32.2 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -9.1 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+13.7 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -54.9 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch1-rbw1mhz",
+      "group": "simulated settings",
+      "note": "restricted-band RBW",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "1",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "1000000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "157682ee7869f0d4905675711c12efdcce1ba2c7321bd2641ce517fcdb1db605",
+        "points": 4501,
+        "rbw": 1000000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 1, 20 dBm, 2 dBi, RBW 1.000 MHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2403.0231627818307,
+          "fR": 2420.956155606683,
+          "bwHz": 17932992.824852135,
+          "pk": 8.068553968310415,
+          "pi": 1485,
+          "th": 2.0685539683104146,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.632354912827,
+          "oR": 2421.309474449612,
+          "bwHz": 18677119.536785085,
+          "totalMwMHz": 100.15402946292514
+        },
+        "pk": 8.068553968310415,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.006337566594716,
+        "psd": -17.16023348449296,
+        "beDbc": 28.957904488727937,
+        "beAt": 2400,
+        "ru": {
+          "margin": 29.20643491315147,
+          "at": 2484.15,
+          "level": -70.43400981875821,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -0.7178155027067206,
+          "at": 2389.92,
+          "level": -40.50975940290002,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.933 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.677 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.01 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 9.99 dB",
+        "mPsd": {
+          "text": "-17.16 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.16 dB",
+        "mBe": {
+          "text": "29.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+29.2 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -70.4 dBm/MHz EIRP at 2484.2 MHz vs -41.2",
+        "mRl": {
+          "text": "-0.7 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -40.5 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch11-rbw1mhz",
+      "group": "simulated settings",
+      "note": "restricted-band RBW; first state of page test 5",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "11",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "1000000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "6e5484299eaf625baaa080fcbe5c012ec61ae34172e89be05313b25af535b877",
+        "points": 4501,
+        "rbw": 1000000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 11, 20 dBm, 2 dBi, RBW 1.000 MHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2453.050530329159,
+          "fR": 2470.947337637013,
+          "bwHz": 17896807.307854034,
+          "pk": 8.133888563047751,
+          "pi": 3012,
+          "th": 2.1338885630477513,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.68176293943,
+          "oR": 2471.309608571191,
+          "bwHz": 18627845.63176092,
+          "totalMwMHz": 99.97011238553647
+        },
+        "pk": 8.133888563047751,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.998689985138103,
+        "psd": -17.094898889755623,
+        "beDbc": 77.3118700030501,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": -1.3325656385206628,
+          "at": 2483.55,
+          "level": -39.89500926708608,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 29.16742377887533,
+          "at": 2389.92,
+          "level": -70.39499868448208,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.897 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.628 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.00 dB",
+        "mPsd": {
+          "text": "-17.09 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.09 dB",
+        "mBe": {
+          "text": "77.3 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-1.3 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -39.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+29.2 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -70.4 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch11-15dbm-rbw1mhz",
+      "group": "simulated settings",
+      "note": "second state of page test 5 (margin +5 dB)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "11",
+        "pwr": "15",
+        "lin": "-35",
+        "rbwSim": "1000000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "ad835326d66d05c06ef07d753f8a5f733b474f2957778fef8a2f7663c575b90b",
+        "points": 4501,
+        "rbw": 1000000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 11, 15 dBm, 2 dBi, RBW 1.000 MHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2453.050530325849,
+          "fR": 2470.94733763815,
+          "bwHz": 17896807.312301006,
+          "pk": 3.133888565991317,
+          "pi": 3012,
+          "th": -2.866111434008683,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.681762291485,
+          "oR": 2471.309608832937,
+          "bwHz": 18627846.541452073,
+          "totalMwMHz": 31.613325625848113
+        },
+        "pk": 3.133888565991317,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 14.998690012171734,
+        "psd": -22.094898886812057,
+        "beDbc": 76.71742964810493,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": 3.6670917996295316,
+          "at": 2483.55,
+          "level": -44.894666705236276,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 33.23025518987069,
+          "at": 2389.92,
+          "level": -74.45783009547743,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.897 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.628 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "15.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 15.00 dB",
+        "mPsd": {
+          "text": "-22.09 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 30.09 dB",
+        "mBe": {
+          "text": "76.7 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+3.7 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -44.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+33.2 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -74.5 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch11-25dbm-30dbc",
+      "group": "simulated settings",
+      "note": "restricted band above 2483.5 fails",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "11",
+        "pwr": "25",
+        "lin": "-30",
+        "rbwSim": "1000000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "350a8858e4a44c594d58360584fc79e904c27a8c45927fe9d0f980173b7a7a7b",
+        "points": 4501,
+        "rbw": 1000000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 11, 25 dBm, 2 dBi, RBW 1.000 MHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2453.0497023123366,
+          "fR": 2470.9479620257207,
+          "bwHz": 17898259.71338405,
+          "pk": 13.132149724916061,
+          "pi": 3012,
+          "th": 7.1321497249160615,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.6653082070775,
+          "oR": 2471.326435990304,
+          "bwHz": 18661127.783226676,
+          "totalMwMHz": 316.1333237279385
+        },
+        "pk": 13.132149724916061,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 24.998665467296732,
+        "psd": -12.096637727887313,
+        "beDbc": 72.51550987209306,
+        "beAt": 2399.94,
+        "ru": {
+          "margin": -11.32544306097067,
+          "at": 2483.55,
+          "level": -29.902131844636074,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 19.963167153363855,
+          "at": 2389.92,
+          "level": -61.1907420589706,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.898 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.661 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "25.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 5.00 dB",
+        "mPsd": {
+          "text": "-12.10 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 20.10 dB",
+        "mBe": {
+          "text": "72.5 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-11.3 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -29.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+20.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -61.2 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch1-average-method",
+      "group": "simulated settings",
+      "note": "band edge 30 dBc (average method)",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "1",
+        "pwr": "20",
+        "lin": "-30",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "30",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "5940fb9b8330a8cdf327a25b088ee4ce18d134524327c0a4d7085a87786f62b8",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 1, 20 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2403.0637555363046,
+          "fR": 2420.9021668976725,
+          "bwHz": 17838411.36136789,
+          "pk": -1.8884314960182411,
+          "pi": 1485,
+          "th": -7.888431496018241,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.6911011742986,
+          "oR": 2421.248895987705,
+          "bwHz": 18557794.81340642,
+          "totalMwMHz": 10.01528403963551
+        },
+        "pk": -1.8884314960182411,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 20.00597153426671,
+        "psd": -17.117218948821616,
+        "beDbc": 28.308185317277673,
+        "beAt": 2400,
+        "ru": {
+          "margin": 24.73864467449512,
+          "at": 2483.52,
+          "level": -65.96621958010186,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -5.695850631410671,
+          "at": 2389.92,
+          "level": -35.53172427419607,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.838 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.558 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "20.01 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 9.99 dB",
+        "mPsd": {
+          "text": "-17.12 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 25.12 dB",
+        "mBe": {
+          "text": "28.3 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 30 dBc below the in-band peak",
+        "mRu": {
+          "text": "+24.7 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -66.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-5.7 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -35.5 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm20-ch6-9dbi-28dbm",
+      "group": "simulated settings",
+      "note": "antenna 9 dBi: power and PSD limits −3 dB",
+      "mode": "sim",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "28",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "9",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "95d6d7dfe436dd03b987eb2a6735c6d6de912f93f52d94b14dc33e10871c1968",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11g/n/ax 20 MHz OFDM, ch 6, 28 dBm, 9 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 9,
+        "excess": 3,
+        "bw": {
+          "fL": 2428.0731065231453,
+          "fR": 2445.8735953558394,
+          "bwHz": 17800488.8326941,
+          "pk": 6.263189080940339,
+          "pi": 2207,
+          "th": 0.26318908094033944,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.745516472005,
+          "oR": 2446.2566340514168,
+          "bwHz": 18511117.5794118,
+          "totalMwMHz": 63.14394465194416
+        },
+        "pk": 6.263189080940339,
+        "powLim": 27,
+        "psdLim": 5,
+        "pow": 28.003316098067423,
+        "psd": -8.965598371863036,
+        "beDbc": 64.21946729128256,
+        "beAt": 2399.85,
+        "ru": {
+          "margin": 3.6483019236504077,
+          "at": 2483.58,
+          "level": -44.87587682925715,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 3.944560590925093,
+          "at": 2389.86,
+          "level": -45.17213549653184,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "17.800 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 18.511 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "28.00 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 27.0 dBm · margin -1.00 dB",
+        "mPsd": {
+          "text": "-8.97 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 5.0 dBm/3 kHz · margin 13.97 dB",
+        "mBe": {
+          "text": "64.2 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+3.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -44.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "+3.9 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -45.2 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain is 3.0 dB over 6 dBi, so power and PSD limits drop by 3.0 dB.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-11b-ch1-30dbm-25dbc",
+      "group": "simulated settings",
+      "note": "lower band edge fails",
+      "mode": "sim",
+      "controls": {
+        "mode": "0",
+        "ch": "1",
+        "pwr": "30",
+        "lin": "-25",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "d1e8f1a23c2470f360285a9a18c7a86c928e31f1ef64d0759eddac5b18a4dd62",
+        "points": 4501,
+        "rbw": 100000,
+        "source": "Simulated: 802.11b DSSS (22 MHz), ch 1, 30 dBm, 2 dBi, RBW 100 kHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2406.5442481792347,
+          "fR": 2417.4755653397015,
+          "bwHz": 10931317.160466732,
+          "pk": 10.06365608380482,
+          "pi": 1465,
+          "th": 4.063656083804821,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2405.7740700555437,
+          "oR": 2418.2258076338107,
+          "bwHz": 12451737.578267056,
+          "totalMwMHz": 100.17871358679157
+        },
+        "pk": 10.06365608380482,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 30.00581737884282,
+        "psd": -5.165131368998555,
+        "beDbc": 30.958084376684383,
+        "beAt": 2400,
+        "ru": {
+          "margin": -4.259915298224286,
+          "at": 2483.52,
+          "level": -36.96765960738246,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -24.317414761183926,
+          "at": 2389.92,
+          "level": -16.910160144422818,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "10.931 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 12.452 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "30.01 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 30.0 dBm · margin -0.01 dB",
+        "mPsd": {
+          "text": "-5.17 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 13.17 dB",
+        "mBe": {
+          "text": "31.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-4.3 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -37.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-24.3 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -16.9 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "sim-ofdm40-ch3-25dbm-rbw1mhz",
+      "group": "simulated settings",
+      "note": "40 MHz at the lowest channel",
+      "mode": "sim",
+      "controls": {
+        "mode": "2",
+        "ch": "3",
+        "pwr": "25",
+        "lin": "-35",
+        "rbwSim": "1000000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "sim"
+      },
+      "trace": {
+        "sha256": "68ce837b126020df71d9b88171fd30968b4330e863f674d28047b73488057f89",
+        "points": 4501,
+        "rbw": 1000000,
+        "source": "Simulated: 802.11n/ax 40 MHz OFDM, ch 3, 25 dBm, 2 dBi, RBW 1.000 MHz"
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2403.2705513916612,
+          "fR": 2440.8637237562625,
+          "bwHz": 37593172.364601284,
+          "pk": 10.108931157257253,
+          "pi": 1785,
+          "th": 4.108931157257253,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.311531558771,
+          "oR": 2441.5555183369192,
+          "bwHz": 39243986.77814815,
+          "totalMwMHz": 316.4338842168252
+        },
+        "pk": 10.108931157257253,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 24.999788061686075,
+        "psd": -15.119856295546121,
+        "beDbc": 17.688605184408814,
+        "beAt": 2400,
+        "ru": {
+          "margin": 4.624203734743119,
+          "at": 2483.58,
+          "level": -45.85177864034986,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -11.853937185926316,
+          "at": 2389.92,
+          "level": -29.373637719680428,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "37.593 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 39.244 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "25.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 5.00 dB",
+        "mPsd": {
+          "text": "-15.12 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.12 dB",
+        "mBe": {
+          "text": "17.7 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+4.6 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -45.9 dBm/MHz EIRP at 2483.6 MHz vs -41.2",
+        "mRl": {
+          "text": "-11.9 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -29.4 dBm/MHz EIRP at 2389.9 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "bw6-500khz-at-limit",
+      "group": "6 dB bandwidth boundary",
+      "boundary": "6 dB BW = 500 kHz (passes)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "511ce589683d65f70330717b18b7159b95275faabd479380bae18b2fd4a4a691",
+        "sha256": "511ce589683d65f70330717b18b7159b95275faabd479380bae18b2fd4a4a691",
+        "points": 4001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.75,
+          "fR": 2437.25,
+          "bwHz": 500000,
+          "pk": 0,
+          "pi": 1756,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2436.7535253465066,
+          "oR": 2437.2464746534934,
+          "bwHz": 492949.30698670214,
+          "totalMwMHz": 0.49672423251799047
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 6.961153474165137,
+        "psd": -15.228787452803376,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "500 kHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 493 kHz · minimum 500 kHz",
+        "mPow": {
+          "text": "6.96 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 23.04 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "bw6-499khz-fails",
+      "group": "6 dB bandwidth boundary",
+      "boundary": "6 dB BW = 499 kHz, 1 kHz under (edges between grid points)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "acc9fa037d0f01de3fa4a56006e5d393796b105a69177ddf54fff74899373842",
+        "sha256": "acc9fa037d0f01de3fa4a56006e5d393796b105a69177ddf54fff74899373842",
+        "points": 4001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.7505,
+          "fR": 2437.2495,
+          "bwHz": 498999.9999997963,
+          "pk": 0,
+          "pi": 1757,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2436.7540398891665,
+          "oR": 2437.2459601108335,
+          "bwHz": 491920.22166698735,
+          "totalMwMHz": 0.495666731390322
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 6.951897705120649,
+        "psd": -15.228787452803376,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "499 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 492 kHz · minimum 500 kHz",
+        "mPow": {
+          "text": "6.95 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 23.05 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "bw6-498khz-fails",
+      "group": "6 dB bandwidth boundary",
+      "boundary": "6 dB BW = 498 kHz",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "777577d0318f954fd12f4356e7da1db081c568a006abe49383c12fd7d1bfdf61",
+        "sha256": "777577d0318f954fd12f4356e7da1db081c568a006abe49383c12fd7d1bfdf61",
+        "points": 4001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.751,
+          "fR": 2437.249,
+          "bwHz": 497999.99999959255,
+          "pk": 0,
+          "pi": 1757,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2436.7545076809183,
+          "oR": 2437.2454923190817,
+          "bwHz": 490984.63816335425,
+          "totalMwMHz": 0.4947242325182111
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 6.943631834412239,
+        "psd": -15.228787452803376,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "498 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 491 kHz · minimum 500 kHz",
+        "mPow": {
+          "text": "6.94 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 23.06 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "power-2dbi-at-limit",
+      "group": "conducted power boundary",
+      "boundary": "channel power = 30 dBm limit (passes)",
+      "calibration": {
+        "limit": 30,
+        "passing": 30,
+        "nextFailing": 30.000000000000004,
+        "input": 6.98752911342118,
+        "nextFailingInput": 6.987529113421181
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.98752911342118",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "402f02622ce3adefbbe057ba29569b4c8654fa4a107cfe73d652d46cfa032193",
+        "sha256": "e51517730933fcc135d0c096970f5fbf3488ab96a6df134c5916cc13466528f0",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.9994,
+          "fR": 2447.0006,
+          "bwHz": 20001199.9999997,
+          "pk": 6.98752911342118,
+          "pi": 500,
+          "th": 0.9875291134211803,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0950499995056,
+          "oR": 2446.904950000495,
+          "bwHz": 19809900.000989273,
+          "totalMwMHz": 100.00000000000978
+        },
+        "pk": 6.98752911342118,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 30,
+        "psd": -8.241258339382195,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.001 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.810 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "30.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 0.00 dB",
+        "mPsd": {
+          "text": "-8.24 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 16.24 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "power-2dbi-0p01-over",
+      "group": "conducted power boundary",
+      "boundary": "0.01 dB over 30 dBm",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.99752911342118",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "402f02622ce3adefbbe057ba29569b4c8654fa4a107cfe73d652d46cfa032193",
+        "sha256": "4ae10fee05386a432e539aaf805bd2cfa4057bfa9260e6df38224f0a05440e81",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.9994,
+          "fR": 2447.0006,
+          "bwHz": 20001199.9999997,
+          "pk": 6.99752911342118,
+          "pi": 500,
+          "th": 0.9975291134211801,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0950499995056,
+          "oR": 2446.904950000494,
+          "bwHz": 19809900.000988364,
+          "totalMwMHz": 100.23052380779058
+        },
+        "pk": 6.99752911342118,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 30.01000000000001,
+        "psd": -8.231258339382196,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.001 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.810 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "30.01 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 30.0 dBm · margin -0.01 dB",
+        "mPsd": {
+          "text": "-8.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 16.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "power-9dbi-at-limit",
+      "group": "conducted power boundary",
+      "boundary": "channel power = 27 dBm limit (passes)",
+      "calibration": {
+        "limit": 27,
+        "passing": 26.999999999999915,
+        "nextFailing": 27.000000000000025,
+        "input": 3.9875291134209228,
+        "nextFailingInput": 3.987529113420923
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "3.9875291134209228",
+        "gain": "9",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "402f02622ce3adefbbe057ba29569b4c8654fa4a107cfe73d652d46cfa032193",
+        "sha256": "7c639326f7127fa439c87ff137d6d8c73841cbf1dfc392600002325e3db26673",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 9,
+        "excess": 3,
+        "bw": {
+          "fL": 2426.9994,
+          "fR": 2447.0006,
+          "bwHz": 20001199.9999997,
+          "pk": 3.9875291134209228,
+          "pi": 500,
+          "th": -2.0124708865790772,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0950499995056,
+          "oR": 2446.9049500004953,
+          "bwHz": 19809900.000989728,
+          "totalMwMHz": 50.1187233627286
+        },
+        "pk": 3.9875291134209228,
+        "powLim": 27,
+        "psdLim": 5,
+        "pow": 26.999999999999915,
+        "psd": -11.241258339382453,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.001 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.810 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "27.00 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 27.0 dBm · margin 0.00 dB",
+        "mPsd": {
+          "text": "-11.24 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 5.0 dBm/3 kHz · margin 16.24 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain is 3.0 dB over 6 dBi, so power and PSD limits drop by 3.0 dB.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "power-9dbi-0p01-over",
+      "group": "conducted power boundary",
+      "boundary": "0.01 dB over 27 dBm",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "3.9975291134209225",
+        "gain": "9",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "402f02622ce3adefbbe057ba29569b4c8654fa4a107cfe73d652d46cfa032193",
+        "sha256": "52f7c4195aa8f90c98b31be65467c90685f9e16f17e918a567e1620d13b8a2e3",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 9,
+        "excess": 3,
+        "bw": {
+          "fL": 2426.9994,
+          "fR": 2447.0006,
+          "bwHz": 20001199.9999997,
+          "pk": 3.9975291134209225,
+          "pi": 500,
+          "th": -2.0024708865790775,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0950499995056,
+          "oR": 2446.904950000494,
+          "bwHz": 19809900.000988364,
+          "totalMwMHz": 50.234258952236665
+        },
+        "pk": 3.9975291134209225,
+        "powLim": 27,
+        "psdLim": 5,
+        "pow": 27.009999999999984,
+        "psd": -11.231258339382453,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.001 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.810 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "27.01 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 27.0 dBm · margin -0.01 dB",
+        "mPsd": {
+          "text": "-11.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 5.0 dBm/3 kHz · margin 16.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain is 3.0 dB over 6 dBi, so power and PSD limits drop by 3.0 dB.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-2dbi-at-limit",
+      "group": "PSD boundary",
+      "boundary": "PSD = 8 dBm/3 kHz (passes)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "3",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "3f809a154c960261d03b784b59adcd3f9351903dc673ebb09dd39d894d7663e0",
+        "sha256": "3f809a154c960261d03b784b59adcd3f9351903dc673ebb09dd39d894d7663e0",
+        "points": 3001,
+        "rbw": 3000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.997857142857,
+          "fR": 2437.002142857143,
+          "bwHz": 4285.714286197617,
+          "pk": 8,
+          "pi": 1500,
+          "th": 2,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.1265478177743,
+          "oR": 2446.873452182225,
+          "bwHz": 19746904.36445053,
+          "totalMwMHz": 0.26309573544838477
+        },
+        "pk": 8,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.4299255388966,
+        "psd": 8,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "4.3 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.747 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "19.43 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.57 dB",
+        "mPsd": {
+          "text": "8.00 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 0.00 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-2dbi-0p01-over",
+      "group": "PSD boundary",
+      "boundary": "PSD 8.01 dBm/3 kHz",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "3",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "250fca1b7ef2827ac116a848dc90636b145af5307186b567743c2f1fe015411d",
+        "sha256": "250fca1b7ef2827ac116a848dc90636b145af5307186b567743c2f1fe015411d",
+        "points": 3001,
+        "rbw": 3000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.99785790789,
+          "fR": 2437.00214209211,
+          "bwHz": 4284.184219613962,
+          "pk": 8.01,
+          "pi": 1500,
+          "th": 2.01,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.126620543119,
+          "oR": 2446.8733794568802,
+          "bwHz": 19746758.91376137,
+          "totalMwMHz": 0.2632411861379906
+        },
+        "pk": 8.01,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 19.432325842994683,
+        "psd": 8.01,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "4.3 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.747 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "19.43 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 10.57 dB",
+        "mPsd": {
+          "text": "8.01 dBm",
+          "cls": "fail"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin -0.01 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-9dbi-at-limit",
+      "group": "PSD boundary",
+      "boundary": "PSD = 5 dBm/3 kHz (passes)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "3",
+        "offset": "0",
+        "gain": "9",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "7eacfd4adf0af7cd39d7b619d98398b1e76088320e1c469e6688f65ed33627db",
+        "sha256": "7eacfd4adf0af7cd39d7b619d98398b1e76088320e1c469e6688f65ed33627db",
+        "points": 3001,
+        "rbw": 3000
+      },
+      "res": {
+        "gain": 9,
+        "excess": 3,
+        "bw": {
+          "fL": 2436.9976,
+          "fR": 2437.0024,
+          "bwHz": 4799.999999704596,
+          "pk": 5,
+          "pi": 1500,
+          "th": -1,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.1108113388505,
+          "oR": 2446.8891886611495,
+          "bwHz": 19778377.322299093,
+          "totalMwMHz": 0.23162277760137245
+        },
+        "pk": 5,
+        "powLim": 27,
+        "psdLim": 5,
+        "pow": 18.876600106128542,
+        "psd": 5,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "4.8 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.778 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "18.88 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 27.0 dBm · margin 8.12 dB",
+        "mPsd": {
+          "text": "5.00 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 5.0 dBm/3 kHz · margin 0.00 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain is 3.0 dB over 6 dBi, so power and PSD limits drop by 3.0 dB.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-9dbi-0p01-over",
+      "group": "PSD boundary",
+      "boundary": "PSD 5.01 dBm/3 kHz",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "3",
+        "offset": "0",
+        "gain": "9",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "12348ef277c5e759ce56553d8531252d81f1e07c7e6f4730f5af3192c3aff46b",
+        "sha256": "12348ef277c5e759ce56553d8531252d81f1e07c7e6f4730f5af3192c3aff46b",
+        "points": 3001,
+        "rbw": 3000
+      },
+      "res": {
+        "gain": 9,
+        "excess": 3,
+        "bw": {
+          "fL": 2436.997600959616,
+          "fR": 2437.002399040384,
+          "bwHz": 4798.08076761401,
+          "pk": 5.01,
+          "pi": 1500,
+          "th": -0.9900000000000002,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.110847787865,
+          "oR": 2446.8891522121353,
+          "bwHz": 19778304.42427012,
+          "totalMwMHz": 0.23169567563012516
+        },
+        "pk": 5.01,
+        "powLim": 27,
+        "psdLim": 5,
+        "pow": 18.877966734704174,
+        "psd": 5.01,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "4.8 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.778 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "18.88 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 27.0 dBm · margin 8.12 dB",
+        "mPsd": {
+          "text": "5.01 dBm",
+          "cls": "fail"
+        },
+        "mPsdN": "Limit 5.0 dBm/3 kHz · margin -0.01 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain is 3.0 dB over 6 dBi, so power and PSD limits drop by 3.0 dB.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-rbw100k-at-limit",
+      "group": "PSD boundary",
+      "boundary": "PSD scaled from 100 kHz = 8 dBm/3 kHz (passes)",
+      "calibration": {
+        "limit": 8,
+        "passing": 7.999999999999998,
+        "nextFailing": 8.000000000000002,
+        "input": 23.228787452803374,
+        "nextFailingInput": 23.228787452803378
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "23.228787452803374",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "fabfb3eec9976a6c453aebad55bc0507f25ffece75f4c646aa16e278739b50e2",
+        "sha256": "15da1a1eee9f6ea376dc9fbae04182f8c23a9aa562b1ce4b4dd1384e8f43d10b",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.9939999999997,
+          "fR": 2437.0060000000003,
+          "bwHz": 12000.000000625732,
+          "pk": 23.228787452803374,
+          "pi": 1500,
+          "th": 17.228787452803374,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.095499995055,
+          "oR": 2446.904500004945,
+          "bwHz": 19809000.009890042,
+          "totalMwMHz": 422.74142101189483
+        },
+        "pk": 23.228787452803374,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 36.26074802916736,
+        "psd": 7.999999999999998,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "12.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.809 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "36.26 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 30.0 dBm · margin -6.26 dB",
+        "mPsd": {
+          "text": "8.00 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 0.00 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "psd-rbw100k-0p01-over",
+      "group": "PSD boundary",
+      "boundary": "0.01 dB over",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "23.238787452803376",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "fabfb3eec9976a6c453aebad55bc0507f25ffece75f4c646aa16e278739b50e2",
+        "sha256": "2853c475c0d00c85578388d6a178cfcc1211b8be44ad516917af45fae742a129",
+        "points": 3001,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2436.9939999999997,
+          "fR": 2437.0060000000003,
+          "bwHz": 12000.000000625732,
+          "pk": 23.238787452803376,
+          "pi": 1500,
+          "th": 17.238787452803376,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.095499995055,
+          "oR": 2446.904500004946,
+          "bwHz": 19809000.00989095,
+          "totalMwMHz": 423.7159406327184
+        },
+        "pk": 23.238787452803376,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 36.27074802916746,
+        "psd": 8.01,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "12.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.809 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "36.27 dBm",
+          "cls": "fail"
+        },
+        "mPowN": "Limit 30.0 dBm · margin -6.27 dB",
+        "mPsd": {
+          "text": "8.01 dBm",
+          "cls": "fail"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin -0.01 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-low-20dbc-at-limit",
+      "group": "lower band edge boundary",
+      "boundary": "20 dBc exactly (passes)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "3f92fb0ae38acbe8a3fb57173e04812b2d249f018ae4dd1951051be49c80aea9",
+        "sha256": "3f92fb0ae38acbe8a3fb57173e04812b2d249f018ae4dd1951051be49c80aea9",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2411.97,
+          "fR": 2412.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 2240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2395.010249069645,
+          "oR": 2421.9214750870356,
+          "bwHz": 26911226.017390616,
+          "totalMwMHz": 2.0705000187901814
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999971,
+        "psd": -15.228787452803376,
+        "beDbc": 20,
+        "beAt": 2394,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 26.911 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "20.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-low-20dbc-0p01-under",
+      "group": "lower band edge boundary",
+      "boundary": "19.99 dBc",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "e5f079b272ae867773e6aa5b106bc86bb7e5adad79d93fbfda34e112f7d2849c",
+        "sha256": "e5f079b272ae867773e6aa5b106bc86bb7e5adad79d93fbfda34e112f7d2849c",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2411.97,
+          "fR": 2412.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 2240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2395.007891637203,
+          "oR": 2421.9214727241665,
+          "bwHz": 26913581.086963404,
+          "totalMwMHz": 2.0705472761707786
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999971,
+        "psd": -15.228787452803376,
+        "beDbc": 19.99,
+        "beAt": 2394,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 26.914 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "20.0 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-low-30dbc-at-limit",
+      "group": "lower band edge boundary",
+      "boundary": "30 dBc exactly (passes)",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "30",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "3b4e99450ddf00c22e450a87cc499a860a929e80c67a6622887a82da032aea66",
+        "sha256": "3b4e99450ddf00c22e450a87cc499a860a929e80c67a6622887a82da032aea66",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2411.97,
+          "fR": 2412.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 2240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.0571024010146,
+          "oR": 2421.9223975870354,
+          "bwHz": 19865295.18602083,
+          "totalMwMHz": 2.05205001879018
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999971,
+        "psd": -15.228787452803376,
+        "beDbc": 30,
+        "beAt": 2394,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.865 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "30.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 30 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-low-30dbc-0p01-under",
+      "group": "lower band edge boundary",
+      "boundary": "29.99 dBc",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "30",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "76607d280367e9533e86fea6b17ab9a6204a2c03d05c91b8cac0bef4df6e04e2",
+        "sha256": "76607d280367e9533e86fea6b17ab9a6204a2c03d05c91b8cac0bef4df6e04e2",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2411.97,
+          "fR": 2412.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 2240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.0570553799207,
+          "oR": 2421.9223973507487,
+          "bwHz": 19865341.97082801,
+          "totalMwMHz": 2.0520547445282395
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999971,
+        "psd": -15.228787452803376,
+        "beDbc": 29.99,
+        "beAt": 2394,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 19.865 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "30.0 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 30 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-high-19p99dbc-not-judged",
+      "group": "lower band edge boundary",
+      "note": "spur 19.99 dBc below the peak at 2488–2490 MHz: no page dBc check above 2483.5 MHz",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "2aa277c9b67704826a850f7f7ac421fa54d1a2f0cb060f45e2ca0c0d851f4bec",
+        "sha256": "2aa277c9b67704826a850f7f7ac421fa54d1a2f0cb060f45e2ca0c0d851f4bec",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2461.97,
+          "fR": 2462.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 3240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.0785272118333,
+          "oR": 2488.992107624499,
+          "bwHz": 36913580.41266585,
+          "totalMwMHz": 2.0705472761707817
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999891,
+        "psd": -15.228787452803376,
+        "beDbc": 100,
+        "beAt": 2390,
+        "ru": {
+          "margin": -33.23757490560675,
+          "at": 2488,
+          "level": -7.989999999999998,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 36.914 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "100.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-33.2 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -8.0 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "be-below2390-19p99dbc-not-judged",
+      "group": "lower band edge boundary",
+      "note": "spur 19.99 dBc at 2385–2387 MHz: outside the page window 2390–2400 MHz",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "cf16fed2819fe281d4126f42356bc60793b1987d2288256e32af76a2824fe582",
+        "sha256": "cf16fed2819fe281d4126f42356bc60793b1987d2288256e32af76a2824fe582",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2411.97,
+          "fR": 2412.03,
+          "bwHz": 60000.00000040018,
+          "pk": 0,
+          "pi": 2240,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2386.0078917269957,
+          "oR": 2421.9214727241665,
+          "bwHz": 35913580.99717081,
+          "totalMwMHz": 2.0705472761707786
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 13.117538623999971,
+        "psd": -15.228787452803376,
+        "beDbc": 100,
+        "beAt": 2390,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -33.23757490560675,
+          "at": 2385,
+          "level": -7.989999999999998,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "60.0 kHz",
+          "cls": "fail"
+        },
+        "mBwN": "99% OBW 35.914 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "13.12 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 16.88 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "100.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-33.2 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -8.0 dBm/MHz EIRP at 2385.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-0dbi-rbw1m-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "EIRP = limit (passes), above",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "0",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "e39d63237a629a9c7f2733caa2edd030961f0ed81cc33e92a785c8c35e2a6c46",
+        "sha256": "e39d63237a629a9c7f2733caa2edd030961f0ed81cc33e92a785c8c35e2a6c46",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 0,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -30,
+          "pi": 3040,
+          "th": -36,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.0760075172125,
+          "oR": 2488.684805170486,
+          "bwHz": 36608797.65327354,
+          "totalMwMHz": 0.020204542942552948
+        },
+        "pk": -30,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -16.978854856074747,
+        "psd": -55.228787452803374,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 0,
+          "at": 2488,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 58.772425094393256,
+          "at": 2310,
+          "level": -100,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 36.609 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-16.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 46.98 dB",
+        "mPsd": {
+          "text": "-55.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 63.23 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+58.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -100.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-0dbi-rbw1m-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, above",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "0",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "32a47c93ca1ec616fee43986ed66b16e6bf61c7ac3beaeed7aec5329d590e1e8",
+        "sha256": "32a47c93ca1ec616fee43986ed66b16e6bf61c7ac3beaeed7aec5329d590e1e8",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 0,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -30,
+          "pi": 3040,
+          "th": -36,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.0760092982873,
+          "oR": 2488.6878639587135,
+          "bwHz": 36611854.66042616,
+          "totalMwMHz": 0.020204899157513393
+        },
+        "pk": -30,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -16.978854856074747,
+        "psd": -55.228787452803374,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": -0.00999999999999801,
+          "at": 2488,
+          "level": -41.217574905606746,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 58.772425094393256,
+          "at": 2310,
+          "level": -100,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 36.612 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-16.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 46.98 dB",
+        "mPsd": {
+          "text": "-55.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 63.23 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+58.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -100.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-2dbi-rbw1000k-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "margin 0 (passes), above",
+      "calibration": {
+        "limit": 0,
+        "passing": 0,
+        "nextFailing": -7.105427357601002e-15,
+        "input": 16.77242509439326,
+        "nextFailingInput": 16.772425094393263
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "16.77242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "154d1827390faad73be0df473b770aeb27ea0c645dfa1ef6f3f3c6856386cbed",
+        "sha256": "64e0cf59a660331d63482de7a3d52837e88bf8c799f961a8197e7c4f0a7a0d1c",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -13.22757490560674,
+          "pi": 3040,
+          "th": -19.22757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.07524514645,
+          "oR": 2471.9267932485495,
+          "bwHz": 19851548.102099515,
+          "totalMwMHz": 0.953677848631027
+        },
+        "pk": -13.22757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.20642976168151939,
+        "psd": -38.45636235841012,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 0,
+          "at": 2488,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 40,
+          "at": 2310,
+          "level": -81.22757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.21 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.21 dB",
+        "mPsd": {
+          "text": "-38.46 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.46 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -81.2 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-2dbi-rbw1000k-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, above",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "16.78242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "154d1827390faad73be0df473b770aeb27ea0c645dfa1ef6f3f3c6856386cbed",
+        "sha256": "3f790e73fec61e98ef79adb4f7678b85d0f9a5e0876612bf3dfff16341f77c9c",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -13.217574905606739,
+          "pi": 3040,
+          "th": -19.21757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.07524514645,
+          "oR": 2471.9267932485504,
+          "bwHz": 19851548.102100424,
+          "totalMwMHz": 0.9558763031217606
+        },
+        "pk": -13.217574905606739,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.19642976168163329,
+        "psd": -38.44636235841011,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": -0.010000000000005116,
+          "at": 2488,
+          "level": -41.21757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 39.989999999999995,
+          "at": 2310,
+          "level": -81.21757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.20 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.20 dB",
+        "mPsd": {
+          "text": "-38.45 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.45 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -81.2 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-2dbi-rbw100k-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "margin 0 (passes), above",
+      "calibration": {
+        "limit": 0,
+        "passing": 0,
+        "nextFailing": -7.105427357601002e-15,
+        "input": 6.77242509439326,
+        "nextFailingInput": 6.7724250943932605
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.77242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "154d1827390faad73be0df473b770aeb27ea0c645dfa1ef6f3f3c6856386cbed",
+        "sha256": "189e1baa04cde43ead7b8ccc2c740de5df34bc5674a0b4dfa6bb98f3199f00d4",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -23.22757490560674,
+          "pi": 3040,
+          "th": -29.22757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.07524514645,
+          "oR": 2471.9267932485495,
+          "bwHz": 19851548.102099515,
+          "totalMwMHz": 0.09536778486310173
+        },
+        "pk": -23.22757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.20642976168152544,
+        "psd": -38.45636235841012,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 0,
+          "at": 2488,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 40,
+          "at": 2310,
+          "level": -81.22757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.21 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.21 dB",
+        "mPsd": {
+          "text": "-38.46 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.46 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -81.2 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-above-2dbi-rbw100k-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, above",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.782425094393259",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "154d1827390faad73be0df473b770aeb27ea0c645dfa1ef6f3f3c6856386cbed",
+        "sha256": "46caf2c0c02f6617a516d166f91713376886ae53c83d3e923a9d2bca7df9a770",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2472.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -23.21757490560674,
+          "pi": 3040,
+          "th": -29.21757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.07524514645,
+          "oR": 2471.9267932485495,
+          "bwHz": 19851548.102099515,
+          "totalMwMHz": 0.09558763031217249
+        },
+        "pk": -23.21757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.19642976168151474,
+        "psd": -38.44636235841011,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": -0.010000000000005116,
+          "at": 2488,
+          "level": -41.21757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 39.989999999999995,
+          "at": 2310,
+          "level": -81.21757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.20 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.20 dB",
+        "mPsd": {
+          "text": "-38.45 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.45 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -41.2 dBm/MHz EIRP at 2488.0 MHz vs -41.2",
+        "mRl": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -81.2 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-0dbi-rbw1m-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "EIRP = limit (passes), below",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "0",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "8eaae0e191a3d89e551c3117a834a1f7480a5d0efd35ecc6ca70c5a5f9cb5722",
+        "sha256": "8eaae0e191a3d89e551c3117a834a1f7480a5d0efd35ecc6ca70c5a5f9cb5722",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 0,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -30,
+          "pi": 2040,
+          "th": -36,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2381.3151152303094,
+          "oR": 2421.923986082788,
+          "bwHz": 40608870.852478504,
+          "totalMwMHz": 0.02020454294255335
+        },
+        "pk": -30,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -16.97885485607438,
+        "psd": -55.228787452803374,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 58.772425094393256,
+          "at": 2483.5,
+          "level": -100,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 0,
+          "at": 2380,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 40.609 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-16.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 46.98 dB",
+        "mPsd": {
+          "text": "-55.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 63.23 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+58.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -100.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-0dbi-rbw1m-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, below",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "0",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "d38d07b9840df302b3f169c1d56abe2b16d22973c083a8910173369adb5d29a8",
+        "sha256": "d38d07b9840df302b3f169c1d56abe2b16d22973c083a8910173369adb5d29a8",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 0,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -30,
+          "pi": 2040,
+          "th": -36,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2381.312056625155,
+          "oR": 2421.923984301713,
+          "bwHz": 40611927.676558025,
+          "totalMwMHz": 0.02020489915751377
+        },
+        "pk": -30,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -16.97885485607438,
+        "psd": -55.228787452803374,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 58.772425094393256,
+          "at": 2483.5,
+          "level": -100,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -0.00999999999999801,
+          "at": 2380,
+          "level": -41.217574905606746,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 40.612 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-16.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 46.98 dB",
+        "mPsd": {
+          "text": "-55.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 63.23 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+58.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -100.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-2dbi-rbw1000k-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "margin 0 (passes), below",
+      "calibration": {
+        "limit": 0,
+        "passing": 0,
+        "nextFailing": -7.105427357601002e-15,
+        "input": 16.77242509439326,
+        "nextFailingInput": 16.772425094393263
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "16.77242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "63e5fc75cbd1847a523299a4a236b98f4375a5c06ffc7422816ca12e958fa657",
+        "sha256": "11babe5c0d8af9504509adfa0962694b29048e86cb6b800a4822a9b38104fb44",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -13.22757490560674,
+          "pi": 2040,
+          "th": -19.22757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.07320035145,
+          "oR": 2421.924748453549,
+          "bwHz": 19851548.10209906,
+          "totalMwMHz": 0.9536778486309968
+        },
+        "pk": -13.22757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.2064297616812898,
+        "psd": -38.45636235841012,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 40,
+          "at": 2483.5,
+          "level": -81.22757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 0,
+          "at": 2380,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.21 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.21 dB",
+        "mPsd": {
+          "text": "-38.46 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.46 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -81.2 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-2dbi-rbw1000k-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, below",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "16.78242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "63e5fc75cbd1847a523299a4a236b98f4375a5c06ffc7422816ca12e958fa657",
+        "sha256": "c7e0cf8e7dae4a0f2ade9a22f4a79237a708ebf181ed20bfe31c95f7216b525e",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -13.217574905606739,
+          "pi": 2040,
+          "th": -19.21757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.07320035145,
+          "oR": 2421.9247484535504,
+          "bwHz": 19851548.102100424,
+          "totalMwMHz": 0.9558763031217741
+        },
+        "pk": -13.217574905606739,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.19642976168187243,
+        "psd": -38.44636235841011,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 39.989999999999995,
+          "at": 2483.5,
+          "level": -81.21757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -0.010000000000005116,
+          "at": 2380,
+          "level": -41.21757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.20 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.20 dB",
+        "mPsd": {
+          "text": "-38.45 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.45 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -81.2 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-2dbi-rbw100k-at-limit",
+      "group": "restricted band boundary",
+      "boundary": "margin 0 (passes), below",
+      "calibration": {
+        "limit": 0,
+        "passing": 0,
+        "nextFailing": -7.105427357601002e-15,
+        "input": 6.77242509439326,
+        "nextFailingInput": 6.7724250943932605
+      },
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.77242509439326",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "63e5fc75cbd1847a523299a4a236b98f4375a5c06ffc7422816ca12e958fa657",
+        "sha256": "cd35dec05b6a374c2db14286ebac27c82ea9f7fedc8d5ad9b68dbf6321930517",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -23.22757490560674,
+          "pi": 2040,
+          "th": -29.22757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.07320035145,
+          "oR": 2421.924748453549,
+          "bwHz": 19851548.10209906,
+          "totalMwMHz": 0.0953677848630986
+        },
+        "pk": -23.22757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.20642976168129587,
+        "psd": -38.45636235841012,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 40,
+          "at": 2483.5,
+          "level": -81.22757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 0,
+          "at": 2380,
+          "level": -41.227574905606744,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.21 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.21 dB",
+        "mPsd": {
+          "text": "-38.46 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.46 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -81.2 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+0.0 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-below-2dbi-rbw100k-0p01-over",
+      "group": "restricted band boundary",
+      "boundary": "0.01 dB over, below",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "6.782425094393259",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "63e5fc75cbd1847a523299a4a236b98f4375a5c06ffc7422816ca12e958fa657",
+        "sha256": "c9c73c0956e5ee424b8eefb4e53cc241018a58a1246d700ab12c5836199a6236",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9957142857143,
+          "fR": 2422.0042857142857,
+          "bwHz": 20008571.428571485,
+          "pk": -23.21757490560674,
+          "pi": 2040,
+          "th": -29.21757490560674,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2402.07320035145,
+          "oR": 2421.9247484535485,
+          "bwHz": 19851548.102098603,
+          "totalMwMHz": 0.09558763031216803
+        },
+        "pk": -23.21757490560674,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -0.19642976168135684,
+        "psd": -38.44636235841011,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": 39.989999999999995,
+          "at": 2483.5,
+          "level": -81.21757490560674,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -0.010000000000005116,
+          "at": 2380,
+          "level": -41.21757490560674,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.009 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.852 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-0.20 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 30.20 dB",
+        "mPsd": {
+          "text": "-38.45 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 46.45 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+40.0 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -81.2 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-0.0 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -41.2 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "restricted-point-at-2483p5",
+      "group": "restricted band boundary",
+      "note": "a point exactly at 2483.5 MHz counts in both the band and the restricted band",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "87840b8a5ef7a1bb593b1e6fd240fda4887d138a114aa5a2826bf1f533a21e02",
+        "sha256": "87840b8a5ef7a1bb593b1e6fd240fda4887d138a114aa5a2826bf1f533a21e02",
+        "points": 4201,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2451.9957142857143,
+          "fR": 2483.500769230769,
+          "bwHz": 31505054.94505478,
+          "pk": -30,
+          "pi": 3040,
+          "th": -36,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2452.0753139543913,
+          "oR": 2471.9404860289096,
+          "bwHz": 19865172.07451834,
+          "totalMwMHz": 0.020065830378301407
+        },
+        "pk": -30,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -16.977142776045454,
+        "psd": -55.228787452803374,
+        "beDbc": 70,
+        "beAt": 2390,
+        "ru": {
+          "margin": -8.227574905606744,
+          "at": 2483.5,
+          "level": -33,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 56.772425094393256,
+          "at": 2310,
+          "level": -98,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "31.505 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.865 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-16.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 46.98 dB",
+        "mPsd": {
+          "text": "-55.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 63.23 dB",
+        "mBe": {
+          "text": "70.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-8.2 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -33.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+56.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -98.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "edge-20db-inside-2400",
+      "group": "channel containment (values only)",
+      "note": "trapezoid centred 2411.5 MHz, 18 MHz flat top, 10 dB/MHz skirts",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "ce29f82e7dad05c3b962e508da6b364e4e0a5c67a9dbe591fbc054dbc40ceda4",
+        "sha256": "ce29f82e7dad05c3b962e508da6b364e4e0a5c67a9dbe591fbc054dbc40ceda4",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2401.9,
+          "fR": 2421.1,
+          "bwHz": 19199999.999999817,
+          "pk": 0,
+          "pi": 2050,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2401.835894791757,
+          "oR": 2421.1641052020927,
+          "bwHz": 19328210.410335943,
+          "totalMwMHz": 18.869548179494036
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 22.75729856289948,
+        "psd": -15.228787452803376,
+        "beDbc": 25,
+        "beAt": 2400,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "19.200 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.328 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "22.76 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 7.24 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "25.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "edge-20db-inside-2483p5",
+      "group": "channel containment (values only)",
+      "note": "trapezoid centred 2473 MHz, 18 MHz flat top, 10 dB/MHz skirts",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "fdf2b9e204cc2835e4bcc19d3f819461e689994d1af33ac5e8ecb6514f6351f7",
+        "sha256": "fdf2b9e204cc2835e4bcc19d3f819461e689994d1af33ac5e8ecb6514f6351f7",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2463.4,
+          "fR": 2482.6,
+          "bwHz": 19199999.999999817,
+          "pk": 0,
+          "pi": 3280,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2463.335894762706,
+          "oR": 2482.66410517305,
+          "bwHz": 19328210.410343673,
+          "totalMwMHz": 18.869548179495677
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 22.75444949334007,
+        "psd": -15.228787452803376,
+        "beDbc": 100,
+        "beAt": 2390,
+        "ru": {
+          "margin": -38.227574905606744,
+          "at": 2483.5,
+          "level": -3,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "19.200 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.328 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "22.75 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 7.25 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "100.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "-38.2 dB",
+          "cls": "fail"
+        },
+        "mRuN": "Worst -3.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "edge-20db-crosses-2400",
+      "group": "channel containment (values only)",
+      "note": "trapezoid centred 2409 MHz, 18 MHz flat top, 10 dB/MHz skirts",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "84a45cd4f9613ccdbde08b6894383606419dd2ce6827644daa3a6d6323938f8a",
+        "sha256": "84a45cd4f9613ccdbde08b6894383606419dd2ce6827644daa3a6d6323938f8a",
+        "points": 4201,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2399.4,
+          "fR": 2418.6,
+          "bwHz": 19199999.999999817,
+          "pk": 0,
+          "pi": 2000,
+          "th": -6,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2399.3358947929373,
+          "oR": 2418.6641052032733,
+          "bwHz": 19328210.410335943,
+          "totalMwMHz": 18.86954817949397
+        },
+        "pk": 0,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 22.656378198102203,
+        "psd": -15.228787452803376,
+        "beDbc": 0,
+        "beAt": 2400,
+        "ru": {
+          "margin": 46.772425094393256,
+          "at": 2483.5,
+          "level": -88,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 46.772425094393256,
+          "at": 2310,
+          "level": -88,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "19.200 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.328 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "22.66 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 7.34 dB",
+        "mPsd": {
+          "text": "-15.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 23.23 dB",
+        "mBe": {
+          "text": "0.0 dBc",
+          "cls": "fail"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -88.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+46.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -88.0 dBm/MHz EIRP at 2310.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "span-inband-only",
+      "group": "trace span",
+      "note": "trace inside 2400–2483.5: no band-edge or restricted data",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "e1f98d58f239d08920db680c452a5886062a4187f66be7dd0b501973327a9946",
+        "sha256": "e1f98d58f239d08920db680c452a5886062a4187f66be7dd0b501973327a9946",
+        "points": 701,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.99625,
+          "fR": 2447.00375,
+          "bwHz": 20007499.99999971,
+          "pk": -20,
+          "pi": 140,
+          "th": -26,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0752499309974,
+          "oR": 2446.9247500790025,
+          "bwHz": 19849500.148005065,
+          "totalMwMHz": 0.20050000149500333
+        },
+        "pk": -20,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -6.9788561980553965,
+        "psd": -45.228787452803374,
+        "beDbc": null,
+        "beAt": null,
+        "ru": null,
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.007 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.850 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-6.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 36.98 dB",
+        "mPsd": {
+          "text": "-45.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 53.23 dB",
+        "mBe": "n/a",
+        "mBeN": "Trace does not cover 2390–2400 MHz",
+        "mRu": "n/a",
+        "mRuN": "Trace does not cover 2483.5–2500 MHz",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "span-page-view",
+      "group": "trace span",
+      "note": "the page simulation view: 2310–2390 only partly covered",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "c4358df457e2e858b6e4c5a4eecee9426978a2e340172e79455352d4d91d11eb",
+        "sha256": "c4358df457e2e858b6e4c5a4eecee9426978a2e340172e79455352d4d91d11eb",
+        "points": 2701,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.99625,
+          "fR": 2447.00375,
+          "bwHz": 20007499.99999971,
+          "pk": -20,
+          "pi": 1140,
+          "th": -26,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.075249435997,
+          "oR": 2446.9247505740027,
+          "bwHz": 19849501.138005506,
+          "totalMwMHz": 0.20050001149500377
+        },
+        "pk": -20,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -6.978856093001511,
+        "psd": -45.228787452803374,
+        "beDbc": 80,
+        "beAt": 2390,
+        "ru": {
+          "margin": 56.772425094393256,
+          "at": 2483.5,
+          "level": -98,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 56.772425094393256,
+          "at": 2370,
+          "level": -98,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.007 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.850 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-6.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 36.98 dB",
+        "mPsd": {
+          "text": "-45.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 53.23 dB",
+        "mBe": {
+          "text": "80.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+56.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -98.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+56.8 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -98.0 dBm/MHz EIRP at 2370.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "span-partial-lower-edge",
+      "group": "trace span",
+      "note": "2390–2400 only partly covered, 2483.5–2500 partly covered",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "6914cdc25fec3f20b5cdb0bd42f9267eacfd593be3af5cc5a631dc4c5c792c32",
+        "sha256": "6914cdc25fec3f20b5cdb0bd42f9267eacfd593be3af5cc5a631dc4c5c792c32",
+        "points": 1901,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.99625,
+          "fR": 2447.00375,
+          "bwHz": 20007499.99999971,
+          "pk": -20,
+          "pi": 640,
+          "th": -26,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0752496839973,
+          "oR": 2446.9247504260024,
+          "bwHz": 19849500.742005147,
+          "totalMwMHz": 0.20050000749500363
+        },
+        "pk": -20,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -6.978856093001511,
+        "psd": -45.228787452803374,
+        "beDbc": 80,
+        "beAt": 2395,
+        "ru": {
+          "margin": 56.772425094393256,
+          "at": 2483.5,
+          "level": -98,
+          "limit": -41.227574905606744
+        },
+        "rl": null
+      },
+      "display": {
+        "mBw": {
+          "text": "20.007 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.850 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-6.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 36.98 dB",
+        "mPsd": {
+          "text": "-45.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 53.23 dB",
+        "mBe": {
+          "text": "80.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+56.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -98.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": "n/a",
+        "mRlN": "Trace does not cover 2310–2390 MHz",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "span-page-view-spur-2375-fails",
+      "group": "trace span",
+      "note": "partial lower restricted band, violating spur inside the covered part",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "1000",
+        "offset": "0",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "5b7ef089d74fabc7676479d724b0f42832ef5784dca155439dbf5b0daf1361ad",
+        "sha256": "5b7ef089d74fabc7676479d724b0f42832ef5784dca155439dbf5b0daf1361ad",
+        "points": 2701,
+        "rbw": 1000000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.99625,
+          "fR": 2447.00375,
+          "bwHz": 20007499.99999971,
+          "pk": -20,
+          "pi": 1140,
+          "th": -26,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2375.98274955945,
+          "oR": 2446.924225574055,
+          "bwHz": 70941476.01460509,
+          "totalMwMHz": 0.20155001139000395
+        },
+        "pk": -20,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": -6.978856093001511,
+        "psd": -45.228787452803374,
+        "beDbc": 80,
+        "beAt": 2390,
+        "ru": {
+          "margin": 56.772425094393256,
+          "at": 2483.5,
+          "level": -98,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": -13.227574905606744,
+          "at": 2375,
+          "level": -28,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.007 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 70.941 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "-6.98 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 36.98 dB",
+        "mPsd": {
+          "text": "-45.23 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 53.23 dB",
+        "mBe": {
+          "text": "80.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+56.8 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -98.0 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "-13.2 dB",
+          "cls": "fail"
+        },
+        "mRlN": "Worst -28.0 dBm/MHz EIRP at 2375.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    },
+    {
+      "id": "units-hz-offset-2p5",
+      "group": "trace span",
+      "note": "frequency column in Hz (auto units), offset 2.5 dB",
+      "mode": "paste",
+      "controls": {
+        "mode": "1",
+        "ch": "6",
+        "pwr": "20",
+        "lin": "-35",
+        "rbwSim": "100000",
+        "units": "auto",
+        "rbwCsv": "100",
+        "offset": "2.5",
+        "gain": "2",
+        "beLim": "20",
+        "tab": "csv"
+      },
+      "trace": {
+        "spec": "4915d36b7cb78b95b97453318b9b7e621eb5a76337bc0c1b617c0ac6313e8559",
+        "sha256": "c13eaab21027ec55eefdfd8dca50730c30ba3478ad7cb8a4bc4e421a7a8b4b37",
+        "points": 2401,
+        "rbw": 100000
+      },
+      "res": {
+        "gain": 2,
+        "excess": 0,
+        "bw": {
+          "fL": 2426.99625,
+          "fR": 2447.00375,
+          "bwHz": 20007499.99999971,
+          "pk": -17.5,
+          "pi": 940,
+          "th": -23.5,
+          "n": 6,
+          "clipped": false
+        },
+        "ob": {
+          "oL": 2427.0752495352476,
+          "oR": 2446.9247505247517,
+          "bwHz": 19849500.98950412,
+          "totalMwMHz": 0.3565450394866939
+        },
+        "pk": -17.5,
+        "powLim": 30,
+        "psdLim": 8,
+        "pow": 5.52114390699831,
+        "psd": -32.728787452803374,
+        "beDbc": 80,
+        "beAt": 2390,
+        "ru": {
+          "margin": 44.272425094393256,
+          "at": 2483.5,
+          "level": -85.5,
+          "limit": -41.227574905606744
+        },
+        "rl": {
+          "margin": 44.272425094393256,
+          "at": 2380,
+          "level": -85.5,
+          "limit": -41.227574905606744
+        }
+      },
+      "display": {
+        "mBw": {
+          "text": "20.007 MHz",
+          "cls": "pass"
+        },
+        "mBwN": "99% OBW 19.850 MHz · minimum 500 kHz",
+        "mPow": {
+          "text": "5.52 dBm",
+          "cls": "pass"
+        },
+        "mPowN": "Limit 30.0 dBm · margin 24.48 dB",
+        "mPsd": {
+          "text": "-32.73 dBm",
+          "cls": "pass"
+        },
+        "mPsdN": "Limit 8.0 dBm/3 kHz · margin 40.73 dB",
+        "mBe": {
+          "text": "80.0 dBc",
+          "cls": "pass"
+        },
+        "mBeN": "Need ≥ 20 dBc below the in-band peak",
+        "mRu": {
+          "text": "+44.3 dB",
+          "cls": "pass"
+        },
+        "mRuN": "Worst -85.5 dBm/MHz EIRP at 2483.5 MHz vs -41.2",
+        "mRl": {
+          "text": "+44.3 dB",
+          "cls": "pass"
+        },
+        "mRlN": "Worst -85.5 dBm/MHz EIRP at 2380.0 MHz vs -41.2",
+        "gainNote": "Gain at or below 6 dBi: no power reduction.",
+        "csvErr": ""
+      }
+    }
+  ]
+}

@@ -94,6 +94,18 @@ def test_values_match_page(case: dict) -> None:
     assert legacy["windowHz"] == pytest.approx(w["mbw"], abs=KHZ_HZ)
 
 
+# Calibrated "at the limit" cases whose judged value rfcomp computes 1 ulp past the limit. The
+# window power uses scalar libm (math.pow / math.log10), the same on every CPU; V8's Math.pow
+# rounds this case the other way (37.0 vs 37.00000000000001 dBm/MHz, 7e-15 dB).
+ULP_DIFFERENCES = {"psd-catB-20mhz-at-limit": "psd1"}
+
+
+def test_ulp_differences_are_documented() -> None:
+    plan = (Path(__file__).parents[1] / "docs" / "MIGRATION_PLAN.md").read_text(encoding="utf-8")
+    for case_id in ULP_DIFFERENCES:
+        assert case_id in plan
+
+
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
 def test_verdicts(case: dict) -> None:
     res, disp, k = case["res"], case["display"], case["controls"]
@@ -105,8 +117,15 @@ def test_verdicts(case: dict) -> None:
     assert ch["eirp10"].passed is (res["e10"] <= cls["eirpDbmPer10MHz"])
     card = page_ok(disp["mEirp"])
     if cls["cbsd"]:
-        assert ch["psd1"].passed is (res["e1"] <= cls["psdDbmPerMHz"])
-        combined = ch["eirp10"].passed and ch["psd1"].passed
+        psd_ok = ch["psd1"].passed
+        if case["id"] in ULP_DIFFERENCES:
+            # 1 ulp past the limit in rfcomp, exactly on it on the page (see ULP_DIFFERENCES)
+            assert psd_ok is False and res["e1"] <= cls["psdDbmPerMHz"]
+            assert 0 < ch["psd1"].value - ch["psd1"].limit < 1e-12
+            psd_ok = True  # the page's verdict, for the card comparison below
+        else:
+            assert psd_ok is (res["e1"] <= cls["psdDbmPerMHz"])
+        combined = ch["eirp10"].passed and psd_ok
         assert combined is card
         assert (ch["eirp10"].passed is not card) is (case["id"] in SPLIT_CHANGED)
     else:

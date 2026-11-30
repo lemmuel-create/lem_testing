@@ -158,7 +158,7 @@ def test_short_span_mask_is_na(tmp_path: Path) -> None:
         ),
         (
             ["--tech", "halow", "--antenna-gain", "6", "--bw", "10"],
-            "only apply to --tech cbrs or lte",
+            "--bw only apply to --tech cbrs, unii, lte",
         ),
     ],
 )

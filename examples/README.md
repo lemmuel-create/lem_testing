@@ -385,6 +385,165 @@ $ echo $?
 0
 ```
 
+## Wi-Fi 2.4 GHz (`examples/wifi24/`)
+
+| File | What it is | RBW |
+|---|---|---|
+| `wifi24/wifi24_ch6_ofdm20_17dbm_pass.csv` | 802.11 20 MHz OFDM on channel 6 (2437 MHz), 17 dBm conducted, shoulder −38 dBc; span 2300–2510 MHz so both restricted bands are covered. Passes with a 2 dBi antenna. | file header (100 kHz) |
+| `wifi24/wifi24_ch11_ofdm20_22dbm_fail.csv` | The same shape on channel 11 (2462 MHz) at 22 dBm, shoulder −33 dBc. The 2483.5–2500 MHz restricted band fails by 5.24 dB. | file header (100 kHz) |
+
+Both were generated with the legacy simulator (`scripts/make_wifi_examples.py`, the wifi-24 page's OFDM shape).
+
+### Channel 6 (passes)
+
+```console
+$ uv run rfcomp analyze examples/wifi24/wifi24_ch6_ofdm20_17dbm_pass.csv --tech wifi24 --antenna-gain 2 --channel 6 --dut "Wi-Fi module (example)"
+rfcomp 0.4.0 · wifi24 · wifi24_ch6_ofdm20_17dbm_pass.csv
+In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
+4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method
+Measured 6 dB centre 2436.9788 MHz (-21.2 kHz from channel 6, 2437 MHz)
+
+Check                                                  Value                  Limit         Margin  Result  Cite
+-----------------------------  -----------------------------  ---------------------  -------------  ------  -----------------------------
+6 dB bandwidth                                 17801.368 kHz            500.000 kHz  17301.368 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                        18520.662 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                               17.00 dBm              30.00 dBm       13.00 dB  PASS    47 CFR §15.247(b)(3)
+Peak PSD                                     -19.98 dBm/3kHz          8.00 dBm/3kHz       27.98 dB  PASS    47 CFR §15.247(e)
+Band edge < 2400 MHz (peak)                        67.19 dBc              20.00 dBc       47.19 dB  PASS    47 CFR §15.247(d)
+Band edge > 2483.5 MHz (peak)                      73.05 dBc              20.00 dBc       53.05 dB  PASS    47 CFR §15.247(d)
+Restricted 2483.5–2500 (EIRP)                 -65.81 dBm/MHz         -41.23 dBm/MHz       24.58 dB  PASS    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP)                   -66.05 dBm/MHz         -41.23 dBm/MHz       24.82 dB  PASS    47 CFR §15.205(a), §15.209(a)
+20 dB BW in band [RF review]   M1 2426.389 / M2 2447.669 MHz  2400.000–2483.500 MHz  26389.124 kHz  PASS    47 CFR §15.215(c)
+
+Overall: PASS
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-130513_wifi24_ch6_ofdm20_17dbm_pass_53d97f
+$ echo $?
+0
+```
+
+![Wi-Fi 2.4 GHz pass plot](../docs/img/wifi24_plot_pass.png)
+
+### Channel 11 at 22 dBm (restricted band above 2483.5 MHz fails)
+
+```console
+$ uv run rfcomp analyze examples/wifi24/wifi24_ch11_ofdm20_22dbm_fail.csv --tech wifi24 --antenna-gain 2 --channel 11 --dut "Wi-Fi module (example)"
+rfcomp 0.4.0 · wifi24 · wifi24_ch11_ofdm20_22dbm_fail.csv
+In RF review: Wi-Fi 2.4 GHz (§15.247) limits await RF engineer sign-off (pre-compliance use only).
+4201 points, 2300.0000–2510.0000 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 2 dBi, band edge peak method
+Measured 6 dB centre 2461.9833 MHz (-16.7 kHz from channel 11, 2462 MHz)
+
+Check                                                  Value                  Limit         Margin  Result  Cite
+-----------------------------  -----------------------------  ---------------------  -------------  ------  -----------------------------
+6 dB bandwidth                                 17908.404 kHz            500.000 kHz  17408.404 kHz  PASS    47 CFR §15.247(a)(2)
+99% OBW                                        18494.276 kHz                      —              —  INFO    ISED RSS-Gen (reported only)
+Channel power (est.)                               22.00 dBm              30.00 dBm        8.00 dB  PASS    47 CFR §15.247(b)(3)
+Peak PSD                                     -15.05 dBm/3kHz          8.00 dBm/3kHz       23.05 dB  PASS    47 CFR §15.247(e)
+Band edge < 2400 MHz (peak)                        75.48 dBc              20.00 dBc       55.48 dB  PASS    47 CFR §15.247(d)
+Band edge > 2483.5 MHz (peak)                      48.16 dBc              20.00 dBc       28.16 dB  PASS    47 CFR §15.247(d)
+Restricted 2483.5–2500 (EIRP)                 -35.98 dBm/MHz         -41.23 dBm/MHz       -5.24 dB  FAIL    47 CFR §15.205(a), §15.209(a)
+Restricted 2310–2390 (EIRP)                   -67.09 dBm/MHz         -41.23 dBm/MHz       25.86 dB  PASS    47 CFR §15.205(a), §15.209(a)
+20 dB BW in band [RF review]   M1 2451.337 / M2 2472.633 MHz  2400.000–2483.500 MHz  10866.780 kHz  PASS    47 CFR §15.215(c)
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-130513_wifi24_ch11_ofdm20_22dbm_fail_f9c2d5
+$ echo $?
+1
+```
+
+## Wi-Fi 5 GHz U-NII (`examples/unii/`)
+
+| File | What it is | RBW |
+|---|---|---|
+| `unii/unii2c_ch100_18dbm_pass.csv` | U-NII-2C 20 MHz, channel 100 (5490–5510 MHz), 18 dBm conducted; span 5340–5740 MHz covers the 5350–5460 MHz restricted band and both §15.407(b) sides. Passes with a 3 dBi antenna; the 4500–5150 MHz restricted band is outside the span, so it is N/A and named on the Overall line. | file header (300 kHz) |
+| `unii/unii2a_ch64_23dbm_fail.csv` | U-NII-2A 20 MHz, channel 64 (5310–5330 MHz), 23 dBm conducted, shoulder −30 dBc. Fails PSD (11.19 dBm/MHz) and the 5350–5460 MHz restricted band. | file header (300 kHz) |
+
+Generated with `scripts/make_wifi_examples.py` (the wifi-unii page's 20 MHz shape).
+
+### U-NII-2C channel 100, indoor AP (passes)
+
+```console
+$ uv run rfcomp analyze examples/unii/unii2c_ch100_18dbm_pass.csv --tech unii --class apIndoor --bw 20 --channel 100 --antenna-gain 3 --dut "Wi-Fi AP (example)"
+rfcomp 0.4.0 · unii · unii2c_ch100_18dbm_pass.csv
+In RF review: Wi-Fi 5 GHz U-NII (§15.407) limits await RF engineer sign-off (pre-compliance use only).
+4001 points, 5340.0000–5740.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi
+U-NII-2C channel 100 (20 MHz, 5490–5510 MHz), apIndoor (limits: any device)
+
+Check                                           Value           Limit         Margin  Result  Cite
+------------------------------  ---------------------  --------------  -------------  ------  ---------------------------------------------
+26 dB EBW (B)                           21028.089 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
+99% OBW                                 17809.462 kHz               —              —  INFO    ISED RSS-Gen (reported only)
+Channel in U-NII-2C             5490.000–5510.000 MHz   5470–5725 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
+Channel power (est.)                        18.01 dBm       24.00 dBm        5.99 dB  PASS    47 CFR §15.407(a)(2)
+Peak PSD                                 6.16 dBm/MHz   11.00 dBm/MHz        4.84 dB  PASS    47 CFR §15.407(a)(2)
+Unwanted below 5470 MHz (EIRP)         -52.69 dBm/MHz  -27.00 dBm/MHz       25.69 dB  PASS    47 CFR §15.407(b)(3)
+Unwanted above 5725 MHz (EIRP)         -78.81 dBm/MHz  -27.00 dBm/MHz       51.81 dB  PASS    47 CFR §15.407(b)(3)
+Restricted 4500–5150 (EIRP)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 5350–5460 (EIRP)            -59.97 dBm/MHz  -41.23 dBm/MHz       18.75 dB  PASS    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+EIRP (TPC)                                  21.01 dBm               —              —  INFO    47 CFR §15.407(h)(1)
+DFS detection threshold                    -62.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
+
+Notes:
+  Restricted 4500–5150 (EIRP): Widen the span to cover 4500–5150 MHz.
+  EIRP (TPC): TPC not required (EIRP < 27 dBm)
+  DFS detection threshold: DFS required: detect radar at -62 dBm; 60 s channel check; stop traffic in 200 ms, all Tx in 10 s
+
+Overall: PASS (not evaluated: Restricted 4500–5150 (EIRP))
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-130514_unii_unii2c_ch100_18dbm_pass_cb39f6
+$ echo $?
+0
+```
+
+![U-NII pass plot](../docs/img/unii_plot_pass.png)
+
+### U-NII-2A channel 64, client (PSD and restricted band fail)
+
+```console
+$ uv run rfcomp analyze examples/unii/unii2a_ch64_23dbm_fail.csv --tech unii --class client --bw 20 --channel 64 --antenna-gain 3 --dut "Wi-Fi client (example)"
+rfcomp 0.4.0 · unii · unii2a_ch64_23dbm_fail.csv
+In RF review: Wi-Fi 5 GHz U-NII (§15.407) limits await RF engineer sign-off (pre-compliance use only).
+2301 points, 5240.0000–5470.0000 MHz, RBW 300 kHz (from file), offset 0 dB, antenna 3 dBi
+U-NII-2A channel 64 (20 MHz, 5310–5330 MHz), client (limits: any device)
+
+Check                                           Value           Limit         Margin  Result  Cite
+------------------------------  ---------------------  --------------  -------------  ------  ---------------------------------------------
+26 dB EBW (B)                           21233.272 kHz               —              —  INFO    47 CFR §15.407(a)(2) (reported)
+99% OBW                                 17820.443 kHz               —              —  INFO    ISED RSS-Gen (reported only)
+Channel in U-NII-2A             5310.000–5330.000 MHz   5250–5350 MHz  20000.000 kHz  PASS    47 CFR §15.407(a)(2)
+Channel power (est.)                        23.00 dBm       24.00 dBm        1.00 dB  PASS    47 CFR §15.407(a)(2)
+Peak PSD                                11.19 dBm/MHz   11.00 dBm/MHz       -0.19 dB  FAIL    47 CFR §15.407(a)(2)
+Unwanted below 5150 MHz (EIRP)                      —               —              —  N/A     47 CFR §15.407(b)(2)
+Unwanted above 5350 MHz (EIRP)         -39.51 dBm/MHz  -27.00 dBm/MHz       12.51 dB  PASS    47 CFR §15.407(b)(2)
+Restricted 4500–5150 (EIRP)                         —               —              —  N/A     47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+Restricted 5350–5460 (EIRP)            -39.51 dBm/MHz  -41.23 dBm/MHz       -1.71 dB  FAIL    47 CFR §15.205(a), §15.209(a); §15.407(b)(10)
+EIRP (TPC)                                  26.00 dBm               —              —  INFO    47 CFR §15.407(h)(1)
+DFS detection threshold                    -64.00 dBm               —              —  INFO    47 CFR §15.407(h)(2); KDB 905462
+
+Notes:
+  Unwanted below 5150 MHz (EIRP): Widen the span to cover 5149–5150 MHz.
+  Restricted 4500–5150 (EIRP): Widen the span to cover 4500–5150 MHz.
+  EIRP (TPC): TPC not required (EIRP < 27 dBm)
+  DFS detection threshold: DFS required: detect radar at -64 dBm; 60 s channel check; stop traffic in 200 ms, all Tx in 10 s
+
+Overall: FAIL (not evaluated: Unwanted below 5150 MHz (EIRP), Restricted 4500–5150 (EIRP))
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-130515_unii_unii2a_ch64_23dbm_fail_b3a8fa
+$ echo $?
+1
+```
+
+![U-NII fail plot](../docs/img/unii_plot_fail.png)
+
 ## LTE (`examples/lte/`)
 
 | File | What it is | RBW |
@@ -399,6 +558,7 @@ Both were generated with the legacy simulator (`rfmath.js` `simulateSignal`, the
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b66_portable_pass.csv --tech lte --band B66 --device portable --bw 20 --channel-low 1720 --antenna-gain 2 --papr 7.5 --dut "LTE module (example)"
 rfcomp 0.5.0 · lte · lte_b66_portable_pass.csv
+In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 6001 points, 1700.0000–1760.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 2 dBi
 B66 AWS-1/3 (uplink 1710–1780 MHz), portable station, 20 MHz channel 1720.000–1740.000 MHz, PAPR 7.5 dB
 
@@ -419,7 +579,7 @@ Overall: PASS
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-131622_lte_b66_portable_pass_9295fc
+Results: ~/rfcomp-results/20261130-132303_lte_b66_portable_pass_98f7e4
 $ echo $?
 0
 ```
@@ -431,6 +591,7 @@ $ echo $?
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device mobile --bw 10 --center 782 --antenna-gain 0 --dut "LTE telematics unit (example)"
 rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
 B13 Upper 700 C (uplink 777–787 MHz), mobile station, 10 MHz channel 777.000–787.000 MHz
 
@@ -452,7 +613,7 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-131623_lte_b13_mobile_ps_fail_1d0c6d
+Results: ~/rfcomp-results/20261130-132304_lte_b13_mobile_ps_fail_7636f3
 $ echo $?
 1
 ```
@@ -466,6 +627,7 @@ A fixed station in Band 13 falls under the fixed and base station power limits, 
 ```console
 $ uv run rfcomp analyze examples/lte/lte_b13_mobile_ps_fail.csv --tech lte --band B13 --device fixed --bw 10 --center 782 --antenna-gain 0 --no-plot
 rfcomp 0.5.0 · lte · lte_b13_mobile_ps_fail.csv
+In RF review: LTE device side (Parts 22, 24, 27) limits await RF engineer sign-off (pre-compliance use only).
 5501 points, 755.0000–810.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 0 dBi
 B13 Upper 700 C (uplink 777–787 MHz), fixed station, 10 MHz channel 777.000–787.000 MHz
 
@@ -488,7 +650,7 @@ Overall: FAIL (not evaluated: ERP)
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-131623_lte_b13_mobile_ps_fail_ad1d77
+Results: ~/rfcomp-results/20261130-132305_lte_b13_mobile_ps_fail_f8150e
 $ echo $?
 1
 ```
