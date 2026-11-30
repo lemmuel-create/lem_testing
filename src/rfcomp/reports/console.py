@@ -24,7 +24,9 @@ def fmt(v: float | None, unit: str) -> str:
         return f"{v / 1e3:.3f} kHz"
     if unit == "kHz":
         return f"{v:.3f} kHz"
-    return f"{v:.2f} {unit}"
+    if unit == "ratio":  # exposure ratios: 4 decimals (0.0001 ≈ 0.0004 dB)
+        return f"{v:.4f}"
+    return f"{v:.2f} {unit}".rstrip()
 
 
 def fmt_margin(v: float | None, unit: str) -> str:
@@ -32,7 +34,7 @@ def fmt_margin(v: float | None, unit: str) -> str:
     "-0.00"; show it as "<0.01 over" (or "<0.001 over" for kHz) so a FAIL never reads as zero."""
     if v is None:
         return "—"
-    decimals = 3 if unit in ("Hz", "kHz") else 2
+    decimals = 3 if unit in ("Hz", "kHz") else 4 if unit == "ratio" else 2
     shown = v / 1e3 if unit == "Hz" else v
     step = 10.0**-decimals
     if -step / 2 < shown < 0:
@@ -69,6 +71,16 @@ def cells(c: Check) -> tuple[str, str, str]:
         edges = f"{float(d['loMHz']):.3f}–{float(d['hiMHz']):.3f} MHz"
         band = f"{float(d['bandLoMHz']):g}–{float(d['bandHiMHz']):g} MHz"
         return edges, band, fmt_margin(c.margin, c.unit)
+    if d.get("key") in ("im_restricted", "im_restricted_licensed", "im_receiver"):
+        # product range vs the nearest restricted band (or the receivers it lands on);
+        # margin = clearance, 1 kHz resolution; 0 touches the band edge (inside the band)
+        rng = f"{float(d['loMHz']):.3f}–{float(d['hiMHz']):.3f} MHz"
+        if d["key"] == "im_receiver":
+            target = ", ".join(str(r["name"]) for r in d["receivers"])
+        else:
+            target = f"{float(d['bandLoMHz']):g}–{float(d['bandHiMHz']):g} MHz"
+        gap = "—" if c.value is None else f"{c.value:.3f} MHz"
+        return rng, target, gap
     if d.get("key") in ("mask", "mask_ps") and c.value is not None:
         # level in the measurement window vs the limit: per MHz (CBRS) or in the window (LTE)
         w, in_win = float(d["windowHz"]), bool(d.get("limitInWindow"))

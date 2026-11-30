@@ -1,0 +1,4355 @@
+{
+ "meta": {
+  "generator": "scripts/capture_coloc.js",
+  "page": "legacy/rf-lab/tools/coloc-mpe/index.html",
+  "status": "review",
+  "limitsVersion": "2026.11.5",
+  "sources": {
+   "legacy/rf-lab/tools/coloc-im/index.html": "298f0d9e99050d87c7864c71ed4acdf832655f67dea690113089f3820b04800d",
+   "legacy/rf-lab/tools/coloc-mpe/index.html": "c50eb6b53a4ac478952fdc153cc767bdafd5ee18ac8f085fca0e88caf41abc0b",
+   "legacy/rf-lab/tools/coloc-plan/index.html": "60399c43dc096cab2915bc7c2fd936004cd418e9f987e681f5970ab65ef3a4bf",
+   "legacy/rf-lab/shared/coloc.js": "ef40a3fa365d8e3363314f1675da49fa13dfda22bedaf6594a53f899995f6542",
+   "legacy/rf-lab/shared/rfmath.js": "267a50e241ca764fb5e1d2623aeb55a431e0f915991594603f514fd1ccbb8f59",
+   "legacy/rf-lab/shared/limits.js": "d9d4ddb8049aa6b04bc4ddd70184fe9c3b1dba1d1b4c0dbc1e58860719ba4724"
+  },
+  "captured": "Playwright, headless Chromium, file://; radios set in the page closure, full-precision values read from it via CDP"
+ },
+ "cases": [
+  {
+   "id": "page-test-1",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "MPE limit at 915 MHz = 0.61 mW/cm²",
+    "ok": true,
+    "detail": "got 0.610, expected 0.61 ± 0.001"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-2",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "Power density 398 mW EIRP at 20 cm = 0.0792 mW/cm²",
+    "ok": true,
+    "detail": "got 0.079, expected 0.0792 ± 0.0005"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-3",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "P_th = ERP₂₀cm at 20 and 40 cm (2450 MHz → 3060 mW)",
+    "ok": true,
+    "detail": "3060.0"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-4",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "P_th at 2450 MHz, 0.5 cm ≈ 2.7 mW",
+    "ok": true,
+    "detail": "got 2.744, expected 2.73 ± 0.1"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-5",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "Mobile sum scales as 1/r² (20 cm → 40 cm = ÷4)",
+    "ok": true,
+    "detail": "got 4.000, expected 4 ± 0.000001"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-6",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "Default radios: mobile at 20 cm compliant, portable at 5 cm not exempt",
+    "ok": true,
+    "detail": "0.29 / 2.43"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "page-test-7",
+   "group": "page known-answer tests",
+   "pageTest": {
+    "name": "Duty cycle 50% halves a ratio",
+    "ok": true,
+    "detail": "got 0.500, expected 0.5 ± 1e-9"
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "default-portable-5cm",
+   "group": "page known-answer tests",
+   "note": "second state of page test 6 (portable, 5 cm: not exempt)",
+   "controls": {
+    "mode": "portable",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "2.429",
+     "cls": "fail"
+    },
+    "mSumN": "3 simultaneous transmitters at 5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "43% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 242.00609096753772,
+      "limit": 242.00609096753772,
+      "ratio": 1.0379434754997634,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "pAvail": 121.6186000646368,
+      "pth": 219.65656508522235,
+      "limit": 219.65656508522235,
+      "ratio": 0.5536761444733109,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 238.21476886574578,
+      "limit": 238.21476886574578,
+      "ratio": 0.8375896777808005,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 2.429209297753875
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 242 mW",
+     "1.038",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "SAR exemption",
+     "122 mW / P_th 220 mW",
+     "0.554",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 238 mW",
+     "0.838",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "default-mobile-40cm",
+   "group": "page known-answer tests",
+   "note": "state of page test 5 at 40 cm (1/r²)",
+   "controls": {
+    "mode": "mobile",
+    "dist": "40"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.073",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 40 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.01980022627309917,
+      "limit": 0.6096666666666667,
+      "ratio": 0.03247713440092811,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0099236206310086,
+      "limit": 1,
+      "ratio": 0.0099236206310086,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0157278787826522,
+      "limit": 0.518,
+      "ratio": 0.030362700352610426,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.07276345538454713
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0198 / 0.610 mW/cm²",
+     "0.032",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0099 / 1.000 mW/cm²",
+     "0.010",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0157 / 0.518 mW/cm²",
+     "0.030",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "wifi24-duty100",
+   "group": "page known-answer tests",
+   "note": "page test 7, 100 % duty",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.040",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "4.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.0396944825240344
+   },
+   "minDistanceCm": 3.984694845231409,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "wifi24-duty50",
+   "group": "page known-answer tests",
+   "note": "page test 7, 50 % duty (ratio halves)",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 50
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.020",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "2.8 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 50,
+      "eirpMw": 99.76311574844394,
+      "erpMw": 60.8093000323184,
+      "s": 0.0198472412620172,
+      "limit": 1,
+      "ratio": 0.0198472412620172,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.0198472412620172
+   },
+   "minDistanceCm": 2.81760474602221,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "50 mW",
+     "100 mW",
+     "MPE",
+     "0.0198 / 1.000 mW/cm²",
+     "0.020",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "default-mobile-20cm",
+   "group": "use conditions and inputs",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.291",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.29105382153818854
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "default-portable-20cm",
+   "group": "use conditions and inputs",
+   "note": "portable at 20 cm: page adds \"mobile (MPE) rules normally apply\"",
+   "controls": {
+    "mode": "portable",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.300",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR test exempt",
+     "cls": "pass"
+    },
+    "mResN": "Document the exemption calculation per §1.1307(b)(3). Note: at 20 cm or more, mobile (MPE) rules normally apply.",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "45% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 1865.58,
+      "limit": 1865.58,
+      "ratio": 0.13464372642875566,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "pAvail": 121.6186000646368,
+      "pth": 3060,
+      "limit": 3060,
+      "ratio": 0.039744640543998955,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 1585.0800000000002,
+      "limit": 1585.0800000000002,
+      "ratio": 0.12587770427794676,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 0.30026607125070137
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 1.87 W",
+     "0.135",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "SAR exemption",
+     "122 mW / P_th 3.06 W",
+     "0.040",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 1.59 W",
+     "0.126",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "default-portable-2p5cm",
+   "group": "use conditions and inputs",
+   "controls": {
+    "mode": "portable",
+    "dist": "2.5"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "7.109",
+     "cls": "fail"
+    },
+    "mSumN": "3 simultaneous transmitters at 2.5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "10.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "41% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 87.16306763022186,
+      "limit": 87.16306763022186,
+      "ratio": 2.8818242631913047,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "pAvail": 121.6186000646368,
+      "pth": 58.851233335524626,
+      "limit": 58.851233335524626,
+      "ratio": 2.0665429281874306,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 92.34798676188566,
+      "limit": 92.34798676188566,
+      "ratio": 2.16059102632476,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 7.108958217703496
+   },
+   "minDistanceCm": 10.789880843423406,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 87 mW",
+     "2.882",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "SAR exemption",
+     "122 mW / P_th 59 mW",
+     "2.067",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 92 mW",
+     "2.161",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "measured-sar-mix",
+   "group": "use conditions and inputs",
+   "note": "portable 5 cm, Wi-Fi with measured SAR 0.8 W/kg, others by exemption",
+   "controls": {
+    "mode": "portable",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 10
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100,
+     "sar": 0.8
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 25
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.813",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR sum OK",
+     "cls": "pass"
+    },
+    "mResN": "Document the exemption calculation per §1.1307(b)(3)",
+    "mMin": "5.8 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "61% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 25.1188643150958,
+      "eirpMw": 39.810717055349734,
+      "erpMw": 24.266100950824168,
+      "pAvail": 25.1188643150958,
+      "pth": 242.00609096753772,
+      "limit": 242.00609096753772,
+      "ratio": 0.10379434754997634,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "sar": 0.8,
+      "limit": 1.6,
+      "ratio": 0.5,
+      "basis": "Measured SAR"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 49.88155787422197,
+      "eirpMw": 79.05694150420949,
+      "erpMw": 48.18812282977341,
+      "pAvail": 49.88155787422197,
+      "pth": 238.21476886574578,
+      "limit": 238.21476886574578,
+      "ratio": 0.20939741944520013,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 0.8131917669951765
+   },
+   "minDistanceCm": 5.763611251186744,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "25 mW",
+     "40 mW",
+     "SAR exemption",
+     "25 mW / P_th 242 mW",
+     "0.104",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "Measured SAR",
+     "0.80 / 1.6 W/kg",
+     "0.500",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "50 mW",
+     "79 mW",
+     "SAR exemption",
+     "50 mW / P_th 238 mW",
+     "0.209",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "one-off",
+   "group": "use conditions and inputs",
+   "note": "LTE not transmitting simultaneously: excluded from the sum",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": false,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.170",
+     "cls": "pass"
+    },
+    "mSumN": "2 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "8.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "77% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.16960302012774683
+   },
+   "minDistanceCm": 8.236577447647702,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "none-on",
+   "group": "use conditions and inputs",
+   "note": "no simultaneous transmitters: sum 0",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": false,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.000",
+     "cls": "pass"
+    },
+    "mSumN": "0 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "0.0 cm",
+    "mTop": "–",
+    "mTopN": ""
+   },
+   "res": {
+    "rows": [],
+    "sum": 0
+   },
+   "minDistanceCm": 0,
+   "table": [
+    [
+     "No radios are marked as transmitting at the same time."
+    ]
+   ]
+  },
+  {
+   "id": "duty0",
+   "group": "use conditions and inputs",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 0
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.040",
+     "cls": "pass"
+    },
+    "mSumN": "2 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "4.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 0,
+      "eirpMw": 0,
+      "erpMw": 0,
+      "s": 0,
+      "limit": 0.6096666666666667,
+      "ratio": 0,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.0396944825240344
+   },
+   "minDistanceCm": 3.984694845231409,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "0.00 mW",
+     "0.00 mW",
+     "MPE",
+     "0.0000 / 0.610 mW/cm²",
+     "0.000",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "every-tx-tech-mobile",
+   "group": "use conditions and inputs",
+   "note": "one of every transmitting preset, mobile 20 cm",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "wifi5",
+     "on": true,
+     "fc": 5500,
+     "bw": 20,
+     "whole": false,
+     "pwr": 18,
+     "gain": 4,
+     "duty": 100
+    },
+    {
+     "tech": "cbrs",
+     "on": true,
+     "fc": 3625,
+     "bw": 20,
+     "whole": false,
+     "pwr": 23,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB2",
+     "on": true,
+     "fc": 1880,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB4",
+     "on": true,
+     "fc": 1732.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB5",
+     "on": true,
+     "fc": 836.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB12",
+     "on": true,
+     "fc": 707.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB66",
+     "on": true,
+     "fc": 1745,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB71",
+     "on": true,
+     "fc": 680.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.978",
+     "cls": "pass"
+    },
+    "mSumN": "11 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "19.8 cm",
+    "mTop": "LTE B71 (600 MHz)",
+    "mTopN": "14% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.0396944825240344,
+      "limit": 1,
+      "ratio": 0.0396944825240344,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "Wi-Fi 5 GHz",
+      "f": 5490,
+      "condMw": 63.09573444801933,
+      "eirpMw": 158.48931924611142,
+      "erpMw": 96.60508789898135,
+      "s": 0.031530448231610116,
+      "limit": 1,
+      "ratio": 0.031530448231610116,
+      "basis": "MPE"
+     },
+     {
+      "i": 3,
+      "name": "CBRS (B48)",
+      "f": 3615,
+      "condMw": 199.52623149688787,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 1,
+      "ratio": 0.07920090509239668,
+      "basis": "MPE"
+     },
+     {
+      "i": 4,
+      "name": "LTE B2 (PCS)",
+      "f": 1875,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 1,
+      "ratio": 0.0629115151306088,
+      "basis": "MPE"
+     },
+     {
+      "i": 5,
+      "name": "LTE B4 (AWS-1)",
+      "f": 1727.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 1,
+      "ratio": 0.0629115151306088,
+      "basis": "MPE"
+     },
+     {
+      "i": 6,
+      "name": "LTE B5 (Cellular 850)",
+      "f": 831.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.5543333333333333,
+      "ratio": 0.11349040612857872,
+      "basis": "MPE"
+     },
+     {
+      "i": 7,
+      "name": "LTE B12 (Lower 700)",
+      "f": 702.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.4683333333333333,
+      "ratio": 0.13433063728955616,
+      "basis": "MPE"
+     },
+     {
+      "i": 8,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     },
+     {
+      "i": 9,
+      "name": "LTE B66 (AWS-1/3)",
+      "f": 1740,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 1,
+      "ratio": 0.0629115151306088,
+      "basis": "MPE"
+     },
+     {
+      "i": 10,
+      "name": "LTE B71 (600 MHz)",
+      "f": 675.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.4503333333333333,
+      "ratio": 0.1396998855601972,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.9780406492323538
+   },
+   "minDistanceCm": 19.779187538747426,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.0397 / 1.000 mW/cm²",
+     "0.040",
+     ""
+    ],
+    [
+     "Wi-Fi 5 GHz",
+     "5490.0 MHz",
+     "63 mW",
+     "158 mW",
+     "MPE",
+     "0.0315 / 1.000 mW/cm²",
+     "0.032",
+     ""
+    ],
+    [
+     "CBRS (B48)",
+     "3615.0 MHz",
+     "200 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 1.000 mW/cm²",
+     "0.079",
+     ""
+    ],
+    [
+     "LTE B2 (PCS)",
+     "1875.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 1.000 mW/cm²",
+     "0.063",
+     ""
+    ],
+    [
+     "LTE B4 (AWS-1)",
+     "1727.5 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 1.000 mW/cm²",
+     "0.063",
+     ""
+    ],
+    [
+     "LTE B5 (Cellular 850)",
+     "831.5 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.554 mW/cm²",
+     "0.113",
+     ""
+    ],
+    [
+     "LTE B12 (Lower 700)",
+     "702.5 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.468 mW/cm²",
+     "0.134",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ],
+    [
+     "LTE B66 (AWS-1/3)",
+     "1740.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 1.000 mW/cm²",
+     "0.063",
+     ""
+    ],
+    [
+     "LTE B71 (600 MHz)",
+     "675.5 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.450 mW/cm²",
+     "0.140",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "every-tx-tech-portable",
+   "group": "use conditions and inputs",
+   "note": "one of every transmitting preset, portable 10 cm",
+   "controls": {
+    "mode": "portable",
+    "dist": "10"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "wifi5",
+     "on": true,
+     "fc": 5500,
+     "bw": 20,
+     "whole": false,
+     "pwr": 18,
+     "gain": 4,
+     "duty": 100
+    },
+    {
+     "tech": "cbrs",
+     "on": true,
+     "fc": 3625,
+     "bw": 20,
+     "whole": false,
+     "pwr": 23,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB2",
+     "on": true,
+     "fc": 1880,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB4",
+     "on": true,
+     "fc": 1732.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB5",
+     "on": true,
+     "fc": 836.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB12",
+     "on": true,
+     "fc": 707.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB66",
+     "on": true,
+     "fc": 1745,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB71",
+     "on": true,
+     "fc": 680.5,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "2.998",
+     "cls": "fail"
+    },
+    "mSumN": "11 simultaneous transmitters at 10 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "19.8 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "12% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 671.9238968716762,
+      "limit": 671.9238968716762,
+      "ratio": 0.37383496006085626,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "pAvail": 121.6186000646368,
+      "pth": 819.8469913104398,
+      "limit": 819.8469913104398,
+      "ratio": 0.14834304614601582,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 2,
+      "name": "Wi-Fi 5 GHz",
+      "f": 5490,
+      "condMw": 63.09573444801933,
+      "eirpMw": 158.48931924611142,
+      "erpMw": 96.60508789898135,
+      "pAvail": 96.60508789898135,
+      "pth": 725.0615146787412,
+      "limit": 725.0615146787412,
+      "ratio": 0.13323709222352664,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 3,
+      "name": "CBRS (B48)",
+      "f": 3615,
+      "condMw": 199.52623149688787,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 242.66100950824168,
+      "pth": 772.1255326881958,
+      "limit": 772.1255326881958,
+      "ratio": 0.31427662890955643,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 4,
+      "name": "LTE B2 (PCS)",
+      "f": 1875,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 852.3163074143372,
+      "limit": 852.3163074143372,
+      "ratio": 0.2340988078735563,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 5,
+      "name": "LTE B4 (AWS-1)",
+      "f": 1727.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 862.8923238314057,
+      "limit": 862.8923238314057,
+      "ratio": 0.23122958216959624,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 6,
+      "name": "LTE B5 (Cellular 850)",
+      "f": 831.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 637.7597803149641,
+      "limit": 637.7597803149641,
+      "ratio": 0.31285483602987607,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 7,
+      "name": "LTE B12 (Lower 700)",
+      "f": 702.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 581.4354228550709,
+      "limit": 581.4354228550709,
+      "ratio": 0.3431614649777228,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 8,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 614.4830883219784,
+      "limit": 614.4830883219784,
+      "ratio": 0.3247058141856292,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 9,
+      "name": "LTE B66 (AWS-1/3)",
+      "f": 1740,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 861.9564308764576,
+      "limit": 861.9564308764576,
+      "ratio": 0.23148064606235944,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 10,
+      "name": "LTE B71 (600 MHz)",
+      "f": 675.5,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 569.0707291799889,
+      "limit": 569.0707291799889,
+      "ratio": 0.3506176319846888,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 2.997840510623384
+   },
+   "minDistanceCm": 19.779187538747426,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 672 mW",
+     "0.374",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "SAR exemption",
+     "122 mW / P_th 820 mW",
+     "0.148",
+     ""
+    ],
+    [
+     "Wi-Fi 5 GHz",
+     "5490.0 MHz",
+     "63 mW",
+     "158 mW",
+     "SAR exemption",
+     "97 mW / P_th 725 mW",
+     "0.133",
+     ""
+    ],
+    [
+     "CBRS (B48)",
+     "3615.0 MHz",
+     "200 mW",
+     "398 mW",
+     "SAR exemption",
+     "243 mW / P_th 772 mW",
+     "0.314",
+     ""
+    ],
+    [
+     "LTE B2 (PCS)",
+     "1875.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 852 mW",
+     "0.234",
+     ""
+    ],
+    [
+     "LTE B4 (AWS-1)",
+     "1727.5 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 863 mW",
+     "0.231",
+     ""
+    ],
+    [
+     "LTE B5 (Cellular 850)",
+     "831.5 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 638 mW",
+     "0.313",
+     ""
+    ],
+    [
+     "LTE B12 (Lower 700)",
+     "702.5 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 581 mW",
+     "0.343",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 614 mW",
+     "0.325",
+     ""
+    ],
+    [
+     "LTE B66 (AWS-1/3)",
+     "1740.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 862 mW",
+     "0.231",
+     ""
+    ],
+    [
+     "LTE B71 (600 MHz)",
+     "675.5 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 569 mW",
+     "0.351",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "specter-mobile-20cm",
+   "group": "use conditions and inputs",
+   "note": "Specter sensor (HaLow + LTE B13 + CBRS EUD), mobile 20 cm",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "cbrs",
+     "on": true,
+     "fc": 3625,
+     "bw": 20,
+     "whole": false,
+     "pwr": 23,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.331",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "11.5 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "39% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.518,
+      "ratio": 0.1214508014104417,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "CBRS (B48)",
+      "f": 3615,
+      "condMw": 199.52623149688787,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 1,
+      "ratio": 0.07920090509239668,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.3305602441065508
+   },
+   "minDistanceCm": 11.498873755399714,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.518 mW/cm²",
+     "0.121",
+     ""
+    ],
+    [
+     "CBRS (B48)",
+     "3615.0 MHz",
+     "200 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 1.000 mW/cm²",
+     "0.079",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "specter-portable-5cm",
+   "group": "use conditions and inputs",
+   "note": "Specter sensor, portable 5 cm",
+   "controls": {
+    "mode": "portable",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "cbrs",
+     "on": true,
+     "fc": 3625,
+     "bw": 20,
+     "whole": false,
+     "pwr": 23,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "3.121",
+     "cls": "fail"
+    },
+    "mSumN": "3 simultaneous transmitters at 5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "11.5 cm",
+    "mTop": "CBRS (B48)",
+    "mTopN": "40% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 242.00609096753772,
+      "limit": 242.00609096753772,
+      "ratio": 1.0379434754997634,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "pAvail": 199.52623149688787,
+      "pth": 238.21476886574578,
+      "limit": 238.21476886574578,
+      "ratio": 0.8375896777808005,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 2,
+      "name": "CBRS (B48)",
+      "f": 3615,
+      "condMw": 199.52623149688787,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 242.66100950824168,
+      "pth": 194.82935889837586,
+      "limit": 194.82935889837586,
+      "ratio": 1.2455053534042324,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 3.1210385066847963
+   },
+   "minDistanceCm": 11.498873755399714,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 242 mW",
+     "1.038",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "SAR exemption",
+     "200 mW / P_th 238 mW",
+     "0.838",
+     ""
+    ],
+    [
+     "CBRS (B48)",
+     "3615.0 MHz",
+     "200 mW",
+     "398 mW",
+     "SAR exemption",
+     "243 mW / P_th 195 mW",
+     "1.246",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "whole-band-lowest-f",
+   "group": "use conditions and inputs",
+   "note": "whole band: frequency used is the band's lowest",
+   "controls": {
+    "mode": "mobile",
+    "dist": "20"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": true,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "lteB71",
+     "on": true,
+     "fc": 680.5,
+     "bw": 10,
+     "whole": true,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.274",
+     "cls": "pass"
+    },
+    "mSumN": "2 simultaneous transmitters at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.5 cm",
+    "mTop": "LTE B71 (600 MHz)",
+    "mTopN": "52% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 902,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6013333333333334,
+      "ratio": 0.13170882221573726,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "LTE B71 (600 MHz)",
+      "f": 663,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.0629115151306088,
+      "limit": 0.442,
+      "ratio": 0.14233374463938642,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.2740425668551237
+   },
+   "minDistanceCm": 10.469815029027469,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "902.0 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.601 mW/cm²",
+     "0.132",
+     ""
+    ],
+    [
+     "LTE B71 (600 MHz)",
+     "663.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.0629 / 0.442 mW/cm²",
+     "0.142",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobile-sum-at-limit",
+   "group": "exposure boundary",
+   "boundary": "mobile 10 cm, sum of ratios = 1 (pass side)",
+   "calibration": {
+    "limit": 1,
+    "passingValue": 1,
+    "passingInput": 22.350427895354507,
+    "nextFailingValue": 1.0000000000000004,
+    "nextFailingInput": 22.35042789535451
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "10"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 22.350427895354507,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.000",
+     "cls": "pass"
+    },
+    "mSumN": "3 simultaneous transmitters at 10 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "10.0 cm",
+    "mTop": "LTE B13 (Upper 700 C)",
+    "mTopN": "49% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 171.80776550766728,
+      "eirpMw": 272.29695796505706,
+      "erpMw": 165.9750428859577,
+      "s": 0.21668703424512437,
+      "limit": 0.6096666666666667,
+      "ratio": 0.35541886426209574,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.1587779300961376,
+      "limit": 1,
+      "ratio": 0.1587779300961376,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.2516460605224352,
+      "limit": 0.518,
+      "ratio": 0.4858032056417668,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 1
+   },
+   "minDistanceCm": 10,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "172 mW",
+     "272 mW",
+     "MPE",
+     "0.2167 / 0.610 mW/cm²",
+     "0.355",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.1588 / 1.000 mW/cm²",
+     "0.159",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.2516 / 0.518 mW/cm²",
+     "0.486",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobile-sum-0p01db-over",
+   "group": "exposure boundary",
+   "boundary": "HaLow +0.01 dB: sum just over 1",
+   "controls": {
+    "mode": "mobile",
+    "dist": "10"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 22.36042789535451,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100
+    },
+    {
+     "tech": "lteB13",
+     "on": true,
+     "fc": 782,
+     "bw": 10,
+     "whole": false,
+     "pwr": 23,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.001",
+     "cls": "fail"
+    },
+    "mSumN": "3 simultaneous transmitters at 10 cm (MPE)",
+    "mRes": {
+     "text": "Exceeds MPE",
+     "cls": "fail"
+    },
+    "mResN": "Increase separation, reduce power/duty, or stop simultaneous Tx",
+    "mMin": "10.0 cm",
+    "mTop": "LTE B13 (Upper 700 C)",
+    "mTopN": "49% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 172.20382331079438,
+      "eirpMw": 272.92466728105455,
+      "erpMw": 166.35765487479955,
+      "s": 0.21718654944745353,
+      "limit": 0.6096666666666667,
+      "ratio": 0.3562381893615968,
+      "basis": "MPE"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "s": 0.1587779300961376,
+      "limit": 1,
+      "ratio": 0.1587779300961376,
+      "basis": "MPE"
+     },
+     {
+      "i": 2,
+      "name": "LTE B13 (Upper 700 C)",
+      "f": 777,
+      "condMw": 199.52623149688787,
+      "eirpMw": 316.22776601683796,
+      "erpMw": 192.75249131909365,
+      "s": 0.2516460605224352,
+      "limit": 0.518,
+      "ratio": 0.4858032056417668,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 1.0008193250995012
+   },
+   "minDistanceCm": 10.004095786724061,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "172 mW",
+     "273 mW",
+     "MPE",
+     "0.2172 / 0.610 mW/cm²",
+     "0.356",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "MPE",
+     "0.1588 / 1.000 mW/cm²",
+     "0.159",
+     ""
+    ],
+    [
+     "LTE B13 (Upper 700 C)",
+     "777.0 MHz",
+     "200 mW",
+     "316 mW",
+     "MPE",
+     "0.2516 / 0.518 mW/cm²",
+     "0.486",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobile-ratio-at-limit",
+   "group": "exposure boundary",
+   "boundary": "one Wi-Fi radio at 5 cm: S = MPE (ratio 1)",
+   "calibration": {
+    "limit": 1,
+    "passingValue": 0.9999999999999997,
+    "passingInput": 21.971498726941338,
+    "nextFailingValue": 1.0000000000000004,
+    "nextFailingInput": 21.97149872694134
+   },
+   "controls": {
+    "mode": "mobile",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 21.971498726941338,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.000",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 5 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "5.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 157.452613123643,
+      "eirpMw": 314.1592653589792,
+      "erpMw": 191.4916638461632,
+      "s": 0.9999999999999997,
+      "limit": 1,
+      "ratio": 0.9999999999999997,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.9999999999999997
+   },
+   "minDistanceCm": 4.999999999999999,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "157 mW",
+     "314 mW",
+     "MPE",
+     "1.0000 / 1.000 mW/cm²",
+     "1.000",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobile-ratio-0p01db-over",
+   "group": "exposure boundary",
+   "boundary": "ratio 0.01 dB over 1",
+   "controls": {
+    "mode": "mobile",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 21.98149872694134,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.002",
+     "cls": "fail"
+    },
+    "mSumN": "1 simultaneous transmitter at 5 cm (MPE)",
+    "mRes": {
+     "text": "Exceeds MPE",
+     "cls": "fail"
+    },
+    "mResN": "Increase separation, reduce power/duty, or stop simultaneous Tx",
+    "mMin": "5.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 157.8155788828804,
+      "eirpMw": 314.88347726000995,
+      "erpMw": 191.9330977212619,
+      "s": 1.0023052380779,
+      "limit": 1,
+      "ratio": 1.0023052380779,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 1.0023052380779
+   },
+   "minDistanceCm": 5.005759777690845,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "158 mW",
+     "315 mW",
+     "MPE",
+     "1.0023 / 1.000 mW/cm²",
+     "1.002",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-sum-at-limit",
+   "group": "exposure boundary",
+   "boundary": "portable 15 cm, SAR-exemption sum = 1 (exempt)",
+   "calibration": {
+    "limit": 1,
+    "passingValue": 0.9999999999999997,
+    "passingInput": 30.837553708498735,
+    "nextFailingValue": 1.0000000000000009,
+    "nextFailingInput": 30.83755370849874
+   },
+   "controls": {
+    "mode": "portable",
+    "dist": "15"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 30.837553708498735,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 10,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.000",
+     "cls": "pass"
+    },
+    "mSumN": "2 simultaneous transmitters at 15 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR test exempt",
+     "cls": "pass"
+    },
+    "mResN": "Document the exemption calculation per §1.1307(b)(3)",
+    "mMin": "15.9 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "99% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 1212.7055659377156,
+      "eirpMw": 1922.0087959143864,
+      "erpMw": 1171.535277929969,
+      "pAvail": 1212.7055659377156,
+      "pth": 1221.0890129411284,
+      "limit": 1221.0890129411284,
+      "ratio": 0.993134450548187,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 10,
+      "eirpMw": 19.952623149688797,
+      "erpMw": 12.161860006463678,
+      "pAvail": 12.161860006463678,
+      "pth": 1771.4328753764553,
+      "limit": 1771.4328753764553,
+      "ratio": 0.0068655494518126215,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 0.9999999999999997
+   },
+   "minDistanceCm": 15.888998658618402,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "1.21 W",
+     "1.92 W",
+     "SAR exemption",
+     "1.21 W / P_th 1.22 W",
+     "0.993",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "10 mW",
+     "20 mW",
+     "SAR exemption",
+     "12 mW / P_th 1.77 W",
+     "0.007",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-sum-0p01db-over",
+   "group": "exposure boundary",
+   "boundary": "HaLow +0.01 dB: not exempt",
+   "controls": {
+    "mode": "portable",
+    "dist": "15"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 30.847553708498737,
+     "gain": 2,
+     "duty": 100
+    },
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 10,
+     "gain": 3,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.002",
+     "cls": "fail"
+    },
+    "mSumN": "2 simultaneous transmitters at 15 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "15.9 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "99% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 1215.5011409855972,
+      "eirpMw": 1926.439483776788,
+      "erpMw": 1174.2359456622569,
+      "pAvail": 1215.5011409855972,
+      "pth": 1221.0890129411284,
+      "limit": 1221.0890129411284,
+      "ratio": 0.9954238619000656,
+      "basis": "SAR exemption"
+     },
+     {
+      "i": 1,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 10,
+      "eirpMw": 19.952623149688797,
+      "erpMw": 12.161860006463678,
+      "pAvail": 12.161860006463678,
+      "pth": 1771.4328753764553,
+      "limit": 1771.4328753764553,
+      "ratio": 0.0068655494518126215,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 1.0022894113518783
+   },
+   "minDistanceCm": 15.907187030117475,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "1.22 W",
+     "1.93 W",
+     "SAR exemption",
+     "1.22 W / P_th 1.22 W",
+     "0.995",
+     ""
+    ],
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "10 mW",
+     "20 mW",
+     "SAR exemption",
+     "12 mW / P_th 1.77 W",
+     "0.007",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "sar-1p6-at-limit",
+   "group": "exposure boundary",
+   "boundary": "measured SAR 1.6 W/kg (ratio 1)",
+   "controls": {
+    "mode": "portable",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100,
+     "sar": 1.6
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.000",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR sum OK",
+     "cls": "pass"
+    },
+    "mResN": "Document the exemption calculation per §1.1307(b)(3)",
+    "mMin": "4.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "sar": 1.6,
+      "limit": 1.6,
+      "ratio": 1,
+      "basis": "Measured SAR"
+     }
+    ],
+    "sum": 1
+   },
+   "minDistanceCm": 3.984694845231409,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "Measured SAR",
+     "1.60 / 1.6 W/kg",
+     "1.000",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "sar-1p61-over",
+   "group": "exposure boundary",
+   "boundary": "measured SAR 1.61 W/kg",
+   "controls": {
+    "mode": "portable",
+    "dist": "5"
+   },
+   "radios": [
+    {
+     "tech": "wifi24",
+     "on": true,
+     "fc": 2437,
+     "bw": 20,
+     "whole": false,
+     "pwr": 20,
+     "gain": 3,
+     "duty": 100,
+     "sar": 1.61
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "1.006",
+     "cls": "fail"
+    },
+    "mSumN": "1 simultaneous transmitter at 5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "4.0 cm",
+    "mTop": "Wi-Fi 2.4 GHz",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi 2.4 GHz",
+      "f": 2427,
+      "condMw": 100,
+      "eirpMw": 199.52623149688787,
+      "erpMw": 121.6186000646368,
+      "sar": 1.61,
+      "limit": 1.6,
+      "ratio": 1.00625,
+      "basis": "Measured SAR"
+     }
+    ],
+    "sum": 1.00625
+   },
+   "minDistanceCm": 3.984694845231409,
+   "table": [
+    [
+     "Wi-Fi 2.4 GHz",
+     "2427.0 MHz",
+     "100 mW",
+     "200 mW",
+     "Measured SAR",
+     "1.61 / 1.6 W/kg",
+     "1.006",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-40cm-in-range",
+   "group": "exposure boundary",
+   "boundary": "portable 40 cm: P_th = ERP_20cm",
+   "controls": {
+    "mode": "portable",
+    "dist": "40"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.135",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 40 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR test exempt",
+     "cls": "pass"
+    },
+    "mResN": "Document the exemption calculation per §1.1307(b)(3). Note: at 20 cm or more, mobile (MPE) rules normally apply.",
+    "mMin": "7.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 1865.58,
+      "limit": 1865.58,
+      "ratio": 0.13464372642875566,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 0.13464372642875566
+   },
+   "minDistanceCm": 7.208565394132522,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 1.87 W",
+     "0.135",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-40p01cm-out-of-range",
+   "group": "exposure boundary",
+   "boundary": "portable 40.01 cm: outside 0.5–40 cm, no exemption threshold",
+   "controls": {
+    "mode": "portable",
+    "dist": "40.01"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "Infinity",
+     "cls": "fail"
+    },
+    "mSumN": "1 simultaneous transmitter at 40.01 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules. Note: at 20 cm or more, mobile (MPE) rules normally apply.",
+    "mMin": "7.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "NaN% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": null,
+      "limit": null,
+      "ratio": "Infinity",
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": "Infinity"
+   },
+   "minDistanceCm": 7.208565394132522,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "outside 0.3–6 GHz / 0.5–40 cm",
+     "∞",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-0p5cm",
+   "group": "exposure boundary",
+   "boundary": "portable 0.5 cm (lowest distance of the formula)",
+   "controls": {
+    "mode": "portable",
+    "dist": "0.5"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "30.862",
+     "cls": "fail"
+    },
+    "mSumN": "1 simultaneous transmitter at 0.5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "7.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 8.139014364477214,
+      "limit": 8.139014364477214,
+      "ratio": 30.86229264409123,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 30.86229264409123
+   },
+   "minDistanceCm": 7.208565394132522,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 8.14 mW",
+     "30.862",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "portable-0p4cm-clamped",
+   "group": "exposure boundary",
+   "boundary": "distance 0.4 cm: the page clamps to 0.5 cm",
+   "controls": {
+    "mode": "portable",
+    "dist": "0.4"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "30.862",
+     "cls": "fail"
+    },
+    "mSumN": "1 simultaneous transmitter at 0.5 cm (SAR exemption / SAR)",
+    "mRes": {
+     "text": "SAR evaluation needed",
+     "cls": "fail"
+    },
+    "mResN": "Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules",
+    "mMin": "7.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "pAvail": 251.18864315095797,
+      "pth": 8.139014364477214,
+      "limit": 8.139014364477214,
+      "ratio": 30.86229264409123,
+      "basis": "SAR exemption"
+     }
+    ],
+    "sum": 30.86229264409123
+   },
+   "minDistanceCm": 7.208565394132522,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "SAR exemption",
+     "251 mW / P_th 8.14 mW",
+     "30.862",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobile-0cm-becomes-20",
+   "group": "exposure boundary",
+   "boundary": "distance 0: the page uses 20 cm (`+dist || 20`)",
+   "controls": {
+    "mode": "mobile",
+    "dist": "0"
+   },
+   "radios": [
+    {
+     "tech": "halow",
+     "on": true,
+     "fc": 915,
+     "bw": 1,
+     "whole": false,
+     "pwr": 24,
+     "gain": 2,
+     "duty": 100
+    }
+   ],
+   "display": {
+    "mSum": {
+     "text": "0.130",
+     "cls": "pass"
+    },
+    "mSumN": "1 simultaneous transmitter at 20 cm (MPE)",
+    "mRes": {
+     "text": "MPE compliant",
+     "cls": "pass"
+    },
+    "mResN": "Document the calculation in the RF exposure report",
+    "mMin": "7.2 cm",
+    "mTop": "Wi-Fi HaLow",
+    "mTopN": "100% of the sum"
+   },
+   "res": {
+    "rows": [
+     {
+      "i": 0,
+      "name": "Wi-Fi HaLow",
+      "f": 914.5,
+      "condMw": 251.18864315095797,
+      "eirpMw": 398.1071705534973,
+      "erpMw": 242.66100950824168,
+      "s": 0.07920090509239668,
+      "limit": 0.6096666666666667,
+      "ratio": 0.12990853760371243,
+      "basis": "MPE"
+     }
+    ],
+    "sum": 0.12990853760371243
+   },
+   "minDistanceCm": 7.208565394132522,
+   "table": [
+    [
+     "Wi-Fi HaLow",
+     "914.5 MHz",
+     "251 mW",
+     "398 mW",
+     "MPE",
+     "0.0792 / 0.610 mW/cm²",
+     "0.130",
+     ""
+    ]
+   ]
+  }
+ ]
+}

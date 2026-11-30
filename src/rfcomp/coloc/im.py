@@ -10,7 +10,16 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
-from rfcomp.coloc.radios import Radio, is_licensed, radio_name, techs, tx_range
+from rfcomp.coloc.radios import (
+    Radio,
+    containment_checks,
+    is_licensed,
+    radio_name,
+    techs,
+    tx_range,
+)
+from rfcomp.core.result import Check, Result
+from rfcomp.core.units import js_str, js_to_fixed
 from rfcomp.limits import load as load_limits
 
 Range = tuple[float, float]
@@ -47,6 +56,16 @@ class Product:
     licensed: bool = False
     sev: int = 0  # 2 restricted, 1 receiver, 0 clear
     clipped: bool | None = field(default=None)
+
+
+def rx_bands_of(r: Radio) -> list[tuple[float, float, str]]:
+    """The radio's receive bands; a GNSS row may name the ones it uses (`rxBands`, e.g. ['L1'])."""
+    bands = techs()[r.tech].rx
+    names = getattr(r, "rxBands", None)
+    if not names:
+        return list(bands)
+    prefix = "GNSS "
+    return [b for b in bands if b[2].removeprefix(prefix) in names]
 
 
 def combo(a: float, r1: Sequence[float], b: float = 0, r2: Sequence[float] | None = None) -> Range:
@@ -103,9 +122,7 @@ def products(radios: list[Radio], hmax: int | None = None, im5: bool = False) ->
                 )
                 raw.append(Product(label, order, kind, combo(a, ra, b, rb), (ia, ib)))
 
-    rx_bands = [
-        RxHit(lo, hi, n, i) for i, r in enumerate(radios) for (lo, hi, n) in techs()[r.tech].rx
-    ]
+    rx_bands = [RxHit(lo, hi, n, i) for i, r in enumerate(radios) for (lo, hi, n) in rx_bands_of(r)]
     restricted_bands: list[Range] = [(b[0], b[1]) for b in fcc["restrictedBands15205"]["mhz"]]
     cap = fcc["measurementRange"]["part15MaxMHz"]
 
@@ -141,3 +158,210 @@ def products(radios: list[Radio], hmax: int | None = None, im5: bool = False) ->
             else replace(p, rng=(p.rng[0], cap), clipped=True)
         )
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Page-level port of legacy tools/coloc-im: "lands in", severity and test-action text, and the
+# checks rfcomp judges. Every number in the text comes from rfcomp.limits.
+# ---------------------------------------------------------------------------------------------
+
+SEVERITY = {2: "FCC restricted", 1: "Desense", 0: "Clear"}
+PAGE_SEVERITY = {2: "FCC: restricted", 1: "Desense", 0: "Clear"}
+
+
+def _minus(x: float) -> str:
+    """A level with the typographic minus the pages use (−13)."""
+    return ("−" if x < 0 else "") + js_str(abs(x))
+
+
+def lands_in(p: Product) -> str:
+    """Restricted bands and receivers the product lands in (the page's landsIn)."""
+    parts = [f"Restricted {js_str(b[0])}–{js_str(b[1])}" for b in p.restricted]
+    parts += [f"{b.n} receiver" for b in p.rx]
+    return "; ".join(parts) or "—"
+
+
+def fmt_range(r: Range) -> str:
+    """The page's fmtR: one value for a range narrower than 0.05 MHz, else lo–hi (1 decimal)."""
+    if r[1] - r[0] < 0.05:
+        return js_to_fixed(r[0], 1)
+    return f"{js_to_fixed(r[0], 1)}–{js_to_fixed(r[1], 1)}"
+
+
+def _base_action(p: Product) -> str:
+    both = len(p.srcs) > 1
+    if p.sev == 2:
+        if both:
+            g = load_limits().fcc["generalLimits15209"]
+            lim = g["above960MHz"]
+            return (
+                "Radiated spurious with both radios transmitting at max power on these channels; "
+                f"compare with §15.209 ({js_str(lim['avgDbuvPerM'])} dBµV/m avg, "
+                f"{js_str(lim['peakDbuvPerM'])} peak at {js_str(g['distanceM'])} m)."
+            )
+        return (
+            "Covered by this radio’s own spurious test; re-verify radiated in the host with the "
+            "final antenna."
+        )
+    if p.sev == 1:
+        who = "both aggressors" if both else "the aggressor"
+        rx = ", ".join(b.n for b in p.rx)
+        return f"Desense check: measure {rx} sensitivity with {who} transmitting."
+    return "No action unless levels are high."
+
+
+def action(p: Product) -> str:
+    """The page's test action for a product."""
+    a = _base_action(p)
+    if p.licensed and p.sev:
+        fcc = load_limits().fcc
+        lte = fcc["lte"]["mask"]["absDbm"]
+        cb = fcc["cbrs"]["mask"]
+        far = cb["farDbmPerMHz"]
+        add = min(x["dbmPerMHz"] for x in cb["additional"])
+        a += (
+            f" LTE/CBRS source: also check the {_minus(lte)} dBm mask "
+            f"(Part 96: {_minus(far)}/{_minus(add)} dBm/MHz)."
+        )
+    return a
+
+
+def part15_source(radios: list[Radio], p: Product) -> bool:
+    """At least one source is a Part 15 (unlicensed) transmitter."""
+    return any(not is_licensed(radios[i]) for i in p.srcs)
+
+
+def restricted_gap(p: Product) -> tuple[float, Range]:
+    """Clearance (MHz) from the product to the nearest §15.205 restricted band, and that band.
+
+    ≤ 0 means the product touches or overlaps the band (band edges are inside the band).
+    """
+    best: tuple[float, Range] | None = None
+    for b in load_limits().fcc["restrictedBands15205"]["mhz"]:
+        gap = max(b[0] - p.rng[1], p.rng[0] - b[1])
+        if best is None or gap < best[0]:
+            best = (gap, (b[0], b[1]))
+    assert best is not None
+    return best
+
+
+@dataclass(frozen=True)
+class ImConfig:
+    harmonics: int  # highest harmonic, 2–10 (the page's selector; §15.33(a) default 10)
+    im5: bool = False  # include 5th-order IM
+
+
+@dataclass(frozen=True)
+class ImRun:
+    result: Result
+    products: list[Product]
+    radios: list[Radio]
+
+    def rows(self) -> list[dict[str, object]]:
+        """Products table (the page's CSV columns plus rfcomp's judgement)."""
+        out: list[dict[str, object]] = []
+        for p in self.products:
+            p15 = part15_source(self.radios, p)
+            out.append(
+                {
+                    "product": p.label,
+                    "order": p.order,
+                    "type": p.kind,
+                    "low_MHz": p.rng[0],
+                    "high_MHz": p.rng[1],
+                    "clipped_at_MHz": p.rng[1] if p.clipped else None,
+                    "lands_in": lands_in(p),
+                    "severity": SEVERITY[p.sev],
+                    "sources": "; ".join(
+                        radio_name(self.radios, self.radios[i], i) for i in p.srcs
+                    ),
+                    "part15_source": p15,
+                    "restricted_judged": bool(p.restricted) and p15,
+                    "test_action": action(p),
+                }
+            )
+        return out
+
+
+def evaluate(radios: list[Radio], cfg: ImConfig) -> ImRun:
+    """Intermod and harmonic products of the radios, judged against §15.205.
+
+    Checks: channel containment for each radio; per product, §15.205 (FAIL when a product with a
+    Part 15 source touches a restricted band; INFO for licensed-only products, whose spurious
+    limits are the −13 dBm masks); per product on a host receiver, desense (INFO).
+    """
+    if not 2 <= cfg.harmonics <= load_limits().fcc["measurementRange"]["harmonics"]:
+        raise ValueError("harmonics must be 2–10")
+    prods = products(radios, hmax=cfg.harmonics, im5=cfg.im5)
+    gnss_cite = "47 CFR " + load_limits().section_meta("gnss").cite.removeprefix("47 CFR ")
+    checks: list[Check] = containment_checks(radios)
+    for k, p in enumerate(prods):
+        gap, band = restricted_gap(p)
+        names = [radio_name(radios, radios[i], i) for i in p.srcs]
+        detail = {
+            "key": "im_restricted",
+            "product": k,
+            "label": p.label,
+            "kind": p.kind,
+            "order": p.order,
+            "loMHz": p.rng[0],
+            "hiMHz": p.rng[1],
+            "clipped": bool(p.clipped),
+            "bandLoMHz": band[0],
+            "bandHiMHz": band[1],
+            "restricted": [list(b) for b in p.restricted],
+            "sources": names,
+        }
+        hit = bool(p.restricted)
+        if part15_source(radios, p):
+            checks.append(
+                Check(
+                    label=f"Restricted band: {p.label}",
+                    value=gap,
+                    limit=0.0,
+                    margin=gap,
+                    passed=not hit,
+                    cite="47 CFR §15.205(a)",
+                    unit="MHz",
+                    sense="min",
+                    note=f"In {lands_in(p).split('; ')[0]} MHz. {action(p)}" if hit else None,
+                    detail=detail,
+                )
+            )
+        else:
+            fcc = load_limits().fcc
+            checks.append(
+                Check.info(
+                    f"Restricted band: {p.label}",
+                    gap,
+                    "47 CFR §2.1053; §15.205(a) not applicable",
+                    "MHz",
+                    note=(
+                        "Licensed sources only: §15.205 applies to Part 15 emissions. Judge it "
+                        f"against the {_minus(fcc['lte']['mask']['absDbm'])} dBm mask "
+                        f"(Part 96: {_minus(fcc['cbrs']['mask']['farDbmPerMHz'])} dBm/MHz) in the "
+                        "radiated spurious test."
+                    )
+                    if hit
+                    else None,
+                    detail={**detail, "key": "im_restricted_licensed"},
+                )
+            )
+        if p.rx:
+            rx_gap = min(max(b.lo - p.rng[1], p.rng[0] - b.hi) for b in p.rx)
+            gnss = any(b.n.startswith("GNSS ") for b in p.rx)
+            checks.append(
+                Check.info(
+                    f"Receiver: {p.label}",
+                    rx_gap,
+                    gnss_cite if gnss else "Host receiver (performance, not an FCC limit)",
+                    "MHz",
+                    note=f"On {', '.join(b.n for b in p.rx)}. {_base_action(replace(p, sev=1))}",
+                    detail={
+                        **detail,
+                        "key": "im_receiver",
+                        "receivers": [{"name": b.n, "loMHz": b.lo, "hiMHz": b.hi} for b in p.rx],
+                    },
+                )
+            )
+    return ImRun(Result(tech="coloc-im", checks=checks), prods, radios)

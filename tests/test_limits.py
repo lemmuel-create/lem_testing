@@ -67,8 +67,14 @@ def test_formula_parameters_have_cites() -> None:
         limits.cbrs_measurement,
         limits.lte_measurement,
         limits.lte_device_class,
+        limits.colocation,
     ):
         assert p.cite.strip()
+
+
+def test_colocation_spacing_flagged_for_review() -> None:
+    c = load().colocation
+    assert c.colocatedSpacingCm == 20 and c.review is True
 
 
 def test_bw_containment_references_ism900_band() -> None:

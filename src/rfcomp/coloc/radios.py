@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from rfcomp.core.result import Check
 from rfcomp.limits import Limits
 from rfcomp.limits import load as load_limits
 
@@ -135,3 +136,67 @@ def tx_range(r: Radio) -> tuple[float, float] | None:
     if t.tx is None or not r.on:
         return None
     return (t.tx[0], t.tx[1]) if r.whole else (r.fc - r.bw / 2, r.fc + r.bw / 2)
+
+
+def authorized_segments(tech: str) -> list[tuple[float, float]]:
+    """Contiguous authorized ranges for a transmitting preset, MHz (limits data only).
+
+    Wi-Fi 5 GHz: the U-NII sub-bands merged where they touch (5150–5350 and 5470–5850 MHz); the
+    preset's 5150–5850 MHz span includes 5350–5470 MHz, where no U-NII device may transmit.
+    """
+    t = techs()[tech]
+    assert t.tx is not None
+    if tech != "wifi5":
+        return [(t.tx[0], t.tx[1])]
+    subs = sorted((s["loMHz"], s["hiMHz"]) for s in load_limits().fcc["unii"]["subbands"].values())
+    merged: list[list[float]] = []
+    for lo, hi in subs:
+        if merged and lo <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    return [(lo, hi) for lo, hi in merged]
+
+
+def containment_checks(radios: list[Radio]) -> list[Check]:
+    """Channel inside its authorized band, for every transmitting radio given a channel.
+
+    Intentional addition: the legacy pages accept any channel centre and never check it. The
+    clearance is to the nearer edge of the authorized range holding the channel (or, if none does,
+    the nearest one); 0 = the channel edge is on the band edge (inside).
+    """
+    out: list[Check] = []
+    for i, r in enumerate(radios):
+        t = techs()[r.tech]
+        if t.tx is None or r.whole:
+            continue
+        lo, hi = r.fc - r.bw / 2, r.fc + r.bw / 2
+        segs = authorized_segments(r.tech)
+        clears = [min(lo - a, b - hi) for a, b in segs]
+        k = max(range(len(segs)), key=lambda j: clears[j])
+        a, b = segs[k]
+        clear = clears[k]
+        name = radio_name(radios, r, i)
+        inside = lo >= a and hi <= b
+        out.append(
+            Check(
+                label=f"Channel in band: {name}",
+                value=clear,
+                limit=0.0,
+                margin=clear,
+                passed=inside,
+                cite=f"47 CFR {t.rule}",
+                unit="MHz",
+                sense="min",
+                note=None if inside else f"Channel {lo:g}–{hi:g} MHz is outside {a:g}–{b:g} MHz.",
+                detail={
+                    "key": "channel",
+                    "radio": i,
+                    "loMHz": lo,
+                    "hiMHz": hi,
+                    "bandLoMHz": a,
+                    "bandHiMHz": b,
+                },
+            )
+        )
+    return out
