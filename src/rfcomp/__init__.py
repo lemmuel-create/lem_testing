@@ -1,3 +1,3 @@
 """rfcomp: FCC pre-compliance RF analysis toolkit."""
 
-__version__ = "0.5.2"
+__version__ = "0.6.0"

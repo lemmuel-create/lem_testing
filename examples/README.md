@@ -685,6 +685,228 @@ $ echo $?
 1
 ```
 
+## Co-location (`examples/coloc/`)
+
+`rfcomp coloc` takes a radio list, not a trace. The examples describe the Specter sensor: a Wi-Fi HaLow module, an LTE Band 13 module, a GNSS L1 receiver and a CBRS end-user device, all in one enclosure with antennas 5 cm apart. The values are example module settings, not measurements.
+
+| File | What it is |
+|---|---|
+| `coloc/specter_sensor.yaml` | The sensor mounted in place, ≥ 20 cm from people (mobile use), battery powered. YAML holds the product-level values (`product`, `use`, `separation_cm`, `antenna_spacing_cm`, `mains`) at the top. |
+| `coloc/specter_sensor_portable.csv` | The same radios as a CSV list, for body-worn (portable) use at 5 cm. `separation_cm` and `antenna_spacing_cm` are columns (one value for the product); `use` and mains come from the command line. |
+
+Columns (YAML keys are the same): `tech` (halow, wifi24, wifi5, cbrs, lte, gnss), `band` (LTE band; GNSS L1, L5 or L1+L5), `freq_mhz` and `bw_mhz` (or `whole_band: yes`), `tx`, `pwr_dbm`, `gain_dbi`, `duty_pct`, `sar_wkg`, `device_class` (LTE mobile/portable/fixed, CBRS eud/catA/catB), and for the plan `impl`, `fcc_id`, `grant_gain_dbi`, `same_antenna_type`, `grant_exposure`.
+
+### Intermod: products in restricted bands (fails)
+
+Every harmonic and 2nd/3rd-order product of the three transmitters, against §15.205 and the host's receivers. HaLow mixing with LTE Band 13 and CBRS lands in restricted bands; those need a simultaneous-transmission radiated test. Band 13's own 2nd harmonic lands in 1435–1626.5 MHz and on GNSS L1. It is INFO here, because §15.205 does not apply to licensed-only emissions (they are judged against the −13 dBm mask), and it is flagged as a GNSS desense item.
+
+```console
+$ uv run rfcomp coloc im examples/coloc/specter_sensor.yaml --dut "Specter sensor"
+rfcomp 0.6.0 · coloc-im · specter_sensor.yaml
+In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).
+4 radios, 3 transmitting; harmonics to 10, IM to 3rd order: 45 products, 14 with a Part 15 source in a restricted band
+
+Check                                                                           Value              Limit        Margin  Result  Cite
+------------------------------------------------------------  -----------------------  -----------------  ------------  ------  ---------------------------------------------
+Channel in band: Wi-Fi HaLow                                      914.500–915.500 MHz        902–928 MHz     12.50 MHz  PASS    47 CFR §15.247
+Channel in band: LTE B13 (Upper 700 C)                            777.000–787.000 MHz        777–787 MHz      0.00 MHz  PASS    47 CFR Part 27
+Channel in band: CBRS (B48)                                     3615.000–3635.000 MHz      3550–3700 MHz     65.00 MHz  PASS    47 CFR Part 96
+Restricted band: f(Wi-Fi HaLow) − f(LTE B13 (Upper 700 C))        127.500–138.500 MHz        123–138 MHz   -10.500 MHz  FAIL    47 CFR §15.205(a)
+Restricted band: 2·f(LTE B13 (Upper 700 C))                     1554.000–1574.000 MHz    1435–1626.5 MHz   -72.500 MHz  INFO    47 CFR §2.1053; §15.205(a) not applicable
+Receiver: 2·f(LTE B13 (Upper 700 C))                            1554.000–1574.000 MHz            GNSS L1   -15.000 MHz  INFO    47 CFR §27.53(f); §15.205(a)
+Restricted band: f(Wi-Fi HaLow) + f(LTE B13 (Upper 700 C))      1691.500–1702.500 MHz      1660–1710 MHz   -18.500 MHz  FAIL    47 CFR §15.205(a)
+Restricted band: f(Wi-Fi HaLow) − f(CBRS (B48))                 2699.500–2720.500 MHz      2690–2900 MHz   -30.500 MHz  FAIL    47 CFR §15.205(a)
+Restricted band: f(LTE B13 (Upper 700 C)) − f(CBRS (B48))       2828.000–2858.000 MHz      2690–2900 MHz   -72.000 MHz  INFO    47 CFR §2.1053; §15.205(a) not applicable
+Restricted band: f(LTE B13 (Upper 700 C)) + f(CBRS (B48))       4392.000–4422.000 MHz      3600–4400 MHz    -8.000 MHz  INFO    47 CFR §2.1053; §15.205(a) not applicable
+Restricted band: f(Wi-Fi HaLow) + f(CBRS (B48))                 4529.500–4550.500 MHz      4500–5150 MHz   -50.500 MHz  FAIL    47 CFR §15.205(a)
+… (39 more product and receiver rows; all 45 products are in the products CSV) …
+
+Notes:
+  Restricted band: f(Wi-Fi HaLow) − f(LTE B13 (Upper 700 C)): In Restricted 123–138 MHz. Radiated spurious with both radios transmitting at max power on these channels; compare with §15.209 (54 dBµV/m avg, 74 peak at 3 m). LTE/CBRS source: also check the −13 dBm mask (Part 96: −25/−40 dBm/MHz).
+  Restricted band: 2·f(LTE B13 (Upper 700 C)): Licensed sources only: §15.205 applies to Part 15 emissions. Judge it against the −13 dBm mask (Part 96: −25 dBm/MHz) in the radiated spurious test.
+  Receiver: 2·f(LTE B13 (Upper 700 C)): On GNSS L1. Desense check: measure GNSS L1 sensitivity with the aggressor transmitting.
+  …
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-141308_coloc-im_specter_sensor_b7bbb7
+$ echo $?
+1
+```
+
+![Co-location intermod plot](../docs/img/coloc_im_plot.png)
+
+### RF exposure, mobile at 20 cm (passes)
+
+```console
+$ uv run rfcomp coloc mpe examples/coloc/specter_sensor.yaml --dut "Specter sensor"
+rfcomp 0.6.0 · coloc-mpe · specter_sensor.yaml
+In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).
+4 radios, mobile use at 20 cm: MPE compliant; minimum MPE separation 11.50 cm
+
+Check                                                              Value          Limit     Margin  Result  Cite
+-------------------------------------------------  ---------------------  -------------  ---------  ------  -------------------------
+Channel in band: Wi-Fi HaLow                         914.500–915.500 MHz    902–928 MHz  12.50 MHz  PASS    47 CFR §15.247
+Channel in band: LTE B13 (Upper 700 C)               777.000–787.000 MHz    777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+Channel in band: CBRS (B48)                        3615.000–3635.000 MHz  3550–3700 MHz  65.00 MHz  PASS    47 CFR Part 96
+Exposure ratio: Wi-Fi HaLow [RF review]                           0.1299         1.0000     0.8701  PASS    47 CFR §1.1310 Table 1(B)
+Exposure ratio: LTE B13 (Upper 700 C) [RF review]                 0.1215         1.0000     0.8785  PASS    47 CFR §1.1310 Table 1(B)
+Exposure ratio: CBRS (B48) [RF review]                            0.0792         1.0000     0.9208  PASS    47 CFR §1.1310 Table 1(B)
+Sum of exposure ratios [RF review]                                0.3306         1.0000     0.6694  PASS    47 CFR §1.1310; §2.1091
+Minimum separation (MPE) [RF review]                            11.50 cm              —          —  INFO    47 CFR §1.1310; §2.1091
+
+Notes:
+  Sum of exposure ratios: Document the calculation in the RF exposure report
+  Minimum separation (MPE): Where the mobile MPE sum of ratios reaches 1.
+
+Overall: PASS
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-141309_coloc-mpe_specter_sensor_7547ef
+$ echo $?
+0
+```
+
+![Co-location RF exposure plot, mobile](../docs/img/coloc_mpe_plot_pass.png)
+
+### Test plan, mobile (passes)
+
+Every module rides on its grant. The matrix lists the host tests: Part 15B, an integration spot check per module, simultaneous-transmission radiated spurious for each radio pair with restricted-band products, the RF exposure calculation and labeling. The plan covers every channel of each band, so its exposure sum uses each band's lowest frequency (0.3324, against 0.3306 for the 915/782/3625 MHz channels above).
+
+```console
+$ uv run rfcomp coloc plan examples/coloc/specter_sensor.yaml --dut "Specter sensor"
+rfcomp 0.6.0 · coloc-plan · specter_sensor.yaml
+In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).
+Specter sensor: 3 radios, mobile use at 20 cm, antennas 5 cm apart (co-located), not mains powered
+Certification work: 0 of 3 (all radios ride on their module grants); 9 test-matrix rows
+  Wi-Fi HaLow: Module grant covers it. Antenna and use condition within the grant; simultaneous-transmission exposure excluded (sum 0.33). Host integration check per KDB 996369.
+  LTE B13 (Upper 700 C): Module grant covers it. Antenna and use condition within the grant; simultaneous-transmission exposure excluded (sum 0.33). Host integration check per KDB 996369.
+  CBRS (B48): Module grant covers it. Antenna and use condition within the grant; simultaneous-transmission exposure excluded (sum 0.33). Host integration check per KDB 996369.
+
+Check                                                                      Value          Limit     Margin  Result  Cite
+---------------------------------------------------------  ---------------------  -------------  ---------  ------  -----------------------------------
+Channel in band: Wi-Fi HaLow                                 914.500–915.500 MHz    902–928 MHz  12.50 MHz  PASS    47 CFR §15.247
+Channel in band: LTE B13 (Upper 700 C)                       777.000–787.000 MHz    777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+Channel in band: CBRS (B48)                                3615.000–3635.000 MHz  3550–3700 MHz  65.00 MHz  PASS    47 CFR Part 96
+Antenna gain vs grant: Wi-Fi HaLow                                      2.00 dBi       3.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: Wi-Fi HaLow                                             —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: Wi-Fi HaLow [RF review]                                —              —          —  PASS    47 CFR §2.1043; §2.1091; §2.1093
+Antenna gain vs grant: LTE B13 (Upper 700 C)                            2.00 dBi       3.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: LTE B13 (Upper 700 C)                                   —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: LTE B13 (Upper 700 C) [RF review]                      —              —          —  PASS    47 CFR §2.1043; §2.1091; §2.1093
+ERP: LTE B13 (Upper 700 C) [RF review]                                 22.85 dBm      44.77 dBm   21.92 dB  PASS    47 CFR §27.50(b)(9)
+Antenna gain vs grant: CBRS (B48)                                       3.00 dBi       4.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: CBRS (B48)                                              —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: CBRS (B48) [RF review]                                 —              —          —  PASS    47 CFR §2.1043; §2.1091; §2.1093
+EIRP: CBRS (B48) [RF review]                                           26.00 dBm      26.01 dBm    0.01 dB  PASS    47 CFR §96.41(b)
+Sum of exposure ratios [RF review]                                        0.3324         1.0000     0.6676  PASS    47 CFR §1.1310; §2.1091
+
+Overall: PASS
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-141310_coloc-plan_specter_sensor_e8c61d
+$ echo $?
+0
+```
+
+![Co-location test plan, mobile](../docs/img/coloc_plan_plot_pass.png)
+
+### Portable at 5 cm (fails)
+
+The same radios worn on the body: HaLow and CBRS each exceed their SAR-exemption threshold, and every module's grant assumes mobile use.
+
+```console
+$ uv run rfcomp coloc mpe examples/coloc/specter_sensor_portable.csv --use portable --dut "Specter sensor"
+rfcomp 0.6.0 · coloc-mpe · specter_sensor_portable.csv
+In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).
+4 radios, portable use at 5 cm: SAR evaluation needed; minimum MPE separation 11.50 cm
+
+Check                                                              Value          Limit     Margin  Result  Cite
+-------------------------------------------------  ---------------------  -------------  ---------  ------  ------------------------------------
+Channel in band: Wi-Fi HaLow                         914.500–915.500 MHz    902–928 MHz  12.50 MHz  PASS    47 CFR §15.247
+Channel in band: LTE B13 (Upper 700 C)               777.000–787.000 MHz    777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+Channel in band: CBRS (B48)                        3615.000–3635.000 MHz  3550–3700 MHz  65.00 MHz  PASS    47 CFR Part 96
+Exposure ratio: Wi-Fi HaLow [RF review]                           1.0379         1.0000    -0.0379  FAIL    47 CFR §1.1307(b)(3)(i)(B)
+Exposure ratio: LTE B13 (Upper 700 C) [RF review]                 0.8376         1.0000     0.1624  PASS    47 CFR §1.1307(b)(3)(i)(B)
+Exposure ratio: CBRS (B48) [RF review]                            1.2455         1.0000    -0.2455  FAIL    47 CFR §1.1307(b)(3)(i)(B)
+Sum of exposure ratios [RF review]                                3.1210         1.0000    -2.1210  FAIL    47 CFR §1.1307(b)(3)(ii)(B); §2.1093
+Minimum separation (MPE) [RF review]                            11.50 cm              —          —  INFO    47 CFR §1.1310; §2.1091
+
+Notes:
+  Sum of exposure ratios: Measure SAR (KDB 865664), then sum measured values; likely a Class II change for modules
+  Minimum separation (MPE): Where the mobile MPE sum of ratios reaches 1.
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-141311_coloc-mpe_specter_sensor_portable_0d42de
+$ echo $?
+1
+```
+
+![Co-location RF exposure plot, portable](../docs/img/coloc_mpe_plot_fail.png)
+
+```console
+$ uv run rfcomp coloc plan examples/coloc/specter_sensor_portable.csv --use portable --no-mains --dut "Specter sensor"
+rfcomp 0.6.0 · coloc-plan · specter_sensor_portable.csv
+In RF review: the co-location tools and the RF exposure limits await RF engineer sign-off (pre-compliance use only).
+Specter sensor: 3 radios, portable use at 5 cm, antennas 5 cm apart (co-located), not mains powered
+Certification work: 3 of 3 (Wi-Fi HaLow, LTE B13 (Upper 700 C), CBRS (B48)); 12 test-matrix rows
+  Wi-Fi HaLow: Class II permissive change or change in FCC ID. Portable use, but the grant assumes ≥ 20 cm separation. Co-located simultaneous transmission is not excluded (exposure sum 3.12 > 1).
+  LTE B13 (Upper 700 C): Class II permissive change or change in FCC ID. Portable use, but the grant assumes ≥ 20 cm separation. Co-located simultaneous transmission is not excluded (exposure sum 3.12 > 1).
+  CBRS (B48): Class II permissive change or change in FCC ID. Portable use, but the grant assumes ≥ 20 cm separation. Co-located simultaneous transmission is not excluded (exposure sum 3.12 > 1).
+
+Check                                                                      Value          Limit     Margin  Result  Cite
+---------------------------------------------------------  ---------------------  -------------  ---------  ------  ------------------------------------
+Channel in band: Wi-Fi HaLow                                 914.500–915.500 MHz    902–928 MHz  12.50 MHz  PASS    47 CFR §15.247
+Channel in band: LTE B13 (Upper 700 C)                       777.000–787.000 MHz    777–787 MHz   0.00 MHz  PASS    47 CFR Part 27
+Channel in band: CBRS (B48)                                3615.000–3635.000 MHz  3550–3700 MHz  65.00 MHz  PASS    47 CFR Part 96
+Antenna gain vs grant: Wi-Fi HaLow                                      2.00 dBi       3.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: Wi-Fi HaLow                                             —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: Wi-Fi HaLow [RF review]                                —              —          —  FAIL    47 CFR §2.1043; §2.1091; §2.1093
+Antenna gain vs grant: LTE B13 (Upper 700 C)                            2.00 dBi       3.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: LTE B13 (Upper 700 C)                                   —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: LTE B13 (Upper 700 C) [RF review]                      —              —          —  FAIL    47 CFR §2.1043; §2.1091; §2.1093
+ERP: LTE B13 (Upper 700 C) [RF review]                                 22.85 dBm      34.77 dBm   11.92 dB  PASS    47 CFR §27.50(b)(10)
+Antenna gain vs grant: CBRS (B48)                                       3.00 dBi       4.00 dBi   1.00 dBi  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Antenna type vs grant: CBRS (B48)                                              —              —          —  PASS    47 CFR §2.1043; §15.212; KDB 996369
+Use condition vs grant: CBRS (B48) [RF review]                                 —              —          —  FAIL    47 CFR §2.1043; §2.1091; §2.1093
+EIRP: CBRS (B48) [RF review]                                           26.00 dBm      26.01 dBm    0.01 dB  PASS    47 CFR §96.41(b)
+Sum of exposure ratios [RF review]                                        3.1156         1.0000    -2.1156  FAIL    47 CFR §1.1307(b)(3)(ii)(B); §2.1093
+
+Notes:
+  Use condition vs grant: Wi-Fi HaLow: Portable use, but the grant assumes ≥ 20 cm separation (mobile).
+  Use condition vs grant: LTE B13 (Upper 700 C): Portable use, but the grant assumes ≥ 20 cm separation (mobile).
+  Use condition vs grant: CBRS (B48): Portable use, but the grant assumes ≥ 20 cm separation (mobile).
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-141311_coloc-plan_specter_sensor_portable_5dd7b8
+$ echo $?
+1
+```
+
+![Co-location test plan, portable](../docs/img/coloc_plan_plot_fail.png)
+
+Product-level inputs are never defaulted. Without the mains setting:
+
+```console
+$ uv run rfcomp coloc plan examples/coloc/specter_sensor_portable.csv --use portable --dut "Specter sensor"
+Error: coloc plan needs --mains/--no-mains (or the same values in the file).
+$ echo $?
+2
+```
+
+
+Each run folder holds `<run>_checks.csv`, `<run>_run.json`, `<run>_plot.png`, `<run>_radios_used.csv` (the radio list as used, in the input CSV format, so it loads back with `rfcomp coloc`), plus `<run>_products.csv` (im), `<run>_exposure.csv` (mpe), or `<run>_paths.csv` and `<run>_plan.csv` (plan). There is no `trace_used.csv`. The runs log fills `radios`, `use_condition`, `separation_cm` and `antenna_spacing_cm`, and leaves the trace columns empty.
+
 ## Run outputs
 
 After the runs above, `~/rfcomp-results` holds one folder per successful run (the option errors wrote nothing) and the runs log:
