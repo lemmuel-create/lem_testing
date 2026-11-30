@@ -2,6 +2,8 @@
 
 Run these from the repository root after `uv sync`. Exit code: 0 = PASS, 1 = FAIL, 2 = bad input. Each run also writes a results folder under `~/rfcomp-results` (see [Run outputs](#run-outputs)). These runs used `RFCOMP_OPERATOR=example`.
 
+All traces here are synthetic (legacy simulations or golden shapes) in MHz and dBm per RBW, not bench measurements.
+
 ## HaLow (`examples/halow/`)
 
 | File | What it is | RBW |
@@ -11,14 +13,13 @@ Run these from the repository root after `uv sync`. Exit code: 0 = PASS, 1 = FAI
 | `halow/halow_bw6_500p5khz_pass.csv` | Golden case `csv-bw6-500p5-pass`: flat top, 6 dB bandwidth 500.5 kHz (just above 500 kHz). | `--rbw` |
 | `halow/halow_bw6_499p5khz_fail.csv` | Golden case `csv-bw6-499p5-fail`: the same shape at 499.5 kHz (just below). | `--rbw` |
 | `halow/halow_bw6_500p5khz_pass_rbw_header.csv` | The 500.5 kHz trace with a Keysight-style header (`Resolution Bandwidth,100000,Hz`). | file header |
-
-All traces are synthetic (legacy simulations or golden shapes) in MHz and dBm per RBW, not bench measurements.
+| `halow/vna_cable_example.csv` | Synthetic VNA sweep of a cable + attenuator path (not a real measurement). | — |
 
 ### Passing channel (915 MHz)
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --center 915 --dut "HaLow module (example)"
-rfcomp 0.2.1 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+rfcomp 0.3.0 · halow · halow_sim_1mhz_915_24dbm_pass.csv
 2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 914.9990 MHz (-1.0 kHz from --center 915 MHz)
 
@@ -34,11 +35,11 @@ Band edge (peak)                                        —                    �
 Notes:
   Band edge (peak): Not evaluated: trace does not cross 902 or 928 MHz.
 
-Overall: PASS
+Overall: PASS (not evaluated: Band edge (peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394
+Results: ~/rfcomp-results/20261130-122242_halow_sim_1mhz_915_24dbm_pass_de84e5
 $ echo $?
 0
 ```
@@ -49,7 +50,7 @@ $ echo $?
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_sim_1mhz_902p5_24dbm_fail.csv --tech halow --antenna-gain 6 --center 902.5 --dut "HaLow module (example)"
-rfcomp 0.2.1 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
+rfcomp 0.3.0 · halow · halow_sim_1mhz_902p5_24dbm_fail.csv
 2401 points, 901.4920–903.5080 MHz, RBW 100 kHz (from file), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 902.4990 MHz (-1.0 kHz from --center 902.5 MHz)
 
@@ -66,7 +67,7 @@ Overall: FAIL
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89
+Results: ~/rfcomp-results/20261130-122243_halow_sim_1mhz_902p5_24dbm_fail_82447b
 $ echo $?
 1
 ```
@@ -79,7 +80,7 @@ The 20 dB markers sit at 901.938 MHz, below the 902 MHz edge (§15.215(c)). The 
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_bw6_500p5khz_pass.csv --tech halow --antenna-gain 6 --rbw 100 --no-plot
-rfcomp 0.2.1 · halow · halow_bw6_500p5khz_pass.csv
+rfcomp 0.3.0 · halow · halow_bw6_500p5khz_pass.csv
 2001 points, 914.0000–916.0000 MHz, RBW 100 kHz (from --rbw), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 915.0000 MHz
 
@@ -95,18 +96,18 @@ Band edge (peak)                                        —                    �
 Notes:
   Band edge (peak): Not evaluated: trace does not cross 902 or 928 MHz.
 
-Overall: PASS
+Overall: PASS (not evaluated: Band edge (peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-110307_halow_bw6_500p5khz_pass_d1a51b
+Results: ~/rfcomp-results/20261130-122244_halow_bw6_500p5khz_pass_aa2e8e
 $ echo $?
 0
 ```
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow --antenna-gain 6 --rbw 100 --no-plot
-rfcomp 0.2.1 · halow · halow_bw6_499p5khz_fail.csv
+rfcomp 0.3.0 · halow · halow_bw6_499p5khz_fail.csv
 2001 points, 914.0000–916.0000 MHz, RBW 100 kHz (from --rbw), offset 0 dB, antenna 6 dBi, band edge peak method
 Measured 6 dB centre 915.0000 MHz
 
@@ -122,11 +123,11 @@ Band edge (peak)                                        —                    �
 Notes:
   Band edge (peak): Not evaluated: trace does not cross 902 or 928 MHz.
 
-Overall: FAIL
+Overall: FAIL (not evaluated: Band edge (peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-110307_halow_bw6_499p5khz_fail_af32f5
+Results: ~/rfcomp-results/20261130-122244_halow_bw6_499p5khz_fail_c16a01
 $ echo $?
 1
 ```
@@ -159,10 +160,10 @@ With a 12.5 dBi antenna the conducted-power limit drops to 30 − (12.5 − 6) =
 $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow --antenna-gain 12.5 --rbw 100 --no-plot --json
 {
   "run": {
-    "run_name": "20261130-110308_halow_bw6_499p5khz_fail_0baf45",
-    "run_id": "0baf45",
-    "timestamp_local": "2026-11-30T11:03:08-08:00",
-    "timestamp_utc": "2026-11-30T19:03:08+00:00",
+    "run_name": "20261130-122245_halow_bw6_499p5khz_fail_b5e8bd",
+    "run_id": "b5e8bd",
+    "timestamp_local": "2026-11-30T12:22:45-08:00",
+    "timestamp_utc": "2026-11-30T20:22:45+00:00",
     "operator": "example",
     "dut": "",
     "center_MHz": null,
@@ -176,28 +177,28 @@ $ uv run rfcomp analyze examples/halow/halow_bw6_499p5khz_fail.csv --tech halow 
     "rbw_kHz": 100.0,
     "rbw_source": "flag",
     "offset_dB": 0.0,
+    "offset_source": "none",
+    "offset_file": "",
+    "offset_file_sha256": "",
     "antenna_gain_dBi": 12.5,
     "method": "peak",
+    "device_class": "",
+    "bw_mhz": null,
+    "channel_low_MHz": null,
+    "channel_high_MHz": null,
+    "papr_db": null,
     "verdict": "FAIL",
     "n_fail": 1,
-    "rfcomp_version": "0.2.1",
-    "git_commit": "558e29d",
+    "rfcomp_version": "0.3.0",
+    "git_commit": "130ce69",
     "limits_version": "2026.11.5",
     "failed_checks": "6 dB bandwidth",
-    "results_folder": "~/rfcomp-results/20261130-110308_halow_bw6_499p5khz_fail_0baf45",
-    "outputDir": "~/rfcomp-results/20261130-110308_halow_bw6_499p5khz_fail_0baf45"
+    "results_folder": "~/rfcomp-results/20261130-122245_halow_bw6_499p5khz_fail_b5e8bd",
+    "outputDir": "~/rfcomp-results/20261130-122245_halow_bw6_499p5khz_fail_b5e8bd"
   },
   "settings": {
     "trace": "examples/halow/halow_bw6_499p5khz_fail.csv",
-    "points": 2001,
-    "spanMHz": [
-      914.0,
-      916.0
-    ],
-    "rbwKHz": 100.0,
-    "rbwSource": "flag",
-    "offsetDb": 0.0,
-  ...
+...
 ```
 
 ## Using a VNA sweep for the offset
@@ -215,11 +216,11 @@ freq_MHz,S11_dB,S21_dB,S12_dB,S22_dB
 ...
 ```
 
-The offset is −S21, linearly interpolated in dB at `--center` if given, else at the measured 6 dB centre. Here the measured centre is 914.999 MHz:
+The offset is −S21, linearly interpolated in dB: for HaLow at `--center` if given, else at the measured 6 dB centre; for CBRS at the assigned channel centre. Here the measured centre is 914.999 MHz:
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --no-plot
-rfcomp 0.2.2 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+rfcomp 0.3.0 · halow · halow_sim_1mhz_915_24dbm_pass.csv
 2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 34.15 dB (from examples/halow/vna_cable_example.csv at 914.999 MHz), antenna 6 dBi, band edge peak method
 Measured 6 dB centre 914.9990 MHz
 
@@ -235,11 +236,11 @@ Band edge (peak)                                        —                    �
 Notes:
   Band edge (peak): Not evaluated: trace does not cross 902 or 928 MHz.
 
-Overall: FAIL
+Overall: FAIL (not evaluated: Band edge (peak))
 
 Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
 
-Results: ~/rfcomp-results/20261130-113943_halow_sim_1mhz_915_24dbm_pass_ade5e3
+Results: ~/rfcomp-results/20261130-122245_halow_sim_1mhz_915_24dbm_pass_3c5475
 $ echo $?
 1
 ```
@@ -248,7 +249,7 @@ The run is a FAIL only because the 34 dB offset takes this example's 24 dBm sign
 
 ```console
 $ uv run rfcomp analyze examples/halow/halow_sim_1mhz_915_24dbm_pass.csv --tech halow --antenna-gain 6 --offset-from examples/halow/vna_cable_example.csv --center 908 --no-plot
-rfcomp 0.2.2 · halow · halow_sim_1mhz_915_24dbm_pass.csv
+rfcomp 0.3.0 · halow · halow_sim_1mhz_915_24dbm_pass.csv
 2401 points, 913.9920–916.0080 MHz, RBW 100 kHz (from file), offset 33.80 dB (from examples/halow/vna_cable_example.csv at 908.000 MHz), antenna 6 dBi, band edge peak method
 Measured 6 dB centre 914.9990 MHz (+6999.0 kHz from --center 908 MHz)
 ...
@@ -272,60 +273,168 @@ $ echo $?
 
 The runs log and `<run>_run.json` record `offset_source` (`flag`, `vna` or `none`), `offset_file` and `offset_file_sha256`.
 
-## Run outputs
+## CBRS (`examples/cbrs/`)
 
-After the runs above, `~/rfcomp-results` holds one folder per successful run (the RBW errors wrote nothing) and the runs log:
+| File | What it is | RBW |
+|---|---|---|
+| `cbrs/cbrs_eud_sensor_pass.csv` | EUD sensor-like signal, 10 MHz channel 3620–3630 MHz, 18 dBm conducted, spectral-regrowth shoulder −45 dBc; span 3525–3725 MHz so every mask segment is judged. Passes with a 2 dBi antenna. | file header (30 kHz) |
+| `cbrs/cbrs_catA_gateway_psd_fail.csv` | Category A gateway-like signal, 10 MHz channel 3600–3610 MHz, 23.7 dBm conducted; same span. With a 6 dBi antenna the 10 MHz EIRP passes (29.69 dBm) but the 1 MHz EIRP is 20.29 dBm/MHz, over 20. | file header (30 kHz) |
+
+Both were generated with the legacy simulator (`rfmath.js` `simulateSignal`, the cbrs-mask page's shape parameters).
+
+### EUD sensor (passes)
 
 ```console
-$ cd ~/rfcomp-results && find . -mindepth 1 | sort
-./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89
-./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_checks.csv
-./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_plot.png
-./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_run.json
-./20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_trace_used.csv
-./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394
-./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_checks.csv
-./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_plot.png
-./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_run.json
-./20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394/20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394_trace_used.csv
-./20261130-110307_halow_bw6_499p5khz_fail_af32f5
-./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_checks.csv
-./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_run.json
-./20261130-110307_halow_bw6_499p5khz_fail_af32f5/20261130-110307_halow_bw6_499p5khz_fail_af32f5_trace_used.csv
-./20261130-110307_halow_bw6_500p5khz_pass_d1a51b
-./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_checks.csv
-./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_run.json
-./20261130-110307_halow_bw6_500p5khz_pass_d1a51b/20261130-110307_halow_bw6_500p5khz_pass_d1a51b_trace_used.csv
-./20261130-110308_halow_bw6_499p5khz_fail_0baf45
-./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_checks.csv
-./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_run.json
-./20261130-110308_halow_bw6_499p5khz_fail_0baf45/20261130-110308_halow_bw6_499p5khz_fail_0baf45_trace_used.csv
+$ uv run rfcomp analyze examples/cbrs/cbrs_eud_sensor_pass.csv --tech cbrs --class eud --bw 10 --channel-low 3620 --antenna-gain 2 --dut "CBRS sensor (example)"
+rfcomp 0.3.0 · cbrs · cbrs_eud_sensor_pass.csv
+8001 points, 3525.0000–3725.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 2 dBi
+End user device (EUD), 10 MHz channel 3620.000–3630.000 MHz
+
+Check                                     Value           Limit     Margin  Result  Cite
+------------------------  ---------------------  --------------  ---------  ------  ---------------------
+Channel in 3550–3700 MHz  3620.000–3630.000 MHz   3550–3700 MHz  70.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                19.99 dBm       23.00 dBm    3.01 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz             10.59 dBm/MHz               —          —  INFO    No PSD limit for EUDs
+Total EIRP                            20.00 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask                -30.01 dBm/100 kHz  -13.00 dBm/MHz   17.01 dB  PASS    47 CFR §96.41(e)
+ACLR                                   44.22 dB        30.00 dB   14.22 dB  PASS    47 CFR §96.41(e)
+99% OBW                            9064.489 kHz               —          —  INFO    Reported only
+26 dB EBW                         10015.887 kHz               —          —  INFO    Reported only
+
+Notes:
+  Total EIRP: Not judged; reference 23 + 10·log10(10/10) = 23.00 dBm (the limit is a density, judged per 10 MHz)
+  Emission mask: Worst at 3630.075 MHz: -13 dBm/MHz within 10 MHz above the channel
+
+Overall: PASS
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-122246_cbrs_eud_sensor_pass_0acf2f
+$ echo $?
+0
+```
+
+![CBRS pass plot](../docs/img/cbrs_plot_pass.png)
+
+### Category A gateway (PSD over)
+
+```console
+$ uv run rfcomp analyze examples/cbrs/cbrs_catA_gateway_psd_fail.csv --tech cbrs --class catA --bw 10 --center 3605 --antenna-gain 6 --papr 8.5 --dut "CBRS gateway (example)"
+rfcomp 0.3.0 · cbrs · cbrs_catA_gateway_psd_fail.csv
+8001 points, 3525.0000–3725.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 6 dBi
+CBSD Category A, 10 MHz channel 3600.000–3610.000 MHz, PAPR 8.5 dB
+
+Check                                     Value           Limit     Margin  Result  Cite
+------------------------  ---------------------  --------------  ---------  ------  --------------------
+Channel in 3550–3700 MHz  3600.000–3610.000 MHz   3550–3700 MHz  50.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                29.69 dBm       30.00 dBm    0.31 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz             20.29 dBm/MHz   20.00 dBm/MHz   -0.29 dB  FAIL    47 CFR §96.41(b)
+Total EIRP                            29.70 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask                -24.34 dBm/100 kHz  -13.00 dBm/MHz   11.34 dB  PASS    47 CFR §96.41(e)
+ACLR                                   44.25 dB               —          —  INFO    Reported only (CBSD)
+PAPR                                    8.50 dB        13.00 dB    4.50 dB  PASS    47 CFR §96.41(g)
+99% OBW                            9065.011 kHz               —          —  INFO    Reported only
+26 dB EBW                         10014.456 kHz               —          —  INFO    Reported only
+
+Notes:
+  Total EIRP: Not judged; reference 30 + 10·log10(10/10) = 30.00 dBm (the limit is a density, judged per 10 MHz)
+  Emission mask: Worst at 3610.075 MHz: -13 dBm/MHz within 10 MHz above the channel
+
+Overall: FAIL
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f
+$ echo $?
+1
+```
+
+![CBRS fail plot](../docs/img/cbrs_plot_fail.png)
+
+### A span too short for the mask
+
+The legacy page's own simulation (EUD, 20 MHz at 3615–3635 MHz) only spans ±35 MHz. Every judged window passes, but the −25/−40 dBm/MHz segments below 3540/3530 and above 3710/3720 MHz are outside the trace, so the mask is N/A and the overall line says so:
+
+```console
+$ uv run rfcomp analyze ~/legacy_sim_eud_20mhz.csv --tech cbrs --class eud --bw 20 --center 3625 --antenna-gain 1.5 --no-plot
+rfcomp 0.3.0 · cbrs · legacy_sim_eud_20mhz.csv
+4001 points, 3580.0000–3670.0000 MHz, RBW 30 kHz (from file), offset 0 dB, antenna 1.5 dBi
+End user device (EUD), 20 MHz channel 3615.000–3635.000 MHz
+
+Check                                     Value           Limit     Margin  Result  Cite
+------------------------  ---------------------  --------------  ---------  ------  ---------------------
+Channel in 3550–3700 MHz  3615.000–3635.000 MHz   3550–3700 MHz  65.00 MHz  PASS    47 CFR Part 96
+Max EIRP in any 10 MHz                19.00 dBm       23.00 dBm    4.00 dB  PASS    47 CFR §96.41(b)
+Max EIRP in any 1 MHz              9.11 dBm/MHz               —          —  INFO    No PSD limit for EUDs
+Total EIRP                            21.50 dBm               —          —  INFO    47 CFR §96.41(b)
+Emission mask                -26.98 dBm/200 kHz  -13.00 dBm/MHz   13.98 dB  N/A     47 CFR §96.41(e)
+ACLR                                   42.60 dB        30.00 dB   12.60 dB  PASS    47 CFR §96.41(e)
+99% OBW                           18124.313 kHz               —          —  INFO    Reported only
+26 dB EBW                         20028.426 kHz               —          —  INFO    Reported only
+
+Notes:
+  Total EIRP: Not judged; reference 23 + 10·log10(20/10) = 26.01 dBm (the limit is a density, judged per 10 MHz)
+  Emission mask: Not evaluated: no failure in the judged part. Widen the span to 3529.000–3721.000 MHz (trace 3580.000–3670.000 MHz); mask segments outside it are not judged.
+
+Overall: PASS (not evaluated: Emission mask)
+
+Pre-compliance reference, not legal advice. Confirm against current eCFR and FCC KDB procedures.
+
+Results: ~/rfcomp-results/20261130-122247_cbrs_legacy_sim_eud_20mhz_bd93e3
+$ echo $?
+0
+```
+
+## Run outputs
+
+After the runs above, `~/rfcomp-results` holds one folder per successful run (the option errors wrote nothing) and the runs log:
+
+```console
+$ cd ~/rfcomp-results && find . -mindepth 1 -maxdepth 1 | sort
+./20261130-122242_halow_sim_1mhz_915_24dbm_pass_de84e5
+./20261130-122243_halow_sim_1mhz_902p5_24dbm_fail_82447b
+./20261130-122244_halow_bw6_499p5khz_fail_c16a01
+./20261130-122244_halow_bw6_500p5khz_pass_aa2e8e
+./20261130-122245_halow_bw6_499p5khz_fail_b5e8bd
+./20261130-122245_halow_sim_1mhz_915_24dbm_pass_3c5475
+./20261130-122245_halow_sim_1mhz_915_24dbm_pass_b8643a
+./20261130-122246_cbrs_eud_sensor_pass_0acf2f
+./20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f
+./20261130-122247_cbrs_legacy_sim_eud_20mhz_bd93e3
 ./runs_log.csv
 ```
 
-Each folder is `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>` (here the stems already start with `halow`, so it isn't repeated), and every file in it carries that prefix. `runs_log.csv` is rebuilt from the folders after every run, newest first:
+Each folder is `<YYYYMMDD-HHMMSS>_<tech>_<file-stem>_<run_id>` (the tech isn't repeated when the stem already starts with it), and every file in it carries that prefix. `runs_log.csv` is rebuilt from the folders after every run, newest first:
 
 ```console
 $ uv run rfcomp log rebuild
-Rebuilt ~/rfcomp-results/runs_log.csv: 5 runs
-$ cut -d, -f1,5,20,21,25 ~/rfcomp-results/runs_log.csv
-run_name,operator,verdict,n_fail,failed_checks
-20261130-110308_halow_bw6_499p5khz_fail_0baf45,example,FAIL,1,6 dB bandwidth
-20261130-110307_halow_bw6_500p5khz_pass_d1a51b,example,PASS,0,
-20261130-110307_halow_bw6_499p5khz_fail_af32f5,example,FAIL,1,6 dB bandwidth
-20261130-110306_halow_sim_1mhz_915_24dbm_pass_d26394,example,PASS,0,
-20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89,example,FAIL,2,Band edge (peak); 20 dB BW in band
+Rebuilt ~/rfcomp-results/runs_log.csv: 10 runs
+$ # columns run_name, tech, device_class, verdict, failed_checks of ~/rfcomp-results/runs_log.csv
+run_name,tech,device_class,verdict,failed_checks
+20261130-122247_cbrs_legacy_sim_eud_20mhz_bd93e3,cbrs,eud,PASS,
+20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f,cbrs,catA,FAIL,Max EIRP in any 1 MHz
+20261130-122246_cbrs_eud_sensor_pass_0acf2f,cbrs,eud,PASS,
+20261130-122245_halow_sim_1mhz_915_24dbm_pass_b8643a,halow,,FAIL,Channel power (est.); Peak PSD
+20261130-122245_halow_sim_1mhz_915_24dbm_pass_3c5475,halow,,FAIL,Channel power (est.); Peak PSD
+20261130-122245_halow_bw6_499p5khz_fail_b5e8bd,halow,,FAIL,6 dB bandwidth
+20261130-122244_halow_bw6_500p5khz_pass_aa2e8e,halow,,PASS,
+20261130-122244_halow_bw6_499p5khz_fail_c16a01,halow,,FAIL,6 dB bandwidth
+20261130-122243_halow_sim_1mhz_902p5_24dbm_fail_82447b,halow,,FAIL,Band edge (peak); 20 dB BW in band
+20261130-122242_halow_sim_1mhz_915_24dbm_pass_de84e5,halow,,PASS,
 ```
 
-The failing edge channel's checks file:
+The Category A gateway's checks file:
 
 ```console
-$ cat ~/rfcomp-results/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89/20261130-110306_halow_sim_1mhz_902p5_24dbm_fail_e32a89_checks.csv
+$ cat ~/rfcomp-results/20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f/20261130-122247_cbrs_catA_gateway_psd_fail_04cb7f_checks.csv
 run_id,check,value,unit,limit,margin,result,cite,review,note
-e32a89,6 dB bandwidth,885398.1967051823,Hz,500000.0,385398.1967051823,PASS,47 CFR §15.247(a)(2),false,
-e32a89,99% OBW,968761.5881439343,Hz,,,INFO,ISED RSS-Gen (reported only),false,
-e32a89,Channel power (est.),24.000275270900925,dBm,30.0,5.999724729099075,PASS,47 CFR §15.247(b)(3),false,
-e32a89,Peak PSD,0.40351512416332724,dBm/3kHz,8.0,7.596484875836673,PASS,47 CFR §15.247(e),false,
-e32a89,Band edge (peak),12.109691619379289,dBc,20.0,-7.890308380620711,FAIL,47 CFR §15.247(d),false,
-e32a89,20 dB BW in band,-62.4138495003308,kHz,0.0,-62.4138495003308,FAIL,47 CFR §15.215(c),true,
+04cb7f,Channel in 3550–3700 MHz,50.0,MHz,0.0,50.0,PASS,47 CFR Part 96,false,
+04cb7f,Max EIRP in any 10 MHz,29.688326587223905,dBm,30.0,0.31167341277609495,PASS,47 CFR §96.41(b),false,
+04cb7f,Max EIRP in any 1 MHz,20.290696490949546,dBm/MHz,20.0,-0.2906964909495464,FAIL,47 CFR §96.41(b),false,
+04cb7f,Total EIRP,29.699135183323712,dBm,,,INFO,47 CFR §96.41(b),false,"Not judged; reference 30 + 10·log10(10/10) = 30.00 dBm (the limit is a density, judged per 10 MHz)"
+04cb7f,Emission mask,-24.337235018836083,dBm,-13.0,11.337235018836083,PASS,47 CFR §96.41(e),false,Worst at 3610.075 MHz: -13 dBm/MHz within 10 MHz above the channel
+04cb7f,ACLR,44.249755834515916,dB,,,INFO,Reported only (CBSD),false,
+04cb7f,PAPR,8.5,dB,13.0,4.5,PASS,47 CFR §96.41(g),false,
+04cb7f,99% OBW,9065010.742409868,Hz,,,INFO,Reported only,false,
+04cb7f,26 dB EBW,10014455.988242844,Hz,,,INFO,Reported only,false,
 ```

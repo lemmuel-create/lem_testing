@@ -30,8 +30,9 @@ class Check(BaseModel):
     unit: str
     sense: Literal["max", "min", "info"]
     note: str | None = None
+    na: bool = False  # not evaluated (e.g. the trace does not cover what the check needs)
     review: bool = False  # the limit is flagged `review: true` (RF sign-off pending)
-    detail: dict[str, float | bool | str | None] = Field(default_factory=dict)
+    detail: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod
     def at_most(

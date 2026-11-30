@@ -55,6 +55,20 @@ def plot_run(
     footer: str,
 ) -> Path:
     """Write the run plot to `path` (PNG, 1600×900 at 150 dpi)."""
+    plt.rcParams["hatch.linewidth"] = 0.6
+    fig = plt.figure(figsize=(WIDTH_PX / DPI, HEIGHT_PX / DPI), dpi=DPI)
+    ax = fig.add_axes((0.065, 0.13, 0.62, 0.76))
+    box = fig.add_axes((0.71, 0.13, 0.28, 0.76))
+    box.axis("off")
+    if result.tech == "cbrs":
+        _draw_cbrs(ax, f, a, result)
+    else:
+        _draw_halow(ax, f, a, result)
+    _finish(fig, box, result, path, title=title, footer=footer)
+    return path
+
+
+def _draw_halow(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> None:
     bw = result.check("bandwidth")
     obw = result.check("obw")
     psd = result.check("psd")
@@ -63,12 +77,6 @@ def plot_run(
     pk = float(bw.detail["peakDbm"])  # type: ignore[arg-type]
     lo, hi = float(be.detail["loMHz"]), float(be.detail["hiMHz"])  # type: ignore[arg-type]
     f0, f1 = float(f[0]), float(f[-1])
-
-    plt.rcParams["hatch.linewidth"] = 0.6
-    fig = plt.figure(figsize=(WIDTH_PX / DPI, HEIGHT_PX / DPI), dpi=DPI)
-    ax = fig.add_axes((0.065, 0.13, 0.62, 0.76))
-    box = fig.add_axes((0.71, 0.13, 0.28, 0.76))
-    box.axis("off")
 
     # band and its edges
     ax.axvspan(max(lo, f0), min(hi, f1), color=COLORS["band"], alpha=0.06, lw=0, zorder=0)
@@ -178,6 +186,10 @@ def plot_run(
     ax.grid(True, color="#e3e2dc", lw=0.6)
     ax.legend(loc="upper right", fontsize=6.5, framealpha=0.9)
 
+
+def _finish(
+    fig: plt.Figure, box: plt.Axes, result: Result, path: Path, *, title: str, footer: str
+) -> None:
     # results box
     rows = [
         (c.label + (" †" if c.review else ""), _margin_text(c), status(c)) for c in result.checks
@@ -185,12 +197,13 @@ def plot_run(
     box.text(0, 1, "Check", fontsize=8, weight="bold", va="top")
     box.text(0.80, 1, "Margin", fontsize=8, weight="bold", va="top", ha="right")
     box.text(0.84, 1, "Result", fontsize=8, weight="bold", va="top")
+    step = 0.07 if len(rows) <= 7 else 0.5 / len(rows)
     for i, (label, margin, st) in enumerate(rows):
-        y = 0.93 - i * 0.07
+        y = 0.93 - i * step
         box.text(0, y, label, fontsize=7.5, va="top")
         box.text(0.80, y, margin, fontsize=7.5, va="top", ha="right")
         box.text(0.84, y, st, fontsize=7.5, va="top", weight="bold", color=COLORS[st])
-    y = 0.93 - len(rows) * 0.07 - 0.03
+    y = 0.93 - len(rows) * step - 0.03
     box.text(
         0,
         y,
@@ -200,7 +213,9 @@ def plot_run(
         va="top",
         color=COLORS[result.verdict],
     )
-    notes = [f"• {c.label}: {c.note}" for c in result.checks if c.note]
+    na = [c.label for c in result.checks if status(c) == "N/A"]
+    notes = [f"Not evaluated: {', '.join(na)}"] if na else []
+    notes += [f"• {c.label}: {c.note}" for c in result.checks if c.note]
     if any(c.review for c in result.checks):
         notes.append("† limit pending RF review")
     if notes:
@@ -219,4 +234,119 @@ def plot_run(
     fig.text(0.065, 0.02, DISCLAIMER, fontsize=6.5, color="#8a8984")
     fig.savefig(path, dpi=DPI)
     plt.close(fig)
-    return path
+
+
+def _draw_cbrs(ax: plt.Axes, f: np.ndarray, a: np.ndarray, result: Result) -> None:
+    """Trace as EIRP per RBW, channel, stepped Part 96 mask, EIRP/PSD levels, worst point."""
+    from rfcomp.techs.cbrs import mask_limit  # avoid an import cycle at module load
+
+    ch, e10, e1, mk = (result.check(k) for k in ("channel", "eirp10", "psd1", "mask"))
+    lo, hi = float(ch.detail["loMHz"]), float(ch.detail["hiMHz"])
+    bw, cbsd = float(ch.detail["bwMHz"]), bool(ch.detail["cbsd"])
+    gain, rbw = float(e10.detail["gainDbi"]), float(e10.detail["rbwHz"])
+    near_w = float(mk.detail["nearWindowHz"])
+    f0, f1 = float(f[0]), float(f[-1])
+    need_lo, need_hi = float(mk.detail["requiredLoMHz"]), float(mk.detail["requiredHiMHz"])
+    x0, x1 = min(f0, need_lo), max(f1, need_hi)
+    eirp = a + gain
+
+    ax.axvspan(lo, hi, color=COLORS["band"], alpha=0.10, lw=0, zorder=0, label="Assigned channel")
+    # not judged: outside the trace, or within half a mask window of its ends (partial windows)
+    half = 0.5  # MHz, half the 1 MHz mask window
+    grey = [(x0, f0 + half), (f1 - half, x1)]
+    for i, (g0, g1) in enumerate(grey):
+        if g1 > g0:
+            ax.axvspan(
+                g0,
+                g1,
+                color="#8a8984",
+                alpha=0.18,
+                lw=0,
+                zorder=0.4,
+                label="Mask not judged (outside the trace)" if i == 0 and mk.na else None,
+            )
+
+    ax.plot(
+        f, eirp, color=COLORS["trace"], lw=0.9, zorder=2, label=f"Trace as EIRP (+{gain:g} dBi)"
+    )
+
+    # stepped mask converted to EIRP per RBW: limit + gain − 10·log10(window / RBW)
+    grid = np.linspace(x0, x1, 6001)
+    line = np.full(grid.shape, np.nan)
+    for k, x in enumerate(grid):
+        ml = mask_limit(float(x), lo, hi, bw, cbsd)
+        if ml is None:
+            continue
+        d = lo - x if x < lo else x - hi
+        w = near_w if d <= 1 else 1e6
+        line[k] = ml[0] + gain - 10 * math.log10(w / rbw)
+    ax.plot(
+        grid,
+        line,
+        color=COLORS["limit"],
+        lw=1.3,
+        zorder=3,
+        label="Part 96 mask (EIRP-referred, per RBW)",
+    )
+
+    # EIRP density limits drawn as flat-spectrum equivalents per RBW over the channel
+    lv10 = float(e10.limit) - 10 * math.log10(float(e10.detail["windowMHz"]) * 1e6 / rbw)  # type: ignore[arg-type]
+    ax.hlines(
+        lv10,
+        lo,
+        hi,
+        color=COLORS["limit"],
+        ls="--",
+        lw=1.1,
+        zorder=3,
+        label=f"{e10.limit:g} dBm/10 MHz (flat-equivalent {lv10:.1f} dBm/RBW)",
+    )
+    if e1.limit is not None:
+        lv1 = float(e1.limit) - 10 * math.log10(float(e1.detail["windowMHz"]) * 1e6 / rbw)
+        ax.hlines(
+            lv1,
+            lo,
+            hi,
+            color=COLORS["psd"],
+            ls=":",
+            lw=1.3,
+            zorder=3,
+            label=f"{e1.limit:g} dBm/MHz (flat-equivalent {lv1:.1f} dBm/RBW)",
+        )
+
+    # worst mask point
+    if mk.detail.get("atMHz") is not None and mk.margin is not None:
+        at = float(mk.detail["atMHz"])
+        y = float(np.interp(at, f, eirp))
+        st = status(mk)
+        ax.plot(
+            [at],
+            [y],
+            "o",
+            ms=6,
+            mfc="none",
+            mec=COLORS["FAIL" if mk.margin < 0 else "PASS"],
+            zorder=4,
+        )
+        ax.annotate(
+            f"Worst mask point {at:.3f} MHz\nmargin {fmt_margin(mk.margin, 'dB')} ({st})\n"
+            f"{mk.detail.get('segment', '')}",
+            (at, y),
+            xytext=(12, 18),
+            textcoords="offset points",
+            fontsize=7,
+            color=COLORS["FAIL" if mk.margin < 0 else "INFO"],
+            arrowprops={"arrowstyle": "-", "color": "#8a8984", "lw": 0.8},
+            bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "none", "alpha": 0.85},
+            zorder=5,
+        )
+
+    finite = line[np.isfinite(line)]
+    top = math.ceil((float(np.max(eirp)) + 10) / 10) * 10
+    low = min(float(np.min(eirp)), float(np.min(finite)) if finite.size else top - 100)
+    ax.set_ylim(max(math.floor((low - 5) / 10) * 10, top - 140), top)
+    ax.set_xlim(x0, x1)
+    ax.set_xlabel("Frequency (MHz)")
+    ax.set_ylabel(f"EIRP (dBm in {rbw / 1e3:g} kHz RBW)")
+    ax.grid(True, color="#e3e2dc", lw=0.6)
+    ax.legend(loc="upper right", fontsize=6.3, framealpha=0.9)

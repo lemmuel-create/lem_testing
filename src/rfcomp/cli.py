@@ -20,7 +20,7 @@ from rfcomp.limits import load as load_limits
 from rfcomp.reports import run_outputs as ro
 from rfcomp.reports.console import as_json, table
 from rfcomp.reports.run_outputs import RunMeta, git_commit, sha256_file
-from rfcomp.techs import halow
+from rfcomp.techs import cbrs, halow
 
 app = typer.Typer(help="RF compliance analysis toolkit.", no_args_is_help=True)
 log_app = typer.Typer(help="Runs log (runs_log.csv) in the results root.", no_args_is_help=True)
@@ -31,6 +31,13 @@ OUT_HELP = f"Results root: one folder per run plus runs_log.csv (default {ro.DEF
 
 class Tech(StrEnum):
     halow = "halow"
+    cbrs = "cbrs"
+
+
+class DeviceClass(StrEnum):
+    eud = "eud"
+    catA = "catA"
+    catB = "catB"
 
 
 class Method(StrEnum):
@@ -71,15 +78,37 @@ def analyze(
         float, typer.Option("--antenna-gain", help="Antenna gain of the product, dBi (required).")
     ],
     center: Annotated[
-        float | None, typer.Option(help="Nominal channel centre, MHz (reported, not a limit).")
+        float | None,
+        typer.Option(
+            help="Channel centre, MHz. HaLow: nominal, reported only. CBRS: sets the assigned "
+            "channel with --bw (or use --channel-low)."
+        ),
     ] = None,
     ndb: Annotated[
-        int,
-        typer.Option(help="Extra n-dB bandwidth to report: 6, 20 or 26. The DTS check is 6 dB."),
-    ] = 6,
+        int | None,
+        typer.Option(
+            help="HaLow: extra n-dB bandwidth to report: 6, 20 or 26 (default 6). The DTS "
+            "check is 6 dB."
+        ),
+    ] = None,
     method: Annotated[
-        Method, typer.Option(help="Band-edge method: peak or average.")
-    ] = Method.peak,
+        Method | None, typer.Option(help="HaLow band-edge method: peak (default) or average.")
+    ] = None,
+    device_class: Annotated[
+        DeviceClass | None,
+        typer.Option("--class", help="CBRS device class: eud, catA or catB (required for cbrs)."),
+    ] = None,
+    bw: Annotated[
+        float | None, typer.Option(help="CBRS channel bandwidth, MHz: 5, 10, 15 or 20.")
+    ] = None,
+    channel_low: Annotated[
+        float | None,
+        typer.Option(help="CBRS assigned lower channel edge, MHz (or give --center)."),
+    ] = None,
+    papr: Annotated[
+        float | None,
+        typer.Option(help="CBRS measured PAPR at 0.1 % CCDF, dB (judged for CBSDs)."),
+    ] = None,
     rbw: Annotated[
         float | None,
         typer.Option(
@@ -126,8 +155,37 @@ def analyze(
     no_plot: Annotated[bool, typer.Option("--no-plot", help="Skip the plot PNG.")] = False,
 ) -> None:
     """Analyze a trace. Exit code 0 = PASS, 1 = FAIL, 2 = bad input."""
-    if ndb not in (6, 20, 26):
-        raise typer.BadParameter("must be 6, 20 or 26", param_hint="--ndb")
+    cbrs_opts = {"--class": device_class, "--bw": bw, "--channel-low": channel_low, "--papr": papr}
+    if tech == Tech.halow:
+        given = [k for k, v in cbrs_opts.items() if v is not None]
+        if given:
+            _fail(f"{', '.join(given)} only apply to --tech cbrs.")
+        ndb = 6 if ndb is None else ndb
+        method = method or Method.peak
+        if ndb not in (6, 20, 26):
+            raise typer.BadParameter("must be 6, 20 or 26", param_hint="--ndb")
+        channel_lo = channel_hi = None
+    else:
+        if ndb is not None or method is not None:
+            _fail("--ndb and --method only apply to --tech halow.")
+        if device_class is None or bw is None:
+            _fail("--tech cbrs needs --class and --bw.")
+        if (channel_low is None) == (center is None):
+            _fail("--tech cbrs needs exactly one of --channel-low or --center.")
+        try:
+            cbrs_cfg0 = cbrs.CbrsConfig(
+                device_class=device_class.value,
+                bw_mhz=bw,
+                antenna_gain_dbi=antenna_gain,
+                low_mhz=channel_low,
+                center_mhz=center if channel_low is None else None,
+                papr_db=papr,
+            )
+        except ValueError as e:
+            _fail(str(e))
+        if bw not in load_limits().fcc["cbrs"]["bwsMHz"]:
+            _fail(f"--bw must be one of {load_limits().fcc['cbrs']['bwsMHz']} MHz.")
+        channel_lo, channel_hi = cbrs_cfg0.edges()
     if offset is not None and offset_from is not None:
         _fail("use either --offset or --offset-from, not both.")
     if offset_col is not None and offset_from is None:
@@ -143,7 +201,9 @@ def analyze(
     if offset_from is not None:
         try:
             sweep = vna.load_sweep(offset_from, offset_col or vna.DEFAULT_COL)
-            if center is not None:
+            if tech == Tech.cbrs:
+                offset_at_mhz = (channel_lo + channel_hi) / 2  # type: ignore[operator]
+            elif center is not None:
                 offset_at_mhz = center
             else:  # measured 6 dB centre; the offset shifts levels only, so measure before it
                 m = n_db_bandwidth(t.f, t.a, load_limits().dts_bandwidth.nDb)
@@ -173,16 +233,19 @@ def analyze(
     rbw_hz = file_rbw_hz if file_rbw_hz is not None else float(rbw or 0) * 1e3
     rbw_source = "file" if file_rbw_hz is not None else "flag"
     rbw_from = "file" if rbw_source == "file" else "--rbw"
-    cfg = halow.HalowConfig(
-        antenna_gain_dbi=antenna_gain,
-        ndb=ndb,
-        band_edge_method=method.value,
-        rbw_hz=rbw_hz,
-    )
-    result = halow.evaluate(t, cfg)
-
-    bw = result.check("bandwidth").detail
-    measured_c = (float(bw["m1MHz"]) + float(bw["m2MHz"])) / 2
+    measured_c: float | None = None
+    if tech == Tech.halow:
+        cfg = halow.HalowConfig(
+            antenna_gain_dbi=antenna_gain,
+            ndb=ndb,
+            band_edge_method=method.value,
+            rbw_hz=rbw_hz,
+        )
+        result = halow.evaluate(t, cfg)
+        bwd = result.check("bandwidth").detail
+        measured_c = (float(bwd["m1MHz"]) + float(bwd["m2MHz"])) / 2
+    else:
+        result = cbrs.evaluate(t, cbrs_cfg0.model_copy(update={"rbw_hz": rbw_hz}))
     settings = {
         "trace": str(trace),
         "points": int(len(t.f)),
@@ -195,11 +258,18 @@ def analyze(
         "offsetColumn": (offset_col or vna.DEFAULT_COL) if offset_from else None,
         "offsetAtMHz": offset_at_mhz,
         "antennaGainDbi": antenna_gain,
-        "ndb": ndb,
-        "bandEdgeMethod": method.value,
         "centerMHz": center,
-        "measuredCenterMHz": measured_c,
     }
+    if tech == Tech.halow:
+        settings.update(ndb=ndb, bandEdgeMethod=method.value, measuredCenterMHz=measured_c)
+    else:
+        settings.update(
+            deviceClass=device_class.value,
+            bwMHz=bw,
+            channelLowMHz=channel_lo,
+            channelHighMHz=channel_hi,
+            paprDb=papr,
+        )
     now = ro.now_local()
     if out_dir_name is not None and (
         not out_dir_name.strip()
@@ -234,7 +304,12 @@ def analyze(
         offset_file=str(offset_from) if offset_from else "",
         offset_file_sha256=offset_sha,
         antenna_gain_dBi=antenna_gain,
-        method=method.value,
+        method=method.value if tech == Tech.halow else "",
+        device_class=device_class.value if tech == Tech.cbrs else "",
+        bw_mhz=bw if tech == Tech.cbrs else None,
+        channel_low_MHz=channel_lo,
+        channel_high_MHz=channel_hi,
+        papr_db=papr,
         verdict=result.verdict,
         n_fail=len(failed),
         rfcomp_version=__version__,
@@ -274,16 +349,26 @@ def analyze(
             offset_text = (
                 f"offset {offset_db:.2f} dB (from {offset_from} at {offset_at_mhz:.3f} MHz)"
             )
-        header = [
-            f"rfcomp {__version__} · {tech.value} · {trace.name}",
+        span = (
             f"{len(t.f)} points, {t.f[0]:.4f}–{t.f[-1]:.4f} MHz, "
             f"RBW {rbw_hz / 1e3:g} kHz (from {rbw_from}), {offset_text}, "
-            f"antenna {antenna_gain:g} dBi, band edge {method.value} method",
-        ]
-        c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
-        if center is not None:
-            c_line += f" ({(measured_c - center) * 1e3:+.1f} kHz from --center {center:g} MHz)"
-        header += [c_line, ""]
+            f"antenna {antenna_gain:g} dBi"
+        )
+        header = [f"rfcomp {__version__} · {tech.value} · {trace.name}"]
+        if tech == Tech.halow:
+            header.append(f"{span}, band edge {method.value} method")
+            c_line = f"Measured 6 dB centre {measured_c:.4f} MHz"
+            if center is not None:
+                c_line += f" ({(measured_c - center) * 1e3:+.1f} kHz from --center {center:g} MHz)"
+            header.append(c_line)
+        else:
+            label = load_limits().fcc["cbrs"]["classes"][device_class.value]["label"]
+            header += [
+                span,
+                f"{label}, {bw:g} MHz channel {channel_lo:.3f}–{channel_hi:.3f} MHz"
+                + (f", PAPR {papr:g} dB" if papr is not None else ""),
+            ]
+        header.append("")
         typer.echo(table(result, header))
         typer.echo(f"\nResults: {run_dir}")
     raise typer.Exit(0 if result.passed else 1)

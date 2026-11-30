@@ -139,6 +139,20 @@ class BwContainment(_Model):
     reviewNote: str
 
 
+class CbrsMeasurement(_Model):
+    """CBRS measurement windows (§96.41(b), (e)(3))."""
+
+    cite: str
+    note: str
+    eirpWindowMHz: float
+    psdWindowMHz: float
+    maskWindowMHz: float
+    ebwNDb: float
+    nearEdgeMinRbwHz: float
+    review: bool
+    reviewNote: str
+
+
 class LimitsFile(_Model):
     meta: LimitsMeta
     root: LimitsRoot | None = None
@@ -156,6 +170,7 @@ class Limits(_Model):
     unii_channel_center: ChannelPlan
     lte_mask_attenuation: MaskAttenuation
     cbrs_total_eirp: TotalEirp
+    cbrs_measurement: CbrsMeasurement
     bw_containment: BwContainment
     dts_bandwidth: NdbRule
 
@@ -244,6 +259,7 @@ def load() -> Limits:
         unii_channel_center=ChannelPlan.model_validate(fn["channelCenter"]),
         lte_mask_attenuation=MaskAttenuation.model_validate(fn["maskAttenuation"]),
         cbrs_total_eirp=TotalEirp.model_validate(fn["totalEirp"]),
+        cbrs_measurement=CbrsMeasurement.model_validate(fn["cbrsMeasurement"]),
         bw_containment=BwContainment.model_validate(fn["bwContainment"]),
         dts_bandwidth=NdbRule.model_validate(fn["dtsBandwidth"]),
     )

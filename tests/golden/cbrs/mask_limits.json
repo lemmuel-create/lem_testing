@@ -1,0 +1,1948 @@
+{
+  "meta": {
+    "generator": "scripts/capture_cbrs.js",
+    "page": "legacy/rf-lab/tools/cbrs-mask/index.html",
+    "status": "review",
+    "limitsVersion": "2026.11.5",
+    "sources": {
+      "legacy/rf-lab/tools/cbrs-mask/index.html": "6eacc7da16b8c082b00dd02e79a88dfb9e1279689950e9a82f184f1502d1e9fd",
+      "legacy/rf-lab/shared/rfmath.js": "267a50e241ca764fb5e1d2623aeb55a431e0f915991594603f514fd1ccbb8f59",
+      "legacy/rf-lab/shared/limits.js": "d9d4ddb8049aa6b04bc4ddd70184fe9c3b1dba1d1b4c0dbc1e58860719ba4724"
+    },
+    "captured": "Playwright, headless Chromium, file://; full-precision values read from the page closure via CDP",
+    "defaults": {
+      "cls": "eud",
+      "bw": 20,
+      "pos": "mid",
+      "pwr": 20,
+      "lin": -40,
+      "papr": 8,
+      "gain": 2,
+      "loss": 0.5
+    },
+    "injectedTrace": "piecewise-constant: f[i] = (startK + stepK·i)/1000 MHz; a = floor, overridden by each segment whose [fromK, toK] contains k (later wins); rbw Hz",
+    "function": "maskLimit(f, g) from the page script (null = inside the channel)"
+  },
+  "rows": [
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3550,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3555,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3549.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3555.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3540,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3539.999,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3565,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3565.001,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3622.5,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3627.5,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3622.499,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3627.501,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3612.5,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3612.499,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3637.5,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3637.501,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3695,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3700,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3694.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3700.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3685,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3684.999,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3550,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3570,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3549.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3570.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3540,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3539.999,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3580,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3580.001,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3615,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3635,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3614.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3635.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3605,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3604.999,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3645,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3645.001,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3680,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3700,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3679.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3700.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3670,
+      "what": "exactly 10 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3669.999,
+      "what": "10 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "exactly 10 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "10 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "catA",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3550,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3555,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3549.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3555.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3545,
+      "what": "exactly 5 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3544.999,
+      "what": "5 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3560,
+      "what": "exactly 5 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3560.001,
+      "what": "5 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3555,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3622.5,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3627.5,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3622.499,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3627.501,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3617.5,
+      "what": "exactly 5 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3617.499,
+      "what": "5 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3632.5,
+      "what": "exactly 5 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3632.501,
+      "what": "5 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "mid",
+      "lo": 3622.5,
+      "hi": 3627.5,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3695,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3700,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3694.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3700.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3690,
+      "what": "exactly 5 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3689.999,
+      "what": "5 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3705,
+      "what": "exactly 5 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3705.001,
+      "what": "5 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 5,
+      "pos": "high",
+      "lo": 3695,
+      "hi": 3700,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3550,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3570,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3549.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3570.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3530,
+      "what": "exactly 20 MHz below (near zone limit)",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3529.999,
+      "what": "20 MHz + 1 kHz below",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3590,
+      "what": "exactly 20 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3590.001,
+      "what": "20 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "low",
+      "lo": 3550,
+      "hi": 3570,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3615,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3635,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3614.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3635.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3595,
+      "what": "exactly 20 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3594.999,
+      "what": "20 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3655,
+      "what": "exactly 20 MHz above",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3655.001,
+      "what": "20 MHz + 1 kHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "mid",
+      "lo": 3615,
+      "hi": 3635,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3680,
+      "what": "lower channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3700,
+      "what": "upper channel edge (inside)",
+      "limitDbmPerMHz": null
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3679.999,
+      "what": "1 kHz below lower edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3700.001,
+      "what": "1 kHz above upper edge",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3660,
+      "what": "exactly 20 MHz below (near zone limit)",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3659.999,
+      "what": "20 MHz + 1 kHz below",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720,
+      "what": "exactly 20 MHz above",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720.001,
+      "what": "20 MHz + 1 kHz above",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3540,
+      "what": "3540 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3539.999,
+      "what": "3539.999 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3530,
+      "what": "3530 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3529.999,
+      "what": "3529.999 MHz",
+      "limitDbmPerMHz": -40
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710,
+      "what": "3710 MHz",
+      "limitDbmPerMHz": -13
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3710.001,
+      "what": "3710.001 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720,
+      "what": "3720 MHz",
+      "limitDbmPerMHz": -25
+    },
+    {
+      "cls": "eud",
+      "bwMHz": 20,
+      "pos": "high",
+      "lo": 3680,
+      "hi": 3700,
+      "fMHz": 3720.001,
+      "what": "3720.001 MHz",
+      "limitDbmPerMHz": -40
+    }
+  ]
+}
