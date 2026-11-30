@@ -91,8 +91,9 @@ def test_im_products_match_page(case: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("case", IM, ids=ids(IM))
 def test_im_verdicts(case: dict[str, Any]) -> None:
-    """Every product with a Part 15 source: FAIL exactly when the page flags a restricted band.
-    Licensed-only products are INFO (intentional difference: §15.205 is a Part 15 rule)."""
+    """Every product with a Part 15 source: MEASURE exactly when the page flags a restricted band,
+    PASS otherwise. §15.205 / §15.209 limit the level, which the page cannot know, so no product
+    is a FAIL (`coloc-measure`). Licensed-only products are INFO (`coloc-licensed-only`)."""
     radios = radios_of(case)
     cfg = im.ImConfig(harmonics=int(case["controls"]["hmax"]), im5=bool(case["controls"]["im5"]))
     run = im.evaluate(radios, cfg)
@@ -107,16 +108,20 @@ def test_im_verdicts(case: dict[str, Any]) -> None:
         if all(techs()[case["radios"][i]["tech"]].licensed for i in w["srcs"]):
             assert status(c) == "INFO"
         else:
-            assert c.passed is (w["sev"] != 2), w["label"]
-    # page card: restricted count red exactly when rfcomp fails on a product (minus licensed-only)
-    judged_fail = sum(1 for c in prods.values() if c.passed is False)
+            assert status(c) == ("MEASURE" if w["sev"] == 2 else "PASS"), w["label"]
+    assert not any(c.passed is False for c in prods.values())
+    # page card red exactly when rfcomp has a product to measure (or a licensed-only hit)
+    to_measure = sum(1 for c in prods.values() if c.measure)
     page_red = case["display"]["mR"]["cls"] == "fail"
     licensed_only_hits = sum(
         1
         for w in case["products"]
         if w["sev"] == 2 and all(techs()[case["radios"][i]["tech"]].licensed for i in w["srcs"])
     )
-    assert page_red == (judged_fail + licensed_only_hits > 0)
+    assert page_red == (to_measure + licensed_only_hits > 0)
+    # the verdict is FAIL only for a channel outside its band
+    fails = {c.detail["key"] for c in run.result.checks if c.passed is False}
+    assert fails <= {"channel"}
 
 
 #: Cases whose page "In restricted bands" card is red only because of licensed-only products
@@ -134,17 +139,14 @@ LICENSED_ONLY_CHANGED = [
 
 
 def test_im_licensed_only_differences_are_the_known_ones() -> None:
-    """Cases whose page restricted count is red but rfcomp's §15.205 checks all pass."""
+    """Cases whose page restricted count is red but rfcomp has nothing to measure."""
     changed = []
     for case in IM:
         run = im.evaluate(
             radios_of(case),
             im.ImConfig(int(case["controls"]["hmax"]), bool(case["controls"]["im5"])),
         )
-        fails = [
-            c for c in run.result.checks if c.detail["key"] == "im_restricted" and c.passed is False
-        ]
-        if case["display"]["mR"]["cls"] == "fail" and not fails:
+        if case["display"]["mR"]["cls"] == "fail" and not any(c.measure for c in run.result.checks):
             changed.append(case["id"])
     assert changed == LICENSED_ONLY_CHANGED
 
@@ -211,7 +213,9 @@ def test_plan_matches_page(case: dict[str, Any]) -> None:
     assert [(x.i, x.n, x.kind, x.label, x.why) for x in p.paths] == [
         (x["i"], x["n"], x["kind"], x["label"], x["why"]) for x in w["paths"]
     ]
-    assert [vars(r) for r in p.rows] == w["rows"]
+    page_fields = ("test", "applies", "config", "rule", "why", "who")
+    page_rows = [r for r in p.rows if not r.freq_mhz]  # MEASURE rows are rfcomp's addition
+    assert [{k: getattr(r, k) for k in page_fields} for r in page_rows] == w["rows"]
     assert p.pairs == w["pairs"] and p.coloc == w["coloc"] and p.d == w["d"]
     assert p.exp is not None
     assert p.exp.sum == pytest.approx(num(w["exp"]["sum"]), rel=REL)

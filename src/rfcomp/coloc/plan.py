@@ -5,6 +5,9 @@ certification paths and test matrix (text included), checked against tests/golde
 page, the plan covers every channel: products and exposure use each radio's whole band.
 
 Intentional differences (docs/MIGRATION_PLAN.md):
+  - each product `coloc im` marks MEASURE (Part 15 source in a §15.205 restricted band, on the
+    configured channels) adds a radiated-spurious row with its frequency, the radios to switch on
+    and the §15.209 level to verify;
   - the page's one path per radio merges several verdicts; rfcomp judges each as its own check
     (antenna gain vs grant, antenna type, use condition vs grant exposure, licensed radiated power,
     exposure sum). The path itself is reported (paths table, console, plot), not judged;
@@ -21,7 +24,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Literal
 
-from rfcomp.coloc.im import products
+from rfcomp.coloc.im import fmt_range, level_15209, part15_source, products
 from rfcomp.coloc.mpe import Exposure, exposure, mpe_min_distance
 from rfcomp.coloc.radios import Radio, containment_checks, radio_name, techs
 from rfcomp.core.result import Check, Result
@@ -67,6 +70,10 @@ class Row:
     rule: str
     why: str
     who: str
+    # MEASURE rows (products from `coloc im` on the configured channels) also carry:
+    freq_mhz: str = ""  # product range, MHz
+    radios_on: str = ""  # the radios transmitting, with their channels
+    limit: str = ""  # the §15.209 level to verify
 
 
 @dataclass(frozen=True)
@@ -337,6 +344,37 @@ def build(radios: list[Radio], cfg: PlanConfig) -> Plan:
                 "as-is.",
                 "Grantee or you",
             )
+
+    # products `coloc im` marks MEASURE (Part 15 source in a restricted band), on the configured
+    # channels: one radiated-spurious row each, with the radios to switch on and the level
+    on_names = [radio_name(radios, r, i) for i, r in enumerate(radios)]
+    for q in products(radios):
+        if not q.restricted or not part15_source(radios, q):
+            continue
+
+        def chan(r: Radio) -> str:
+            return "its whole band" if r.whole else f"{js_str(r.fc)} MHz ({js_str(r.bw)} MHz)"
+
+        chans = ", ".join(f"{on_names[i]} on {chan(radios[i])}" for i in q.srcs)
+        both = len(q.srcs) > 1
+        bands = "; ".join(f"{js_str(b[0])}–{js_str(b[1])}" for b in q.restricted)
+        levels = "; ".join(level_15209(b[0], b[1]) for b in q.restricted)
+        dist = js_str(fcc["generalLimits15209"]["distanceM"])
+        rows.append(
+            Row(
+                test=f"Radiated spurious, restricted band: {q.label}",
+                applies=" + ".join(on_names[i] for i in q.srcs),
+                config=f"{chans}, max power{' at the same time' if both else ''}; measure "
+                f"{fmt_range(q.rng)} MHz (restricted {bands} MHz)",
+                rule="§15.205 / §15.209; ANSI C63.10" + ("; KDB 996369" if both else ""),
+                why="Lands in a restricted band; its level must be ≤ the §15.209 limit at "
+                f"{dist} m.",
+                who="Host maker / lab",
+                freq_mhz=fmt_range(q.rng),
+                radios_on=chans,
+                limit=f"≤ {levels} at {dist} m",
+            )
+        )
 
     sim_names = ", ".join(name[i] for i, _ in simul) or "All radios"
     d_s = js_str(d)

@@ -32,6 +32,9 @@ class Check(BaseModel):
     note: str | None = None
     na: bool = False  # not evaluated (e.g. the trace does not cover what the check needs)
     review: bool = False  # the limit is flagged `review: true` (RF sign-off pending)
+    # not judgeable from the inputs, needs a measurement (e.g. a product's level in a restricted
+    # band): status MEASURE, passed None, counted separately from PASS / FAIL
+    measure: bool = False
     detail: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod

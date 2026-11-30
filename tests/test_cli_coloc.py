@@ -44,7 +44,7 @@ def rows(path: Path) -> list[dict[str, str]]:
 @pytest.mark.parametrize(
     "cmd, code, tables",
     [
-        ("im", 1, ["products"]),
+        ("im", 0, ["products"]),
         ("mpe", 0, ["exposure"]),
         ("plan", 0, ["paths", "plan"]),
     ],
@@ -86,14 +86,19 @@ def test_radios_used_round_trips(tmp_path: Path) -> None:
 
 def test_im_products_csv_and_json(tmp_path: Path) -> None:
     r = run("im", YAML, "--out", tmp_path, "--json")
-    assert r.exit_code == 1
+    assert r.exit_code == 0
     doc = json.loads(r.output)
+    assert doc["verdict"] == "PASS" and doc["settings"]["toMeasure"] == 14
+    assert doc["settings"]["gnssL1Hits"] == ["2·f(LTE B13 (Upper 700 C))"]
+    assert sum(c["status"] == "MEASURE" for c in doc["checks"]) == 14
     assert doc["tech"] == "coloc-im" and doc["settings"]["products"] == 45
     d = folder(tmp_path)
     prods = rows(d / f"{d.name}_products.csv")
     assert len(prods) == 45
     b13 = next(p for p in prods if p["product"] == "2·f(LTE B13 (Upper 700 C))")
-    assert b13["severity"] == "FCC restricted" and b13["restricted_judged"] == "false"
+    assert b13["severity"] == "FCC restricted" and b13["to_measure"] == "false"
+    hb = next(p for p in prods if p["product"] == "f(Wi-Fi HaLow) − f(LTE B13 (Upper 700 C))")
+    assert hb["to_measure"] == "true" and hb["level_15209"] == "43.5 dBµV/m quasi-peak (150 µV/m)"
     assert b13["lands_in"] == "Restricted 1435–1626.5; GNSS L1 receiver"
 
 
@@ -139,3 +144,30 @@ def test_radio_list_error_exit_2(tmp_path: Path) -> None:
     r = run("mpe", f, "--use", "mobile", "--separation-cm", "20", "--out", tmp_path / "o")
     assert r.exit_code == 2 and "pwr_dbm" in r.output and "gain_dbi" in r.output
     assert not (tmp_path / "o").exists() or not any((tmp_path / "o").iterdir())
+
+
+def test_im_console_measure_and_gnss(tmp_path: Path) -> None:
+    r = run("im", YAML, "--out", tmp_path)
+    assert r.exit_code == 0, r.output
+    assert "Overall: PASS (14 products to measure)" in r.output
+    assert "GNSS desense risk: 1 product on GNSS L1 (2·f(LTE B13 (Upper 700 C)))" in r.output
+    (log,) = rows(tmp_path / "runs_log.csv")
+    assert log["verdict"] == "PASS" and log["n_fail"] == "0" and log["n_measure"] == "14"
+
+
+def test_im_channel_out_of_band_fails(tmp_path: Path) -> None:
+    f = tmp_path / "r.csv"
+    f.write_text("tech,freq_mhz,bw_mhz\nhalow,901,1\n")
+    r = run("im", f, "--out", tmp_path / "o")
+    assert r.exit_code == 1 and "Overall: FAIL" in r.output
+
+
+def test_plan_csv_has_measure_rows(tmp_path: Path) -> None:
+    run("plan", YAML, "--out", tmp_path)
+    d = folder(tmp_path)
+    matrix = rows(d / f"{d.name}_plan.csv")
+    measure = [r for r in matrix if r["freq_MHz"]]
+    assert len(measure) == 14
+    r = measure[0]
+    assert r["test"].startswith("Radiated spurious, restricted band: ")
+    assert r["radios_on"] and r["limit"].startswith("≤ ") and r["limit"].endswith(" at 3 m")

@@ -7,6 +7,8 @@ rfcomp.limits.
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
@@ -226,6 +228,43 @@ def action(p: Product) -> str:
     return a
 
 
+def level_15209(lo: float, hi: float) -> str:
+    """The §15.209 level (and detector) that applies in a restricted band lo–hi MHz, at 3 m."""
+    lim = load_limits()
+    g = lim.fcc["generalLimits15209"]
+    fs = lim.field_strength_15209
+    qp_to = fs.quasiPeakToMHz
+    if lo < 960:
+        seg = next(x for x in fs.belowMHz960 if x.loMHz <= lo < x.hiMHz or lo < x.loMHz)
+        db = 20 * math.log10(seg.uvPerM)
+        return f"{js_to_fixed(db, 1)} dBµV/m quasi-peak ({js_str(seg.uvPerM)} µV/m)"
+    avg, pk = js_str(g["above960MHz"]["avgDbuvPerM"]), js_str(g["above960MHz"]["peakDbuvPerM"])
+    if hi <= qp_to:
+        return f"{avg} dBµV/m quasi-peak"
+    if lo >= qp_to:
+        return f"{avg} dBµV/m average, {pk} dBµV/m peak"
+    ghz = js_str(qp_to / 1000)
+    return f"{avg} dBµV/m (quasi-peak to {ghz} GHz, average above; {pk} dBµV/m peak)"
+
+
+def measure_note(p: Product) -> str:
+    """What the lab must verify for a Part 15-sourced product in a restricted band."""
+    d = js_str(load_limits().fcc["generalLimits15209"]["distanceM"])
+    parts = [f"{js_str(b[0])}–{js_str(b[1])} MHz ({level_15209(b[0], b[1])})" for b in p.restricted]
+    return f"Verify ≤ §15.209 level (radiated, {d} m) in {'; '.join(parts)}."
+
+
+def _action_without_level(p: Product) -> str:
+    """The page's action without its "compare with §15.209 (54 … at 3 m)" clause, which quotes
+    the above-960 MHz level for every band; the measure note gives the band's own level."""
+    return re.sub(r"; compare with §15\.209 \([^)]*\)", "", action(p))
+
+
+def gnss_l1_hits(run_products: list[Product]) -> list[Product]:
+    """Products that land on a GNSS L1 receive band."""
+    return [p for p in run_products if any(b.n == "GNSS L1" for b in p.rx)]
+
+
 def part15_source(radios: list[Radio], p: Product) -> bool:
     """At least one source is a Part 15 (unlicensed) transmitter."""
     return any(not is_licensed(radios[i]) for i in p.srcs)
@@ -276,7 +315,10 @@ class ImRun:
                         radio_name(self.radios, self.radios[i], i) for i in p.srcs
                     ),
                     "part15_source": p15,
-                    "restricted_judged": bool(p.restricted) and p15,
+                    "to_measure": bool(p.restricted) and p15,
+                    "level_15209": "; ".join(level_15209(b[0], b[1]) for b in p.restricted)
+                    if p.restricted and p15
+                    else None,
                     "test_action": action(p),
                 }
             )
@@ -286,9 +328,11 @@ class ImRun:
 def evaluate(radios: list[Radio], cfg: ImConfig) -> ImRun:
     """Intermod and harmonic products of the radios, judged against §15.205.
 
-    Checks: channel containment for each radio; per product, §15.205 (FAIL when a product with a
-    Part 15 source touches a restricted band; INFO for licensed-only products, whose spurious
-    limits are the −13 dBm masks); per product on a host receiver, desense (INFO).
+    Checks: channel containment for each radio (FAIL outside the band); per product with a Part 15
+    source, its clearance to the §15.205 restricted bands: PASS when clear, MEASURE when it lands
+    in one (§15.205 / §15.209 limit the level, which needs a radiated measurement); INFO for
+    licensed-only products, whose spurious limits are the −13 dBm masks; per product on a host
+    receiver, desense (INFO).
     """
     if not 2 <= cfg.harmonics <= load_limits().fcc["measurementRange"]["harmonics"]:
         raise ValueError("harmonics must be 2–10")
@@ -313,18 +357,34 @@ def evaluate(radios: list[Radio], cfg: ImConfig) -> ImRun:
             "sources": names,
         }
         hit = bool(p.restricted)
-        if part15_source(radios, p):
+        if part15_source(radios, p) and hit:
+            # §15.205 / §15.209 limit the emission's level; only a measurement can judge it
+            checks.append(
+                Check(
+                    label=f"Restricted band: {p.label}",
+                    value=gap,
+                    limit=None,
+                    margin=None,
+                    passed=None,
+                    measure=True,
+                    cite="47 CFR §15.205(a); §15.209(a)",
+                    unit="MHz",
+                    sense="info",
+                    note=f"{measure_note(p)} {_action_without_level(p)}",
+                    detail={**detail, "levels": [level_15209(b[0], b[1]) for b in p.restricted]},
+                )
+            )
+        elif part15_source(radios, p):
             checks.append(
                 Check(
                     label=f"Restricted band: {p.label}",
                     value=gap,
                     limit=0.0,
                     margin=gap,
-                    passed=not hit,
+                    passed=True,
                     cite="47 CFR §15.205(a)",
                     unit="MHz",
                     sense="min",
-                    note=f"In {lands_in(p).split('; ')[0]} MHz. {action(p)}" if hit else None,
                     detail=detail,
                 )
             )

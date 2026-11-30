@@ -37,6 +37,7 @@ COLORS = {
     "PASS": "#1b8a3a",
     "FAIL": "#c93434",
     "INFO": "#55544f",
+    "MEASURE": "#d98a00",
     "N/A": "#8a8984",
 }
 
