@@ -239,7 +239,7 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
     win = max_in_range(f, a, rb["hiMHz"], lo)  # the page's 2390–2400 MHz window
     be_low = dbc_check(
         key="band_edge_low",
-        label=f"Band edge below {lo:g} MHz ({cfg.band_edge_method})",
+        label=f"Band edge < {lo:g} MHz ({cfg.band_edge_method})",
         f=f,
         a=a,
         in_region=lambda x: x <= lo,
@@ -257,7 +257,7 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
     )
     be_high = dbc_check(
         key="band_edge_high",
-        label=f"Band edge above {hi:g} MHz ({cfg.band_edge_method})",
+        label=f"Band edge > {hi:g} MHz ({cfg.band_edge_method})",
         f=f,
         a=a,
         in_region=lambda x: x >= hi,
@@ -275,7 +275,7 @@ def evaluate(trace: Trace, cfg: Wifi24Config, limits: Limits | None = None) -> R
         r_lo, r_hi = band["loMHz"], band["hiMHz"]
         return limit_check(
             key=key,
-            label=f"Restricted {r_lo:g}–{r_hi:g} MHz (EIRP)",
+            label=f"Restricted {r_lo:g}–{r_hi:g} (EIRP)",
             f=f,
             a=a,
             in_region=lambda x: r_lo <= x <= r_hi,
