@@ -99,7 +99,14 @@ def _page(display: dict, card: str) -> bool | None:
 
 
 def _regions(r: Result) -> list[Check]:
-    return [c for c in r.checks if str(c.detail["key"]).startswith(("oob_", "restricted_"))]
+    """Out-of-band and restricted checks the page judges (average limit; the page has no peak
+    restricted-band check, so the `_peak` checks are left out)."""
+    return [
+        c
+        for c in r.checks
+        if str(c.detail["key"]).startswith(("oob_", "restricted_"))
+        and not str(c.detail["key"]).endswith("_peak")
+    ]
 
 
 def _oob_verdict(r: Result) -> bool | None:

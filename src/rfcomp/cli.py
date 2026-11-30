@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -60,8 +60,16 @@ TECH_SECTION = {
 TECH_OPTIONS = {
     Tech.halow: ("--ndb", "--method"),
     Tech.cbrs: ("--class", "--bw", "--channel-low", "--papr"),
-    Tech.wifi24: ("--method", "--channel", "--detector"),
-    Tech.unii: ("--class", "--bw", "--channel", "--eirp-above-30deg"),
+    Tech.wifi24: ("--method", "--channel", "--detector", "--average-trace", "--peak-trace"),
+    Tech.unii: (
+        "--class",
+        "--bw",
+        "--channel",
+        "--eirp-above-30deg",
+        "--detector",
+        "--average-trace",
+        "--peak-trace",
+    ),
     Tech.lte: (
         "--band",
         "--device",
@@ -189,9 +197,32 @@ def analyze(
     detector: Annotated[
         Method | None,
         typer.Option(
-            help="Wi-Fi 2.4 GHz trace detector: average (default; restricted bands vs the "
-            "§15.209 average limit, −41.23 dBm/MHz EIRP) or peak (vs the §15.35(b) peak limit, "
-            "−21.23 dBm/MHz EIRP)."
+            help="Wi-Fi (wifi24, unii): detector of the main trace, average (default) or peak. "
+            "Restricted bands are judged against both §15.35(b) limits: the §15.209 average "
+            "(−41.23 dBm/MHz EIRP) and the peak (−21.23 dBm/MHz EIRP). The limit for the other "
+            "detector needs --average-trace or --peak-trace, else it is N/A (a peak trace within "
+            "the average limit passes it)."
+        ),
+    ] = None,
+    average_trace: Annotated[
+        Path | None,
+        typer.Option(
+            help="Wi-Fi, with --detector peak: average-detector trace of the same sweep, for the "
+            "restricted-band average limit. RBW from its header, else --rbw; same offset.",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+        ),
+    ] = None,
+    peak_trace: Annotated[
+        Path | None,
+        typer.Option(
+            help="Wi-Fi, with --detector average (default): peak-detector trace of the same "
+            "sweep, for the restricted-band peak limit. RBW from its header, else --rbw; same "
+            "offset.",
+            exists=True,
+            dir_okay=False,
+            readable=True,
         ),
     ] = None,
     gnss_trace: Annotated[
@@ -276,6 +307,8 @@ def analyze(
         "--band": band,
         "--device": device,
         "--detector": detector,
+        "--average-trace": average_trace,
+        "--peak-trace": peak_trace,
         "--gnss-trace": gnss_trace,
         "--gnss-antenna-gain": gnss_antenna_gain,
         "--gnss-offset": gnss_offset,
@@ -295,8 +328,12 @@ def analyze(
     nominal_c: float | None = None  # Wi-Fi channel centre
     if tech in (Tech.halow, Tech.wifi24):
         method = method or Method.peak
-    if tech == Tech.wifi24:
+    if tech in (Tech.wifi24, Tech.unii):
         detector = detector or Method.average
+        if average_trace is not None and detector == Method.average:
+            _fail("--average-trace needs --detector peak (the main trace is the average trace).")
+        if peak_trace is not None and detector == Method.peak:
+            _fail("--peak-trace needs --detector average (the main trace is the peak trace).")
     if tech == Tech.halow:
         ndb = 6 if ndb is None else ndb
         if ndb not in (6, 20, 26):
@@ -464,6 +501,34 @@ def analyze(
             "gnssOffsetSource": g_src,
             "gnssOffsetAtMHz": g_at if g_src == "vna" else None,
         }
+    second_path = average_trace or peak_trace
+    second_t = None
+    second_info: dict = {}
+    if second_path is not None:
+        s_det = "average" if average_trace is not None else "peak"
+        s_text = second_path.read_text(encoding="utf-8", errors="replace")
+        try:
+            second_t = parse_trace(s_text, units, offset_db)
+            s_rbw_file = parse_rbw_hz(s_text)
+        except ValueError as e:
+            _fail(f"{second_path}: {e}")
+        if s_rbw_file is None and rbw is None:
+            _fail(f"{second_path}: the file does not state an RBW; pass --rbw <kHz>.")
+        s_rbw = s_rbw_file if s_rbw_file is not None else float(rbw or 0) * 1e3
+        second_t = replace(second_t, rbw=s_rbw)
+        second_info = {
+            "secondTrace": str(second_path),
+            "secondTraceDetector": s_det,
+            "secondTraceSha256": sha256_file(second_path),
+            "secondPoints": int(len(second_t.f)),
+            "secondSpanMHz": [float(second_t.f[0]), float(second_t.f[-1])],
+            "secondRbwKHz": s_rbw / 1e3,
+            "secondRbwSource": "file" if s_rbw_file is not None else "flag",
+        }
+    pair = {
+        "average_trace": second_t if average_trace is not None else None,
+        "peak_trace": second_t if peak_trace is not None else None,
+    }
     measured_c: float | None = None
     if tech == Tech.halow:
         cfg = halow.HalowConfig(
@@ -484,6 +549,7 @@ def analyze(
                 detector=detector.value,  # type: ignore[union-attr]
                 rbw_hz=rbw_hz,
             ),
+            **pair,
         )
         bwd = result.check("bandwidth").detail
         measured_c = (float(bwd["m1MHz"]) + float(bwd["m2MHz"])) / 2
@@ -496,8 +562,10 @@ def analyze(
                 channel=channel,
                 width_mhz=int(bw),
                 eirp_above_30deg_dbm=eirp_above_30deg,
+                detector=detector.value,  # type: ignore[union-attr]
                 rbw_hz=rbw_hz,
             ),
+            **pair,
         )
     elif tech == Tech.lte:
         assert lte_cfg0 is not None
@@ -530,6 +598,7 @@ def analyze(
             channel=channel,
             channelCenterMHz=nominal_c,
             measuredCenterMHz=measured_c,
+            **second_info,
         )
     elif tech == Tech.unii:
         settings.update(
@@ -541,6 +610,8 @@ def analyze(
             channelLowMHz=channel_lo,
             channelHighMHz=channel_hi,
             eirpAbove30degDbm=eirp_above_30deg,
+            detector=detector.value,  # type: ignore[union-attr]
+            **second_info,
         )
     elif tech == Tech.lte:
         settings.update(
@@ -618,7 +689,13 @@ def analyze(
         limits_version=load_limits().version,
         failed_checks="; ".join(failed),
         results_folder="",
-        detector=detector.value if tech == Tech.wifi24 else "",  # type: ignore[union-attr]
+        detector=(
+            detector.value  # type: ignore[union-attr]
+            if tech in (Tech.wifi24, Tech.unii)
+            else ""
+        ),
+        second_trace_file=str(second_path) if second_path else "",
+        second_trace_sha256=second_info.get("secondTraceSha256", ""),
         gnss_trace_file=str(gnss_trace) if gnss_trace else "",
         gnss_trace_sha256=gnss_info.get("gnssTraceSha256", ""),
         gnss_antenna_gain_dBi=gnss_antenna_gain,
@@ -684,7 +761,7 @@ def analyze(
             cls = unii.limit_class(sub_band, device_class.value)
             label = load_limits().fcc["unii"]["subbands"][sub_band]["classes"][cls]["label"]
             header += [
-                span,
+                f"{span}, {detector.value} detector",  # type: ignore[union-attr]
                 f"{sub_band} channel {channel} ({bw:g} MHz, {channel_lo:g}–{channel_hi:g} MHz), "
                 f"{device_class.value} (limits: {label.lower()})",
             ]
@@ -714,6 +791,13 @@ def analyze(
                 f"{label}, {bw:g} MHz channel {channel_lo:.3f}–{channel_hi:.3f} MHz"
                 + (f", PAPR {papr:g} dB" if papr is not None else ""),
             ]
+        if second_t is not None:
+            header.append(
+                f"{second_info['secondTraceDetector'].capitalize()}-detector trace "
+                f"{second_path.name}: {len(second_t.f)} points, "  # type: ignore[union-attr]
+                f"{second_t.f[0]:.4f}–{second_t.f[-1]:.4f} MHz, "
+                f"RBW {second_info['secondRbwKHz']:g} kHz, restricted bands only"
+            )
         header.append("")
         typer.echo(table(result, header))
         typer.echo(f"\nResults: {run_dir}")

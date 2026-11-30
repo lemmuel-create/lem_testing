@@ -25,8 +25,21 @@ def rect(f: np.ndarray, lo: float, hi: float, level: float, floor: float = -100.
     return np.where((f >= lo) & (f <= hi), level, floor).astype(float)
 
 
-def run(f: np.ndarray, a: np.ndarray, gain: float = 2.0, rbw: float = 100e3, **kw: object):
-    return evaluate(Trace(f=f, a=a, rbw=rbw), Wifi24Config(antenna_gain_dbi=gain, **kw))
+def run(
+    f: np.ndarray,
+    a: np.ndarray,
+    gain: float = 2.0,
+    rbw: float = 100e3,
+    average_trace: Trace | None = None,
+    peak_trace: Trace | None = None,
+    **kw: object,
+):
+    return evaluate(
+        Trace(f=f, a=a, rbw=rbw),
+        Wifi24Config(antenna_gain_dbi=gain, **kw),
+        average_trace=average_trace,
+        peak_trace=peak_trace,
+    )
 
 
 def ch6(span=(2300, 2510), step=50, level=-10.0) -> tuple[np.ndarray, np.ndarray]:
@@ -52,7 +65,9 @@ def test_every_evaluated_check_has_value_limit_margin_verdict_cite() -> None:
         "band_edge_low",
         "band_edge_high",
         "restricted_high",
+        "restricted_high_peak",
         "restricted_low",
+        "restricted_low_peak",
         "bw_containment",
     ]
     for c in r.evaluated:
@@ -140,8 +155,16 @@ def test_restricted_conversion_rbw_and_gain() -> None:
     assert c.passed is False and c.unit == "dBm/MHz"
 
 
-# --- trace detector (v0.5.1) ----------------------------------------------------------------------
+# --- restricted bands: both §15.35(b) detectors ---------------------------------------------------
 R35 = restricted_eirp_dbm_per_mhz(detector="peak")  # ≈ −21.2276 dBm/MHz EIRP
+BANDS = {"restricted_high": 2490.0, "restricted_low": 2350.0}
+TO_TRACE = -10.0 - 2.0  # EIRP/MHz → dBm/100 kHz at 2 dBi: − 10·log10(1 MHz / 100 kHz) − gain
+
+
+def spur(at: float, eirp: float, level: float = -30.0) -> tuple[np.ndarray, np.ndarray]:
+    f, a = ch6(level=level)
+    a[np.isclose(f, at)] = eirp + TO_TRACE
+    return f, a
 
 
 def test_detector_limits() -> None:
@@ -149,30 +172,85 @@ def test_detector_limits() -> None:
     assert R35 - R209 == pytest.approx(20.0)  # §15.35(b): peak limit 20 dB above the average
 
 
-def test_detector_defaults_to_average() -> None:
+@pytest.mark.parametrize("key", BANDS)
+def test_average_detector_judges_average_and_peak_needs_a_trace(key: str) -> None:
     f, a = ch6()
     r = run(f, a)
-    for key in ("restricted_high", "restricted_low"):
-        c = r.check(key)
-        assert c.limit == pytest.approx(R209) and c.detail["detector"] == "average"
-        assert c.label.endswith("(EIRP, average)") and "§15.35(b)" not in c.cite
+    avg, pk = r.check(key), r.check(f"{key}_peak")
+    assert avg.passed is True and avg.limit == pytest.approx(R209)
+    assert avg.label.endswith("(EIRP, average)") and avg.detail["source"] == "main"
+    assert pk.passed is None and pk.na and pk.label.endswith("(EIRP, peak)")
+    assert "needs a peak-detector trace (--peak-trace FILE or rerun with --detector peak)" in (
+        pk.note or ""
+    )
+    assert pk.cite.endswith("§15.35(b)") and pk.detail["limitDbmPerMHz"] == pytest.approx(R35)
     assert r == run(f, a, detector="average")
 
 
-@pytest.mark.parametrize("key", ["restricted_high", "restricted_low"])
+@pytest.mark.parametrize("key", BANDS)
 @pytest.mark.parametrize(("delta", "passed"), [(-1e-9, True), (0.01, False)])
-def test_peak_detector_boundary(key: str, delta: float, passed: bool) -> None:
-    """A spur at the peak limit passes with --detector peak; 0.01 dB over fails. Both fail the
-    average limit, 20 dB lower."""
-    f, a = ch6(level=-30.0)
-    at = 2490.0 if key == "restricted_high" else 2350.0
-    # EIRP/MHz = level + 10·log10(1 MHz / 100 kHz) + 2 dBi
-    a[np.isclose(f, at)] = R35 + delta - 10.0 - 2.0
-    c = run(f, a, detector="peak").check(key)
+def test_peak_detector_peak_boundary(key: str, delta: float, passed: bool) -> None:
+    f, a = spur(BANDS[key], R35 + delta)
+    c = run(f, a, detector="peak").check(f"{key}_peak")
     assert c.limit == pytest.approx(R35) and c.passed is passed
-    assert c.margin == pytest.approx(-delta, abs=1e-8)
-    assert c.label.endswith("(EIRP, peak)") and c.cite.endswith("§15.35(b)")
-    assert run(f, a).check(key).passed is False
+    assert c.margin == pytest.approx(-delta, abs=1e-8) and c.cite.endswith("§15.35(b)")
+
+
+@pytest.mark.parametrize("key", BANDS)
+def test_peak_trace_within_average_limit_passes_average(key: str) -> None:
+    f, a = spur(BANDS[key], R209 - 1e-9)
+    r = run(f, a, detector="peak")
+    c = r.check(key)
+    assert c.passed is True and c.limit == pytest.approx(R209)
+    assert c.margin == pytest.approx(0, abs=1e-8) and c.detail["source"] == "peak-bound"
+    assert "average cannot exceed the peak" in (c.note or "")
+
+
+@pytest.mark.parametrize("key", BANDS)
+def test_peak_trace_over_average_limit_is_na_never_pass(key: str) -> None:
+    f, a = spur(BANDS[key], R209 + 0.01)
+    r = run(f, a, detector="peak")
+    c = r.check(key)
+    assert c.passed is None and c.na and c.value is None
+    assert "needs an average-detector trace (--average-trace FILE or rerun with --detector " in (
+        c.note or ""
+    )
+    assert r.check(f"{key}_peak").passed is True  # 20 dB under the peak limit
+    assert c in [x for x in r.checks if x.passed is None]  # named in the overall line
+
+
+def test_two_traces_judge_both_detectors() -> None:
+    fp, ap = spur(2490.0, R209 + 5)  # peak trace: over the average limit, under the peak limit
+    for avg_eirp, passed in ((R209 - 1e-9, True), (R209 + 0.01, False)):
+        fa, aa = spur(2490.0, avg_eirp)
+        r = run(fp, ap, detector="peak", average_trace=Trace(f=fa, a=aa, rbw=100e3))
+        c = r.check("restricted_high")
+        assert c.passed is passed and c.detail["source"] == "average-trace"
+        assert r.check("restricted_high_peak").passed is True
+    fa, aa = spur(2490.0, R35 - 10)  # average main trace; peak trace 0.01 over the peak limit
+    fp, ap = spur(2490.0, R35 + 0.01)
+    r = run(fa, aa, peak_trace=Trace(f=fp, a=ap, rbw=100e3))
+    pk = r.check("restricted_high_peak")
+    assert pk.passed is False and pk.detail["source"] == "peak-trace"
+    assert r.check("restricted_high").passed is False  # −31 dBm/MHz average
+
+
+def test_second_trace_uses_its_own_rbw() -> None:
+    fp, ap = spur(2490.0, R209 + 5)
+    fa = grid(2300, 2510, 10)
+    aa = rect(fa, 2427, 2447, -30.0, floor=-200.0)
+    aa[np.isclose(fa, 2490.0)] = R209 - 0.5 - 20.0 - 2.0  # 10 kHz RBW: − 10·log10(1 MHz/10 kHz)
+    r = run(fp, ap, detector="peak", average_trace=Trace(f=fa, a=aa, rbw=10e3))
+    c = r.check("restricted_high")
+    assert c.value == pytest.approx(R209 - 0.5) and c.detail["rbwHz"] == 10e3
+
+
+def test_second_trace_must_be_the_other_detector() -> None:
+    f, a = ch6()
+    with pytest.raises(ValueError, match="already the average-detector trace"):
+        run(f, a, average_trace=Trace(f=f, a=a, rbw=100e3))
+    with pytest.raises(ValueError, match="already the peak-detector trace"):
+        run(f, a, detector="peak", peak_trace=Trace(f=f, a=a, rbw=100e3))
 
 
 def test_peak_detector_keeps_average_band_edge_floor() -> None:

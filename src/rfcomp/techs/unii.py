@@ -22,8 +22,8 @@ from rfcomp.core.result import Check, Result
 from rfcomp.core.trace import Trace
 from rfcomp.core.units import scale_to_bw
 from rfcomp.limits import Limits, load
-from rfcomp.techs._regions import limit_check
-from rfcomp.techs.wifi24 import restricted_eirp_dbm_per_mhz
+from rfcomp.techs._regions import limit_check, restricted_checks
+from rfcomp.techs.wifi24 import restricted_eirp_dbm_per_mhz, restricted_sources
 
 SECTION = "unii"
 OBW_FRAC = 0.99
@@ -43,6 +43,7 @@ class UniiConfig(BaseModel):
     channel: int
     width_mhz: Literal[20, 40, 80, 160]
     eirp_above_30deg_dbm: float | None = None  # outdoor AP, U-NII-1: measured, not from the trace
+    detector: Literal["peak", "average"] = "average"  # the main trace's detector
     rbw_hz: float | None = None  # overrides trace.rbw
 
 
@@ -131,7 +132,13 @@ def oob_limit_dbm_per_mhz(f: float, sb_key: str, limits: Limits | None = None) -
     return _band_limit(f, sb)
 
 
-def evaluate(trace: Trace, cfg: UniiConfig, limits: Limits | None = None) -> Result:
+def evaluate(
+    trace: Trace,
+    cfg: UniiConfig,
+    limits: Limits | None = None,
+    average_trace: Trace | None = None,
+    peak_trace: Trace | None = None,
+) -> Result:
     """Run every U-NII check on a conducted analyzer trace (MHz, dBm per RBW).
 
     Same measurements as legacy/rf-lab/tools/wifi-unii measure(), at full precision:
@@ -142,7 +149,9 @@ def evaluate(trace: Trace, cfg: UniiConfig, limits: Limits | None = None) -> Res
       - channel power over the sub-band <= §15.407(a) limit − gain excess,
       - peak PSD: whole-trace peak scaled to 1 MHz (500 kHz in U-NII-3) <= limit − gain excess,
       - §15.407(b) EIRP per MHz below and above the out-of-band region (two checks),
-      - §15.205 restricted bands, one check each (EIRP per MHz vs the §15.209 level),
+      - §15.205 restricted bands, two checks each (EIRP per MHz vs the §15.209 average and the
+        §15.35(b) peak limit; `average_trace` / `peak_trace` give the detector the main trace
+        lacks),
       - U-NII-1 outdoor AP: EIRP above 30° elevation (measured input; intentional addition),
       - TPC and DFS requirements (informational).
     """
@@ -329,27 +338,28 @@ def evaluate(trace: Trace, cfg: UniiConfig, limits: Limits | None = None) -> Res
                 detail={"edgeMHz": bound, "limitType": sb["oob"]["type"], **conv_detail},
             )
         )
-    r_lim = restricted_eirp_dbm_per_mhz(lim)
+    srcs = restricted_sources(
+        trace, rbw, gain, rules["oobRefHz"], cfg.detector, average_trace, peak_trace
+    )
+    r_lims = {d: restricted_eirp_dbm_per_mhz(lim, d) for d in ("average", "peak")}
+    r_cites = {
+        "average": cfr(lim, rules["citeRestricted"]),
+        "peak": cfr(lim, rules["citeRestrictedPeak"]),
+    }
     for r_lo, r_hi in sec["restricted"]:
 
         def in_restricted(x: float, r_lo: float = r_lo, r_hi: float = r_hi) -> bool:
             return r_lo <= x <= r_hi and not (olo <= x <= ohi)
 
-        checks.append(
-            limit_check(
-                key=f"restricted_{r_lo:g}_{r_hi:g}",
-                label=f"Restricted {r_lo:g}–{r_hi:g} (EIRP)",
-                f=f,
-                a=a,
-                in_region=in_restricted,
-                limit_fn=lambda _x: r_lim,
-                convert=to_eirp,
-                need_lo=r_lo,
-                need_hi=r_hi,
-                cite=cfr(lim, rules["citeRestricted"]),
-                unit="dBm/MHz",
-                detail={"loMHz": r_lo, "hiMHz": r_hi, **conv_detail},
-            )
+        checks += restricted_checks(
+            key=f"restricted_{r_lo:g}_{r_hi:g}",
+            lo=r_lo,
+            hi=r_hi,
+            traces=srcs,
+            in_region=in_restricted,
+            limits=r_lims,
+            cites=r_cites,
+            detail={**conv_detail, "mainDetector": cfg.detector},
         )
 
     # --- outdoor AP elevation EIRP ----------------------------------------------------------------
