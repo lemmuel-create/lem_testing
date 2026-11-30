@@ -30,6 +30,7 @@ Claude Code follows this playbook end to end for each technology phase. It stops
    - Where the rule's wording and the page disagree, follow the rule. Record the case in the "Intentional differences" table in `docs/MIGRATION_PLAN.md`, and list it as an open question for Adham in the PR body.
    **GATE B: stop only if a decision isn't covered by these rules.**
 5. **Port** `src/rfcomp/techs/<TECH>.py` using only `rfcomp.core` and LIMITS. Golden tests run over every case at the specified tolerances; changed verdicts are asserted and listed. Add hand-written tests for each intentional difference and a CSV round-trip of the injected traces.
+   - Deterministic math: any value compared to a limit must be computed with sequential running prefix sums (np.cumsum + differences) like the legacy page, never np.sum/np.dot/np.mean or other pairwise/SIMD reductions; those depend on the CPU and can flip at-limit verdicts.
 6. **CLI, plot and outputs.** Add `rfcomp analyze --tech <TECH>` with the same results folder, log and run-log columns, plus any tech-specific columns. The plot overlays every limit line or mask on the trace (as EIRP where the rule is EIRP), greys out N/A regions, and marks the worst point.
 7. **Examples and docs.** Add `examples/<TECH>/` with one passing and one failing CSV and their real output, and a README section.
 8. **Release.** Ruff and pytest green; push; open a PR into `randd` (body: checks covered, test counts, intentional differences, open questions); merge once CI is green; tag the next minor version.
