@@ -6,7 +6,6 @@ from a directory listing, no separators, not hidden), so a URL can never reach o
 
 from __future__ import annotations
 
-import csv
 import datetime as dt
 import json
 import os
@@ -123,12 +122,8 @@ def run_view(root: Path, name: str) -> RunView:
 
 # --------------------------------------------------------------------------------- runs log
 def read_log(root: Path) -> list[dict[str, str]]:
-    """runs_log.csv rows, newest first ([] if there is no log yet)."""
-    path = root / ro.LOG_NAME
-    if not path.is_file():
-        return []
-    with open(path, newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
+    """runs_log.csv rows, newest first ([] if there is no log yet; an old log is upgraded)."""
+    rows = ro.read_log(root)
     rows.sort(key=lambda r: (r.get("timestamp_utc", ""), r.get("run_name", "")), reverse=True)
     return rows
 

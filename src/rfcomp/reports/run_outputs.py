@@ -20,6 +20,7 @@ import datetime as dt
 import getpass
 import hashlib
 import json
+import logging
 import os
 import secrets
 import shutil
@@ -35,6 +36,8 @@ import numpy as np
 
 from rfcomp.core.result import Result
 from rfcomp.reports.console import as_json, status
+
+_log = logging.getLogger("rfcomp")
 
 DEFAULT_ROOT = "~/rfcomp-results"
 TMP_PREFIX = ".tmp-"
@@ -328,6 +331,42 @@ def _rebuild_log(root: Path) -> tuple[Path, int, list[str]]:
     finally:
         tmp.unlink(missing_ok=True)
     return path, len(rows), skipped
+
+
+def _read_log_file(path: Path) -> tuple[list[str], list[dict[str, str]]]:
+    with open(path, newline="", encoding="utf-8") as fh:
+        r = csv.DictReader(fh)
+        rows = list(r)
+        return list(r.fieldnames or []), rows
+
+
+def read_log(root: Path) -> list[dict[str, str]]:
+    """`root/runs_log.csv` rows with exactly LOG_COLUMNS ([] if there is no log).
+
+    A log written by an older rfcomp (different header) is rebuilt from the run folders, under the
+    log lock, and read again. If the root is read-only, the missing columns are filled with ""
+    in memory instead (unknown columns are dropped).
+    """
+    path = root / LOG_NAME
+    if not path.is_file():
+        return []
+    header, rows = _read_log_file(path)
+    if header == LOG_COLUMNS:
+        return rows
+    old = len(header)
+    try:
+        rebuild_log(root)
+        header, rows = _read_log_file(path)
+        _log.warning(
+            "Upgraded %s: old header (%d columns) rebuilt from the run folders.", path, old
+        )
+    except OSError as e:
+        _log.warning(
+            "Old %s header (%d columns), not rebuilt (%s); read with defaults.", path, old, e
+        )
+    if header == LOG_COLUMNS:
+        return rows
+    return [{k: r.get(k) or "" for k in LOG_COLUMNS} for r in rows]
 
 
 def write_table_csv(path: Path, rows: list[dict[str, Any]], columns: list[str]) -> None:

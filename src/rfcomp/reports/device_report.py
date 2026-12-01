@@ -120,9 +120,7 @@ def _date(r: dict[str, Any]) -> dt.date:
 
 
 def read_log(root: Path) -> list[dict[str, str]]:
-    path = root / ro.LOG_NAME
-    with open(path, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+    return ro.read_log(root)
 
 
 def _load_entry(root: Path, name: str) -> RunEntry:
